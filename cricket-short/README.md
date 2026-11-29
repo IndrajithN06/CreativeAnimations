@@ -107,7 +107,7 @@ Generic red/black and yellow kits and a generic gold cup: no team or league logo
 |---|---|---|
 | `branding/out/logo.png` | Profile picture with the name ribbon | 800×800 (YouTube crops it to a circle) |
 | `branding/out/logo_icon.png` | Icon-only profile picture, more readable when small | 800×800 |
-| `branding/out/banner.png` | Channel banner | 2560×1440 |
+| `branding/out/banner.png` / `banner.jpg` | Channel banner (JPG is smaller, use it if an uploader struggles with the PNG) | 2560×1440 |
 | `branding/out/banner_safe_area_preview.png` | What phones show (1546×423 safe area) | preview only |
 
 Regenerate with `node branding/render_brand.js` (design in `branding/brand.html`).

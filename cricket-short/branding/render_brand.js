@@ -11,7 +11,7 @@ const path = require('path'); const fs = require('fs');
     await p.goto('file://' + path.join(__dirname, 'brand.html') + '?mode=' + mode);
     await p.waitForTimeout(300);
     await p.screenshot({ path: path.join(out, file), omitBackground: mode !== 'banner' });
-    if (mode === 'banner') await p.screenshot({ path: path.join(out, 'banner_safe_area_preview.png'), clip: { x: 507, y: 508, width: 1546, height: 423 } });
+    if (mode === 'banner') await p.screenshot({ path: path.join(out, 'banner.jpg'), type: 'jpeg', quality: 92 }); await p.screenshot({ path: path.join(out, 'banner_safe_area_preview.png'), clip: { x: 507, y: 508, width: 1546, height: 423 } });
     await p.close();
   }
   if (errs.length) console.log(errs);
