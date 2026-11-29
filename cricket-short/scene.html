@@ -17,7 +17,7 @@
    Edit CONFIG below to change the channel handle / captions.
    ===================================================================== */
 const CONFIG = {
-  channel: '@CricToons',
+  channel: '@CricAnimeBuzz',
   captions: {
     s1: ['WHO IS THE', 'REAL G.O.A.T?'],
     s2: ['THE GOLDEN BAT', 'HAS CHOSEN!'],
@@ -55,7 +55,7 @@ function bat(x, y, angle, s = 1) {
     <path d="M-26,75 L26,75 L30,300 Q30,322 0,324 Q-30,322 -30,300 Z" fill="#efcf8f" ${OL}/>
     <path d="M-14,90 L-16,300" stroke="#fff3d6" stroke-width="8" stroke-linecap="round"/>
     <rect x="-20" y="120" width="40" height="46" rx="6" fill="#ff3d3d" stroke="${INK}" stroke-width="4"/>
-    <text x="0" y="152" font-family="Inter" font-weight="900" font-size="22" text-anchor="middle" fill="#fff">CT</text>
+    <text x="0" y="152" font-family="Inter" font-weight="900" font-size="22" text-anchor="middle" fill="#fff">CAB</text>
   </g>`;
 }
 function caption(lines, t, start, end, opts = {}) {
@@ -292,7 +292,7 @@ function stands(px, t, night, flash = 0) {
     }
   }
   // ad boards
-  const ads = ['HOWZAT!', 'CRIC TOONS', 'SIXES', 'GOLDEN BAT', 'HOWZAT!', 'CRIC TOONS', 'SIXES', 'GOLDEN BAT'];
+  const ads = ['HOWZAT!', 'CRICANIMEBUZZ', 'SIXES', 'GOLDEN BAT', 'HOWZAT!', 'CRICANIMEBUZZ', 'SIXES', 'GOLDEN BAT'];
   const adCols = ['#ff3d3d', '#1565ff', '#ffb300', '#12a4a4'];
   for (let i = 0; i < 12; i++) {
     const x = ((i * 300 - px * 1.6) % 3600 + 3600) % 3600 - 300;
@@ -524,8 +524,8 @@ function scene5(t) {             // 20 - 23 : end card
   // subscribe button
   const bs = backOut(prog(lt, .5, .9)) * (1 + .05 * Math.sin(lt * 8));
   o += `<g transform="translate(540,590) scale(${f(bs * 100) / 100})">
-    <rect x="-280" y="-70" width="560" height="140" rx="70" fill="#ff1e2d" stroke="${INK}" stroke-width="8"/>
-    <text x="0" y="22" font-family="Inter" font-weight="900" font-size="64" text-anchor="middle" fill="#fff">${CONFIG.channel}</text></g>`;
+    <rect x="-340" y="-70" width="680" height="140" rx="70" fill="#ff1e2d" stroke="${INK}" stroke-width="8"/>
+    <text x="0" y="20" font-family="Inter" font-weight="900" font-size="58" text-anchor="middle" fill="#fff">${CONFIG.channel}</text></g>`;
   // tapping hand
   const tap = prog(lt, 1.1, 1.4), press = lt > 1.4 && lt < 1.6 ? 12 : 0;
   if (lt > 1.1) o += `<g transform="translate(${f(lerp(900, 700, easeOut(tap)))},${f(lerp(820, 660, easeOut(tap)) + press)})"><path d="M0,0 L-10,-60 Q-10,-78 6,-78 Q20,-78 20,-60 L24,-20 L60,-14 Q84,-8 80,20 L70,70 L10,70 Z" fill="#ffe0bd" ${OL}/></g>`;
