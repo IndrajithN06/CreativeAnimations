@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CricAnimeBuzz Branding</title>
+<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden} svg{display:block}</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="../lib.js"></script>
+<script>
+/* CricAnimeBuzz channel branding. ?mode=logo | icon | banner */
+const DEFS = `<defs>
+  <radialGradient id="ballGrad" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ff5a4f"/><stop offset=".6" stop-color="#d0182b"/><stop offset="1" stop-color="#8e0a1a"/></radialGradient>
+  <radialGradient id="logoBg" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff9f1a"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+  <linearGradient id="goldDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf3a"/><stop offset="1" stop-color="#b36b00"/></linearGradient>
+  <linearGradient id="bannerSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0b3a"/><stop offset=".55" stop-color="#5a0f3c"/><stop offset="1" stop-color="#c8102e"/></linearGradient>
+  <radialGradient id="spot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd21f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd21f" stop-opacity="0"/></radialGradient>
+  <clipPath id="logoClip"><circle cx="400" cy="400" r="384"/></clipPath>
+</defs>`;
+
+function bolt(x, y, s, rot = 0) {
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><path d="M10,-90 L-40,10 L-4,10 L-22,90 L44,-20 L6,-20 L30,-90 Z" fill="#ffe14d" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/></g>`;
+}
+function mascot(cx, cy, r) {   // anime-eyed cricket ball
+  const k = r / 210;
+  let o = `<g transform="translate(${cx},${cy}) scale(${k})">`;
+  o += `<circle r="210" fill="url(#ballGrad)" stroke="${INK}" stroke-width="12"/>`;
+  // seam
+  o += `<path d="M-150,-150 Q-40,0 -150,150" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="18 12" opacity=".9"/>`;
+  o += `<path d="M-128,-168 Q-14,0 -128,168" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="18 12" opacity=".9"/>`;
+  o += `<ellipse cx="-90" cy="-120" rx="44" ry="24" fill="#fff" opacity=".45" transform="rotate(-35 -90 -120)"/>`;
+  // anime eyes
+  [[-6, -18], [104, -18]].forEach(([ex, ey]) => {
+    o += `<ellipse cx="${ex}" cy="${ey}" rx="46" ry="60" fill="#fff" stroke="${INK}" stroke-width="10"/>`;
+    o += `<ellipse cx="${ex + 6}" cy="${ey + 8}" rx="30" ry="42" fill="#1b1b2e"/>`;
+    o += `<ellipse cx="${ex + 6}" cy="${ey + 20}" rx="20" ry="22" fill="#3a5bd9"/>`;
+    o += `<circle cx="${ex - 6}" cy="${ey - 10}" r="13" fill="#fff"/><circle cx="${ex + 18}" cy="${ey + 26}" r="6" fill="#fff"/>`;
+    o += `<path d="M${ex - 46},${ey - 72} L${ex + 40},${ey - 58}" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>`;
+  });
+  // grin
+  o += `<path d="M-6,74 Q50,140 112,74 Q50,92 -6,74 Z" fill="#5a0f12" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`;
+  o += `<path d="M6,78 Q50,90 100,78 L96,90 Q50,100 10,90 Z" fill="#fff"/>`;
+  o += `<ellipse cx="-50" cy="70" rx="22" ry="12" fill="#ff9aa2" opacity=".7"/><ellipse cx="160" cy="62" rx="20" ry="11" fill="#ff9aa2" opacity=".7"/>`;
+  return o + `</g>`;
+}
+function logo(withText) {
+  let o = `<g clip-path="url(#logoClip)">`;
+  o += `<rect width="800" height="800" fill="url(#logoBg)"/>`;
+  for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9, b = a + Math.PI / 18;
+    o += `<path d="M400,400 L${400 + Math.cos(a) * 700},${400 + Math.sin(a) * 700} L${400 + Math.cos(b) * 700},${400 + Math.sin(b) * 700} Z" fill="#ffffff" opacity=".18"/>`; }
+  // crossed bat behind
+  o += `<g transform="translate(${withText ? 560 : 580},${withText ? 110 : 140}) rotate(-16) scale(${withText ? 1.5 : 1.4})">${bat(0, 0, 0).replace(/<g transform="[^"]*">/, '<g>')}</g>`;
+  o += bolt(150, 170, .95, -14) + bolt(withText ? 700 : 690, withText ? 300 : 330, .7, 16);
+  o += mascot(withText ? 330 : 345, withText ? 350 : 410, withText ? 225 : 245);
+  if (withText) {
+    o += `<path d="M60,560 L740,560 L770,610 L740,660 L60,660 L30,610 Z" fill="#e0001b" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>`;
+    o += `<text x="400" y="633" font-family="Inter" font-weight="900" font-size="70" text-anchor="middle" fill="#fff" letter-spacing="1">CRIC<tspan fill="#ffe14d">ANIME</tspan>BUZZ</text>`;
+  }
+  o += `</g><circle cx="400" cy="400" r="384" fill="none" stroke="${INK}" stroke-width="16"/>`;
+  return o;
+}
+function banner() {
+  const W = 2560, H = 1440;
+  let o = `<rect width="${W}" height="${H}" fill="url(#bannerSky)"/>`;
+  for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14, b = a + Math.PI / 28;
+    o += `<path d="M1280,720 L${1280 + Math.cos(a) * 3000},${720 + Math.sin(a) * 3000} L${1280 + Math.cos(b) * 3000},${720 + Math.sin(b) * 3000} Z" fill="#ffffff" opacity=".05"/>`; }
+  // stars + floodlights
+  const r = rng(11);
+  for (let i = 0; i < 160; i++) o += `<circle cx="${f(r() * W)}" cy="${f(r() * 520)}" r="${f(1 + r() * 3)}" fill="#fff" opacity="${f(.3 + r() * .6)}"/>`;
+  [[180, 140], [2380, 140]].forEach(([x, y]) => {
+    o += `<ellipse cx="${x}" cy="${y + 50}" rx="420" ry="280" fill="url(#spot)"/>`;
+    o += `<rect x="${x - 110}" y="${y}" width="220" height="110" rx="12" fill="#38425f" stroke="${INK}" stroke-width="6"/>`;
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) o += `<circle cx="${x - 78 + a * 52}" cy="${y + 30 + b * 50}" r="18" fill="#fffbe0"/>`;
+  });
+  // crowd band
+  o += `<rect x="0" y="1060" width="${W}" height="380" fill="#1a1230"/>`;
+  for (let i = 0; i < 1400; i++) o += `<circle cx="${f(r() * W)}" cy="${f(1075 + r() * 360)}" r="11" fill="${['#ff5a5a', '#ffd21f', '#4da3ff', '#fff', '#ff8c1a', '#7ee36f'][i % 6]}" opacity=".55"/>`;
+  // confetti
+  for (let i = 0; i < 140; i++) { const x = r() * W, y = r() * H;
+    o += `<rect x="${f(x)}" y="${f(y)}" width="16" height="28" fill="${['#ffd21f', '#ff3b30', '#4dd2ff', '#7ee36f', '#fff'][i % 5]}" opacity=".8" transform="rotate(${f(r() * 360)} ${f(x + 8)} ${f(y + 14)})"/>`; }
+  // safe-area content: logo + title + tagline (fits inside 1546 x 423, centred)
+  o += `<g transform="translate(560,525) scale(.48)">${logo(false)}</g>`;
+  o += `<text x="985" y="745" font-family="Inter" font-weight="900" font-size="136" fill="#fff" stroke="${INK}" stroke-width="24" stroke-linejoin="round" paint-order="stroke" letter-spacing="-2">Cric<tspan fill="#ffe14d">Anime</tspan><tspan fill="#ff4d5e">Buzz</tspan></text>`;
+  o += `<g transform="translate(990,790)"><rect x="0" y="0" width="1010" height="84" rx="42" fill="#e0001b" stroke="${INK}" stroke-width="8"/>
+        <text x="505" y="58" font-family="Inter" font-weight="900" font-size="46" text-anchor="middle" fill="#fff" letter-spacing="3">FUNNY CRICKET CARTOONS &amp; PARODIES</text></g>`;
+  // characters on the outer edges (visible on desktop / TV)
+  const INDIA_ROHIT = { ...ROHIT, jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f' };
+  o += player(INDIA_ROHIT, { x: 190, y: 1500, scale: .95, pose: 'wave', expr: 'happy', mouth: 'grin', look: 1, t: .3 });
+  o += player(DHONI, { x: 440, y: 1520, scale: .9, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: 1, t: .3 });
+  o += player(KOHLI, { x: 2330, y: 1500, scale: .98, pose: 'flex', expr: 'angry', mouth: 'roar', open: .9, rage: .6, steam: true, t: .3 });
+  o += bolt(2480, 330, 1.2, 15) + bolt(80, 420, 1.0, -15);
+  return o;
+}
+
+const mode = new URLSearchParams(location.search).get('mode') || 'logo';
+const svg = document.getElementById('stage');
+if (mode === 'banner') { svg.setAttribute('width', 2560); svg.setAttribute('height', 1440); svg.setAttribute('viewBox', '0 0 2560 1440'); svg.innerHTML = DEFS + banner(); }
+else { svg.setAttribute('width', 800); svg.setAttribute('height', 800); svg.setAttribute('viewBox', '0 0 800 800'); svg.innerHTML = DEFS + logo(mode === 'logo'); }
+</script>
+</body>
+</html>

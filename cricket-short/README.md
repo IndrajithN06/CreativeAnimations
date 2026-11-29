@@ -98,3 +98,16 @@ with Kohli wearing no. 18. RCB 190/9 beat Punjab by 6 runs in the final, and Koh
 ./build_rcb.sh   # -> out/rcb_ee_sala_cup_namdu_short.mp4
 ```
 Generic red/black and yellow kits and a generic gold cup: no team or league logos.
+
+---
+
+# Channel branding (`branding/`)
+
+| File | Use | Size |
+|---|---|---|
+| `branding/out/logo.png` | Profile picture with the name ribbon | 800×800 (YouTube crops it to a circle) |
+| `branding/out/logo_icon.png` | Icon-only profile picture, more readable when small | 800×800 |
+| `branding/out/banner.png` | Channel banner | 2560×1440 |
+| `branding/out/banner_safe_area_preview.png` | What phones show (1546×423 safe area) | preview only |
+
+Regenerate with `node branding/render_brand.js` (design in `branding/brand.html`).
