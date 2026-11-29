@@ -48,3 +48,29 @@ SCENE=kohli.html node preview.js sheet.png 3 7 16 19   # preview frames
 ```
 Characters are original caricatures in generic India-style kits (no BCCI/IPL logos), and a small
 "parody / fan animation" label is shown on screen. Timings are in the `T` object in `kohli.html`, SFX in `audio_kohli.py`.
+
+---
+
+# Episode 3: "The Dhoni Review System" (parody)
+
+34.5s. Built on real cricket lore fans know: Dhoni's uncanny DRS calls, Kohli appealing for everything,
+the ~0.08s lightning stumping, the helicopter shot, and a 2011-final-style "4 to win, he hits a six" finish.
+
+| Time | Beat |
+|---|---|
+| 0–3.6s | "Why fans call it D.R.S": DECISION is crossed out, DHONI written in |
+| 3.6–8.8s | Ball thuds into the pad, Kohli: "HOWZAAAT!!!", umpire: "Not out." Kohli: "REVIEW IT!!!", Dhoni thinks... T-sign |
+| 8.8–12.8s | Ball tracking: pitching in line, impact in line, wickets hitting. OUT! "DHONI 1 – UMPIRE 0" |
+| 12.8–17s | Ball clearly hits the bat, Kohli: "REVIEW!!!!", Dhoni sips chai, shakes his head: "Bat first, Cheeku." |
+| 17–22.4s | "And those gloves..." Lightning stumping, freeze frame, "0.08 SECONDS. FASTER THAN YOUR WIFI" |
+| 22.4–31s | World Cup final, 4 to win. HELICOPTER SHOT, SIX! Kohli: "WORLD CHAMPIONS!!!", Dhoni: "Relax. It's just a World Cup." |
+| 31–34.5s | Kohli: "SUBSCRIBE!!!", Dhoni: "Definitely... subscribe." |
+
+```bash
+./build_dhoni.sh   # -> out/dhoni_review_system_short.mp4
+```
+
+## Shared character library
+`lib.js` holds the rig, poses and backgrounds shared by episodes 2 and 3:
+`KOHLI` and `DHONI` have custom caricature heads (`kohliHead`, `dhoniHead`), plus `DHONI_KEEPER`, `DHONI_BAT`, `UMPIRE` and `BATTER`.
+Poses: rest, pray, flex, chai, swing, celebrate, keeper, tsign, finger, heli, stump, thumb.

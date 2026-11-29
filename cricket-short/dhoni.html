@@ -1,0 +1,284 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dhoni Review System</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="lib.js"></script>
+<script>
+/* =====================================================================
+   EPISODE 3: "THE DHONI REVIEW SYSTEM" (parody fan cartoon)
+   Built on real cricket lore: Dhoni's uncanny DRS calls, Kohli's
+   appeals, the ~0.08s stumping, the helicopter shot, and a
+   2011-final-style "4 to win, hits a six" finish.
+   ===================================================================== */
+const CONFIG = { channel: '@CricAnimeBuzz' };
+const DURATION = 34.5;
+const T = { hook: 0, appeal: 3.6, track: 8.8, appeal2: 12.8, stump: 17.0, finish: 22.4, end: 31.0 };
+
+function kohliRoar(t, start, word) {
+  const lt = t - start, shake = lt < .3 ? 26 : 14;
+  let o = `<g transform="translate(${f(Math.sin(t * 83) * shake)},${f(Math.cos(t * 71) * shake)})">` + rageBg(t, 1);
+  const z = 1.6 * (1 + .06 * easeOut(prog(lt, 0, 1.2)));
+  o += `<g transform="translate(540,${f(1060 + 600 * z)}) scale(${f(z * 1000) / 1000})">`;
+  o += player(KOHLI, { x: 0, y: 0, pose: 'flex', expr: 'angry', mouth: 'roar', open: lt < .1 ? lt / .1 : .85 + .15 * Math.sin(t * 40), rage: 1, steam: true, t });
+  o += `</g></g>`;
+  const sc = backOut(prog(lt, 0, .25));
+  o += `<g transform="translate(540,300) scale(${f(sc * 100) / 100}) translate(-540,-300)">${wobbleText(word, 540, 300, 116, t, 18)}</g>`;
+  return o;
+}
+function dots(x, y, lt) {
+  let o = `<g transform="translate(${x},${y})"><ellipse rx="120" ry="70" fill="#fff" ${OL}/><circle cx="-70" cy="90" r="18" fill="#fff" ${OL}/><circle cx="-96" cy="126" r="10" fill="#fff" ${OL}/>`;
+  for (let i = 0; i < 3; i++) if (lt > i * .2) o += `<circle cx="${-40 + i * 40}" cy="0" r="13" fill="${INK}"/>`;
+  return o + `</g>`;
+}
+
+/* ---- 0: hook ---- */
+function sHook(t) {
+  let o = rays(540, 1300, t * .3, '#0f6e8c', '#1689ad');
+  o += player(DHONI_KEEPER, { x: 540, y: 1880, scale: 1.25, pose: t > 2.4 ? 'tsign' : 'keeper', expr: t > 2.4 ? 'focus' : 'sleepy', mouth: 'smile', t });
+  o += caption(['WHY FANS CALL IT...'], t, 0.15, T.appeal, { y: 190, size: 74 });
+  const s1 = backOut(prog(t, .5, .8));
+  o += `<g transform="translate(540,390) scale(${f(s1 * 100) / 100})">${txt(0, 0, 'D.R.S', 180, '#fff')}</g>`;
+  if (t > .9) {
+    o += txt(540, 620, 'DECISION REVIEW SYSTEM', 52, '#bfe9ff');
+    const k = easeOut(prog(t, 1.5, 1.8));
+    o += `<line x1="200" y1="602" x2="${f(200 + 250 * k)}" y2="604" stroke="#ff2e2e" stroke-width="14" stroke-linecap="round"/>`;
+    const s2 = backOut(prog(t, 1.9, 2.2));
+    if (t > 1.9) o += `<g transform="translate(320,545) rotate(-6) scale(${f(s2 * 100) / 100})">${txt(0, 0, 'DHONI', 86, '#ffd21f')}</g>`;
+  }
+  return o;
+}
+
+/* ---- 1: the appeal + T-sign ---- */
+function sAppeal(t) {
+  const lt = t - T.appeal;
+  if (lt < 1.0) {               // ball thuds into the pad
+    let o = pitchBg(t);
+    o += player(BATTER, { x: 540, y: 1800, scale: 1.15, pose: 'rest', bat: true, expr: lt > .55 ? 'normal' : 'normal', mouth: lt > .55 ? 'o' : 'flat', t });
+    const k = prog(lt, .05, .55);
+    if (lt < .55) o += ball(lerp(1150, 500, k), lerp(1400, 1640, k) - Math.sin(k * Math.PI) * 120, 28, lt * 900);
+    else { o += ball(500 - (lt - .55) * 60, 1660 + (lt - .55) * 200, 28, 0); o += `<g transform="translate(330,1500) rotate(-10) scale(${f(backOut(prog(lt, .55, .75)) * 100) / 100})">${txt(0, 0, 'THUD!', 100, '#ffd21f')}</g>`; }
+    return o + caption(['BALL HITS THE PAD...'], t, T.appeal + .05, T.appeal + 1.0, { y: 240 });
+  }
+  if (lt < 2.1) return kohliRoar(t, T.appeal + 1.0, 'HOWZAAAT!!!');
+  if (lt < 3.0) {               // umpire: not out
+    let o = pitchBg(t);
+    o += player(UMPIRE, { x: 540, y: 1820, scale: 1.25, pose: 'rest', expr: 'normal', mouth: 'flat', headX: Math.sin(t * 16) * 14, t });
+    o += bubble(560, 480, 380, 130, 'Not out.', 64, -90, 150, backOut(prog(lt, 2.15, 2.4)));
+    return o;
+  }
+  // Kohli begs, Dhoni thinks... T-sign
+  const ll = lt - 3.0;
+  let o = pitchBg(t);
+  o += player(KOHLI, { x: 300, y: 1800, scale: 1.0, pose: ll < 1.5 ? 'flex' : 'rest', expr: ll < 1.5 ? 'angry' : 'normal', mouth: ll < 1.5 ? 'roar' : 'grin', open: .7 + .2 * Math.sin(t * 30), rage: ll < 1.5 ? .7 : 0, look: 1, t });
+  const tsign = ll > 1.1;
+  o += player(DHONI_KEEPER, { x: 790, y: 1800, scale: 1.0, pose: tsign ? 'tsign' : 'keeper', expr: tsign ? 'focus' : 'sleepy', mouth: tsign ? 'flat' : 'smile', look: -1, t });
+  if (ll < 1.4) o += bubble(330, 560, 440, 130, 'REVIEW IT!!!', 60, 20, 150, backOut(prog(ll, 0, .25)));
+  if (ll > .3 && ll < 1.1) o += dots(820, 560, ll - .3);
+  if (tsign) {
+    o += burst(800, 1290, 150 * (1 - prog(ll, 1.1, 1.35) * .5), 10, '#fff7b0').replace('fill="#fff7b0"', `fill="#fff7b0" opacity="${f((1 - prog(ll, 1.1, 1.4)) * 100) / 100}"`);
+    o += caption(['THE T-SIGN', 'HAS BEEN MADE'], t, T.appeal + 4.15, T.track, { y: 250, accent: '#7fffd4' });
+  }
+  return o;
+}
+
+/* ---- 2: ball tracking ---- */
+function sTrack(t) {
+  const lt = t - T.track;
+  let o = `<rect width="1080" height="1920" fill="url(#tvBg)"/>`;
+  o += `<rect x="60" y="150" width="960" height="110" rx="16" fill="#0a2a5c" stroke="#5fd0ff" stroke-width="4"/>`;
+  o += `<text x="540" y="225" font-family="Inter" font-weight="900" font-size="56" text-anchor="middle" fill="#fff" letter-spacing="6">BALL TRACKING</text>`;
+  // pitch in perspective (bowler near/bottom, batsman far/top)
+  o += `<path d="M430,560 L650,560 L840,1520 L240,1520 Z" fill="#c9a86a" stroke="#8a6d3b" stroke-width="5"/>`;
+  o += `<path d="M418,620 L662,620 M300,1420 L780,1420" stroke="#fff" stroke-width="6"/>`;
+  o += `<path d="M470,560 L455,1520 M610,560 L625,1520" stroke="#fff" stroke-width="3" opacity=".5"/>`;
+  // in-line zone
+  o += `<path d="M522,560 L558,560 L590,1520 L490,1520 Z" fill="#3ddc84" opacity=".22"/>`;
+  // stumps far end
+  [-14, 0, 14].forEach(k => o += `<rect x="${537 + k}" y="470" width="7" height="92" fill="#fff"/>`);
+  o += `<rect x="520" y="466" width="41" height="6" fill="#fff"/>`;
+  // path: release -> bounce -> pad -> projected to stumps
+  const P = [[560, 1500], [552, 1060], [544, 690], [540, 520]];
+  const k1 = prog(lt, .2, 1.3), k2 = prog(lt, 1.3, 1.9);
+  const pt = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+  let d = `M${P[0][0]},${P[0][1]}`;
+  let cur;
+  if (k1 < .45) { cur = pt(P[0], P[1], k1 / .45); d += ` L${f(cur[0])},${f(cur[1])}`; }
+  else { cur = pt(P[1], P[2], (k1 - .45) / .55); d += ` L${P[1][0]},${P[1][1]} L${f(cur[0])},${f(cur[1])}`; }
+  o += `<path d="${d}" fill="none" stroke="#ff3b30" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+  if (k1 >= .45) o += `<circle cx="${P[1][0]}" cy="${P[1][1]}" r="24" fill="none" stroke="#fff" stroke-width="5"/>`;
+  if (k2 > 0) {
+    const c2 = pt(P[2], P[3], k2);
+    o += `<path d="M${P[2][0]},${P[2][1]} L${f(c2[0])},${f(c2[1])}" stroke="#4dd2ff" stroke-width="26" stroke-linecap="round" opacity=".9"/>`;
+    o += `<circle cx="${f(c2[0])}" cy="${f(c2[1])}" r="18" fill="#4dd2ff" stroke="#fff" stroke-width="4"/>`;
+  } else o += `<circle cx="${f(cur[0])}" cy="${f(cur[1])}" r="${f(lerp(26, 18, k1))}" fill="#ff3b30" stroke="#fff" stroke-width="4"/>`;
+  // decision panels
+  [['PITCHING', 'IN LINE', 1.0], ['IMPACT', 'IN LINE', 1.4], ['WICKETS', 'HITTING', 2.0]].forEach(([a, b, st], i) => {
+    if (lt < st) return;
+    const s = backOut(prog(lt, st, st + .25)), y = 1600 + i * 92;
+    o += `<g transform="translate(540,${y}) scale(${f(s * 100) / 100})"><rect x="-400" y="-38" width="400" height="76" fill="#0a2a5c" stroke="#fff" stroke-width="4"/><rect x="0" y="-38" width="400" height="76" fill="#1fa855" stroke="#fff" stroke-width="4"/>
+      <text x="-200" y="16" font-family="Inter" font-weight="900" font-size="40" text-anchor="middle" fill="#fff">${a}</text><text x="200" y="16" font-family="Inter" font-weight="900" font-size="40" text-anchor="middle" fill="#fff">${b}</text></g>`;
+  });
+  if (lt > 2.5) {
+    const s = backOut(prog(lt, 2.5, 2.8));
+    o += `<g transform="translate(540,960) rotate(-10) scale(${f(s * 100) / 100})"><rect x="-250" y="-120" width="500" height="200" rx="20" fill="#ff2e2e" stroke="#fff" stroke-width="10"/>${txt(0, 40, 'OUT!', 150, '#fff', { sw: .08 })}</g>`;
+  }
+  if (lt > 3.0) o += `<g transform="translate(540,1480) scale(${f(backOut(prog(lt, 3.0, 3.25)) * 100) / 100})"><rect x="-330" y="-62" width="660" height="110" rx="18" fill="#ffd21f" stroke="${INK}" stroke-width="6"/>${txt(0, 18, 'DHONI 1 - UMPIRE 0', 56, INK, { sw: 0 })}</g>`;
+  return o;
+}
+
+/* ---- 3: the bad appeal ---- */
+function sAppeal2(t) {
+  const lt = t - T.appeal2;
+  if (lt < 1.0) {
+    let o = pitchBg(t);
+    o += player(BATTER, { x: 540, y: 1800, scale: 1.15, pose: 'rest', bat: true, expr: 'normal', mouth: 'smile', t });
+    const k = prog(lt, .05, .5);
+    if (lt < .5) o += ball(lerp(1150, 690, k), lerp(1400, 1520, k) - Math.sin(k * Math.PI) * 120, 28, lt * 900);
+    else {
+      o += ball(690 + (lt - .5) * 500, 1520 - (lt - .5) * 600, 28, lt * 900);
+      o += `<g transform="translate(800,1380) rotate(-8) scale(${f(backOut(prog(lt, .5, .7)) * 100) / 100})">${txt(0, 0, 'TOK!', 90, '#ffd21f')}</g>`;
+      o += txt(540, 560, '(clearly hit the bat)', 52, '#fff');
+    }
+    return o;
+  }
+  if (lt < 2.1) return kohliRoar(t, T.appeal2 + 1.0, 'REVIEW!!!!');
+  const ll = lt - 2.1;
+  let o = pitchBg(t);
+  o += player(KOHLI, { x: 300, y: 1800, scale: 1.0, pose: 'flex', expr: 'angry', mouth: ll < 1.0 ? 'roar' : 'tight', open: .7, rage: ll < 1.0 ? .7 : .3, steam: ll > 1.0, look: 1, t });
+  o += player(DHONI, { x: 790, y: 1800, scale: 1.0, pose: 'chai', expr: 'sleepy', mouth: 'flat', look: -1, headX: ll > .3 && ll < 1.3 ? Math.sin(t * 16) * 14 : 0, t });
+  o += bubble(780, 560, 520, 130, 'Bat first, Cheeku.', 56, -110, 150, backOut(prog(ll, .3, .55)));
+  o += caption(['NO REVIEW.', 'RIGHT AGAIN.'], t, T.appeal2 + 3.2, T.stump, { y: 250 });
+  return o;
+}
+
+/* ---- 4: lightning stumping ---- */
+function sStump(t) {
+  const lt = t - T.stump, HIT = 1.0, FREEZE = 1.2;
+  let o = pitchBg(t);
+  const out = lt > HIT;
+  o += player(DHONI_KEEPER, { x: 610, y: 1440, scale: .7, pose: out ? 'stump' : 'keeper', expr: 'focus', mouth: 'flat', t });
+  o += stumpsSvg(560, 1430, 1.1, out ? Math.min(lt - HIT, FREEZE - HIT) * 2.2 : 0);
+  if (out && lt < HIT + .15) o += burst(560, 1190, 120, 10, '#fff7b0');
+  const step = easeOut(prog(lt, .2, .8));
+  o += player(BATTER, { x: lerp(560, 290, step), y: 1840 - step * 40, scale: lerp(1.05, 1.18, step), pose: 'rest', bat: true, expr: out ? 'normal' : 'normal', mouth: out ? 'o' : 'grin', look: out ? 1 : 0, t: Math.min(t, T.stump + FREEZE) });
+  if (lt < .95) { const k = prog(lt, .3, .95); o += ball(lerp(820, 600, k), lerp(1650, 1200, k), lerp(34, 16, k), lt * 900); }
+  if (lt > FREEZE) {
+    o += `<rect width="1080" height="1920" fill="#0b1a2e" opacity=".45"/>`;
+    const s = backOut(prog(lt, FREEZE, FREEZE + .3));
+    const shown = Math.min(.08, prog(lt, FREEZE + .2, FREEZE + 1.0) * .08);
+    o += `<g transform="translate(820,620) scale(${f(s * 80) / 100})"><circle r="180" fill="#fff" ${OL}/><rect x="-24" y="-226" width="48" height="40" rx="8" fill="#ff8c1a" ${OL}/>
+      <line x1="0" y1="0" x2="${f(Math.sin(shown * 70) * 140)}" y2="${f(-Math.cos(shown * 70) * 140)}" stroke="#ff2e2e" stroke-width="12" stroke-linecap="round"/><circle r="14" fill="${INK}"/>
+      ${txt(0, 110, shown.toFixed(2) + ' SEC', 64, '#141414', { sw: 0 })}</g>`;
+    o += caption(['0.08 SECONDS.', 'FASTER THAN YOUR WIFI'], t, T.stump + FREEZE + 1.0, T.finish, { y: 1540, size: 80 });
+  }
+  o += caption(['AND THOSE GLOVES...'], t, T.stump + .05, T.stump + FREEZE, { y: 250 });
+  return o;
+}
+
+/* ---- 5: the finish ---- */
+const C_HIT = 1.2;
+function sFinish(t) {
+  const lt = t - T.finish;
+  const shake = lt > C_HIT && lt < C_HIT + .4 ? 18 * (1 - prog(lt, C_HIT, C_HIT + .4)) : 0;
+  const celebrate = lt > 3.2;
+  let o = `<g transform="translate(${f(Math.sin(t * 90) * shake)},${f(Math.cos(t * 70) * shake)})">` + nightBg(t, lt > C_HIT ? 1 : 0);
+  [[230, 300, 2.0, '#ffd21f'], [850, 260, 2.4, '#ff4d6d'], [540, 520, 2.9, '#4dd2ff'], [180, 640, 3.6, '#7ee36f'], [900, 600, 4.2, '#ffd21f'], [540, 220, 5.0, '#ff8c1a'], [260, 420, 6.0, '#4dd2ff'], [820, 420, 6.8, '#ff4d6d']]
+    .forEach(([x, y, st, c]) => o += firework(x, y, lt - st, c));
+  if (!celebrate) {
+    const ox = 540, oy = 1800, sc = 1.2;
+    const [cx, cy] = [ox + (0 - Math.sin(-15 * Math.PI / 180) * 210) * sc, oy + (-540 + 120 + 10 + Math.cos(-15 * Math.PI / 180) * 210) * sc];
+    if (lt < 1.35) {
+      const u = easeInOut(prog(lt, .95, 1.4));
+      o += player(DHONI_BAT, { x: ox, y: oy, scale: sc, pose: 'swing', swing: u, expr: lt < .9 ? 'sleepy' : 'focus', mouth: 'flat', t });
+    } else {
+      const spin = (lt - 1.35) * 1100;
+      o += player(DHONI_BAT, { x: ox, y: oy, scale: sc, pose: 'heli', batAng: 200 + spin, blur: lt < 2.4, expr: 'focus', mouth: 'flat', look: -1, t });
+    }
+    if (lt > .45 && lt < C_HIT) { const k = prog(lt, .45, C_HIT); o += ball(lerp(560, cx, k), k < .7 ? lerp(1150, 1420, k / .7) : lerp(1420, cy, (k - .7) / .3), lerp(12, 32, k), lt * 900); }
+    if (lt >= C_HIT && lt < 2.6) {
+      const k = prog(lt, C_HIT, 2.4);
+      const bx = lerp(cx, 760, k), by = lerp(cy, -100, easeOut(k));
+      o += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(bx)}" y2="${f(by)}" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="${f((1 - k) * 60) / 100}"/>`;
+      o += ball(bx, by, lerp(32, 10, k), lt * 1400);
+      if (lt < C_HIT + .2) o += burst(cx, cy, 140, 10, '#fff7b0');
+    }
+    if (lt > 1.5 && lt < 3.2) o += `<g transform="translate(540,1180) rotate(-6) scale(${f(backOut(prog(lt, 1.5, 1.75)) * 100) / 100})">${txt(0, 0, 'HELICOPTER SHOT!', 88, '#4dd2ff')}</g>`;
+  } else {
+    const c = lt - 3.2;
+    o += player(DHONI_BAT, { x: 360, y: 1820, scale: 1.0, pose: 'heli', batAng: 200 + c * 400, expr: 'happy', mouth: 'grin', t });
+    const run = easeOut(prog(c, 0, .8));
+    o += player(KOHLI, { x: lerp(1350, 790, run), y: 1820 - (run < 1 ? Math.abs(Math.sin(c * 12)) * 30 : 0), scale: 1.0, pose: 'flex', expr: 'angry', mouth: 'roar', open: .85 + .15 * Math.sin(t * 40), rage: .6, steam: true, t });
+    if (c > .6 && c < 2.6) o += wobbleText('WORLD CHAMPIONS!!!', 540, 1700, 84, t, 10);
+    o += bubble(390, 640, 560, 150, "Relax. It's just a World Cup.", 40, -40, 170, backOut(prog(c, 2.7, 2.95)));
+    o += caption(['FINISHES OFF', 'IN STYLE!'], t, T.finish + 3.4 + 2.2, T.end, { y: 1640 });
+  }
+  o += `</g>`;
+  if (lt > 1.9 && !celebrate) {
+    const s = backOut(prog(lt, 1.9, 2.3)) * (1 + .04 * Math.sin(t * 10));
+    o += `<g transform="translate(540,420) scale(${f(s * 85) / 100})">${burst(0, 0, 300, 14, '#ff3b3d', t * .8)}${burst(0, 0, 230, 14, '#ffd21f', -t * .6)}${txt(0, 70, 'SIX!', 230, '#fff', { sw: .11 })}</g>`;
+  }
+  if (lt < 1.0) {
+    o += caption(['WORLD CUP FINAL.', '4 TO WIN.'], t, T.finish + .05, T.finish + 1.0, { y: 250 });
+    o += `<g transform="translate(540,500)"><rect x="-220" y="-56" width="440" height="112" rx="18" fill="#10182b" stroke="${INK}" stroke-width="6"/><text x="0" y="20" font-family="Inter" font-weight="900" font-size="54" text-anchor="middle" fill="#ffd21f">NEED 4 RUNS</text></g>`;
+  }
+  return o;
+}
+
+/* ---- 6: end card ---- */
+function sEnd(t) {
+  const lt = t - T.end;
+  let o = rays(540, 1100, lt * .5, '#ffb300', '#ffcf3a');
+  o += `<ellipse cx="540" cy="1760" rx="640" ry="120" fill="#e08900"/>`;
+  o += player(KOHLI, { x: 300, y: 1760, scale: 1.0, pose: 'flex', expr: 'angry', mouth: 'roar', open: .8 + .2 * Math.sin(t * 40), rage: .8, steam: true, t });
+  o += player(DHONI_KEEPER, { x: 800, y: 1760, scale: 1.0, pose: lt > 1.6 ? 'tsign' : 'keeper', expr: 'sleepy', mouth: 'smile', look: -1, t });
+  o += wobbleText('SUBSCRIBE!!!', 540, 280, 112, t, 14, '#ff2e2e');
+  o += bubble(780, 690, 460, 120, 'Definitely... subscribe.', 40, -60, 140, backOut(prog(lt, .8, 1.1)));
+  const bs = backOut(prog(lt, .3, .6)) * (1 + .05 * Math.sin(lt * 8));
+  o += `<g transform="translate(540,450) scale(${f(bs * 100) / 100})"><rect x="-330" y="-66" width="660" height="132" rx="66" fill="#ff1e2d" stroke="${INK}" stroke-width="8"/>${txt(0, 20, CONFIG.channel, 58, '#fff', { sw: 0 })}</g>`;
+  return o;
+}
+
+const DEFS = `<defs>
+  <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7de0"/><stop offset=".5" stop-color="#bfe6ff"/></linearGradient>
+  <linearGradient id="grassDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd36a"/><stop offset="1" stop-color="#1c8a33"/></linearGradient>
+  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1f"/><stop offset=".55" stop-color="#1b3570"/></linearGradient>
+  <linearGradient id="grassNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8c45"/><stop offset="1" stop-color="#0f4d22"/></linearGradient>
+  <linearGradient id="tvBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06122b"/><stop offset="1" stop-color="#0d2d5e"/></linearGradient>
+  <radialGradient id="lightGlow"><stop offset="0" stop-color="#fffbe0" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient>
+</defs>`;
+
+function overlay(t) {
+  let a = 0, col = '#fff';
+  const cuts = [T.appeal, T.appeal + 1.0, T.appeal + 2.1, T.appeal + 3.0, T.track, T.appeal2, T.appeal2 + 1.0, T.appeal2 + 2.1, T.stump, T.finish, T.finish + 3.2, T.end];
+  cuts.forEach(c => { if (t >= c && t < c + .18) a = Math.max(a, 1 - prog(t, c, c + .18)); });
+  if (t < .2) { col = '#000'; a = 1 - t / .2; }
+  if (t > DURATION - .3) { col = '#000'; a = prog(t, DURATION - .3, DURATION); }
+  let o = a > 0 ? `<rect width="1080" height="1920" fill="${col}" opacity="${f(a * 100) / 100}"/>` : '';
+  if (t < T.end) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;
+  return o;
+}
+function renderFrame(t) {
+  let b;
+  if (t < T.appeal) b = sHook(t);
+  else if (t < T.track) b = sAppeal(t);
+  else if (t < T.appeal2) b = sTrack(t);
+  else if (t < T.stump) b = sAppeal2(t);
+  else if (t < T.finish) b = sStump(t);
+  else if (t < T.end) b = sFinish(t);
+  else b = sEnd(t);
+  document.getElementById('stage').innerHTML = DEFS + b + overlay(t);
+}
+window.renderFrame = renderFrame;
+window.DURATION = DURATION;
+renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '2.5'));
+</script>
+</body>
+</html>
