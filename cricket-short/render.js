@@ -9,7 +9,7 @@ const path = require('path');
   const fps = parseInt(process.argv[3] || '30', 10);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-  await page.goto('file://' + path.resolve(__dirname, 'scene.html'));
+  await page.goto('file://' + path.resolve(__dirname, process.env.SCENE || 'scene.html'));
   const duration = await page.evaluate(() => window.DURATION);
   const total = Math.round(duration * fps);
 

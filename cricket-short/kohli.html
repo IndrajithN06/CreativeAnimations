@@ -1,0 +1,527 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Calm Kohli Short</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+/* =====================================================================
+   EPISODE 2: "VIRAT KOHLI IS VERY CALM" (parody fan cartoon)
+   1080x1920, 28.5s. Every frame is a pure function of time t.
+   Original caricatures, generic India-style kits, no official logos.
+   ===================================================================== */
+const CONFIG = { channel: '@CricToons' };
+const DURATION = 28.5;
+const INK = '#141414';
+
+/* ---------- helpers ---------- */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeInOut = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2;
+const easeOut = u => 1 - Math.pow(1 - u, 3);
+const backOut = u => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3*Math.pow(u-1,3) + c1*Math.pow(u-1,2); };
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const f = n => (Math.round(n * 10) / 10);
+function mixHex(a, b, u) {
+  const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+  return '#' + pa.map((v, i) => Math.round(lerp(v, pb[i], clamp(u))).toString(16).padStart(2, '0')).join('');
+}
+const OL = `stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"`;
+function limb(pts, w, color) {
+  const d = 'M' + pts.map(p => f(p[0]) + ',' + f(p[1])).join(' L');
+  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 12}" stroke-linecap="round" stroke-linejoin="round"/>` +
+         `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function txt(x, y, s, size, fill, opts = {}) {
+  return `<text x="${f(x)}" y="${f(y)}" font-family="Inter" font-weight="900" font-size="${f(size)}" text-anchor="${opts.anchor || 'middle'}"
+    fill="${fill}" stroke="${opts.stroke || INK}" stroke-width="${f(size * (opts.sw ?? .16))}" stroke-linejoin="round" paint-order="stroke"
+    ${opts.rot ? `transform="rotate(${opts.rot} ${f(x)} ${f(y)})"` : ''}>${s}</text>`;
+}
+function caption(lines, t, start, end, opts = {}) {
+  if (t < start || t > end) return '';
+  const pop = backOut(prog(t, start, start + 0.3));
+  const out = prog(t, end - 0.15, end);
+  const y = opts.y || 290, size = opts.size || 88;
+  let s = '';
+  lines.forEach((ln, i) => s += txt(540, y + i * size * 1.1, ln, size, i === lines.length - 1 && lines.length > 1 ? (opts.accent || '#ffd21f') : '#fff'));
+  return `<g opacity="${f((1 - out) * 100) / 100}" transform="translate(540,${y}) scale(${f(pop * (1 - out * .3) * 100) / 100}) translate(-540,-${y})">${s}</g>`;
+}
+function bubble(x, y, w, h, text, size, tailX, tailY, s = 1) {
+  if (s <= 0) return '';
+  return `<g transform="translate(${f(x)},${f(y)}) scale(${f(s * 100) / 100})">
+    <path d="M${-w / 2 + 40},${h / 2 - 4} L${f(tailX)},${f(tailY)} L${-w / 2 + 110},${h / 2 - 4} Z" fill="#fff" ${OL}/>
+    <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2.4}" fill="#fff" ${OL}/>
+    <path d="M${-w / 2 + 44},${h / 2 - 8} L${-w / 2 + 106},${h / 2 - 8}" stroke="#fff" stroke-width="10"/>
+    ${txt(0, size * .35, text, size, INK, { sw: 0 })}</g>`;
+}
+function burst(x, y, r, n, color, rot = 0) {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * Math.PI * 2 + rot, rr = i % 2 ? r * .55 : r; d += (i ? 'L' : 'M') + f(x + Math.cos(a) * rr) + ',' + f(y + Math.sin(a) * rr); }
+  return `<path d="${d}Z" fill="${color}" ${OL}/>`;
+}
+function rays(cx, cy, rot, c1, c2, n = 16) {
+  let o = `<rect width="1080" height="1920" fill="${c1}"/>`;
+  for (let i = 0; i < n; i++) { const a = rot + i * Math.PI * 2 / n, b = a + Math.PI / n;
+    o += `<path d="M${cx},${cy} L${f(cx + Math.cos(a) * 2600)},${f(cy + Math.sin(a) * 2600)} L${f(cx + Math.cos(b) * 2600)},${f(cy + Math.sin(b) * 2600)} Z" fill="${c2}"/>`; }
+  return o;
+}
+function ball(x, y, r, rot = 0) {
+  return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)})"><circle r="${f(r)}" fill="#d0182b" stroke="${INK}" stroke-width="${f(Math.max(2, r * .14))}"/>
+    <path d="M${f(-r * .2)},${f(-r * .95)} Q${f(r * .25)},0 ${f(-r * .2)},${f(r * .95)}" fill="none" stroke="#fff" stroke-width="${f(Math.max(1, r * .08))}" stroke-dasharray="${f(r * .15)} ${f(r * .1)}"/>
+    <circle cx="${f(-r * .35)}" cy="${f(-r * .35)}" r="${f(r * .22)}" fill="#fff" opacity=".45"/></g>`;
+}
+function bat(x, y, angle, s = 1) {
+  return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(angle)}) scale(${s})">
+    <rect x="-8" y="-20" width="16" height="95" rx="7" fill="#2b2b2b" ${OL}/>
+    <path d="M-26,75 L26,75 L30,300 Q30,322 0,324 Q-30,322 -30,300 Z" fill="#efcf8f" ${OL}/>
+    <path d="M-14,90 L-16,300" stroke="#fff3d6" stroke-width="8" stroke-linecap="round"/></g>`;
+}
+function bird(x, y, s, flap, scared) {
+  const wy = Math.sin(flap) * 18;
+  return `<g transform="translate(${f(x)},${f(y)}) scale(${s})">
+    <path d="M-10,-10 Q-60,${f(-40 + wy)} -70,${f(-5 + wy)} Q-40,0 -10,6 Z" fill="#3fa9f5" ${OL}/>
+    <ellipse cx="0" cy="0" rx="40" ry="32" fill="#59c1ff" ${OL}/>
+    <path d="M36,-6 L60,0 L36,8 Z" fill="#ffb300" ${OL}/>
+    ${scared ? `<circle cx="18" cy="-10" r="11" fill="#fff" ${OL}/><circle cx="18" cy="-10" r="3" fill="${INK}"/>` : `<path d="M10,-12 Q18,-20 26,-12" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`}
+    <path d="M10,-10 Q-30,${f(-50 - wy)} -40,${f(-10 - wy)} Q-15,-2 10,0 Z" fill="#3fa9f5" ${OL}/></g>`;
+}
+
+/* ---------- character rig ---------- */
+function headPath(w, chin) {
+  const x = v => f(v * w);
+  return `M${x(-100)},-760 Q${x(-110)},-650 ${x(-62)},${-602 + chin} Q0,${-568 + chin} ${x(62)},${-602 + chin}
+          Q${x(110)},-650 ${x(100)},-760 Q${x(96)},-866 0,-868 Q${x(-96)},-866 ${x(-100)},-760 Z`;
+}
+function hair(p) {
+  const w = p.headW, c = p.hairColor, x = v => f(v * w);
+  if (p.hairStyle === 'undercut') {   // short faded sides + tall swept quiff
+    return `<path d="M${x(-104)},-735 Q${x(-110)},-850 0,-866 Q${x(110)},-850 ${x(104)},-735 Q${x(96)},-800 ${x(60)},-815 L${x(-60)},-815 Q${x(-96)},-800 ${x(-104)},-735 Z" fill="${c}" opacity=".5"/>
+      <path d="M${x(-78)},-812 Q${x(-90)},-900 ${x(-30)},-930 Q${x(30)},-972 ${x(102)},-934 Q${x(70)},-924 ${x(84)},-892 Q${x(92)},-840 ${x(76)},-812 Q${x(10)},-826 ${x(-78)},-812 Z" fill="${c}" ${OL}/>
+      <path d="M${x(-30)},-912 Q${x(30)},-952 ${x(84)},-930" fill="none" stroke="#ffffff55" stroke-width="7" stroke-linecap="round"/>`;
+  }
+  if (p.hairStyle === 'shaggy') {     // medium messy hair with side locks
+    return `<path d="M${x(-112)},-690 L${x(-120)},-770 Q${x(-124)},-890 0,-900 Q${x(124)},-890 ${x(120)},-770 L${x(112)},-690 L${x(98)},-740 L${x(92)},-700 Q${x(92)},-790 ${x(40)},-812 Q${x(0)},-790 ${x(-50)},-818 Q${x(-92)},-790 ${x(-92)},-700 L${x(-98)},-740 Z" fill="${c}" ${OL}/>
+      <path d="M${x(-40)},-880 Q${x(0)},-900 ${x(50)},-878" fill="none" stroke="#ffffff40" stroke-width="7" stroke-linecap="round"/>`;
+  }
+  if (p.hairStyle === 'helmet') {
+    return `<path d="M${x(-112)},-720 Q${x(-118)},-900 0,-906 Q${x(118)},-900 ${x(112)},-720 Z" fill="${c}" ${OL}/>
+      <path d="M${x(-114)},-740 Q0,-770 ${x(114)},-740" fill="none" stroke="${INK}" stroke-width="10"/>
+      <path d="M${x(-90)},-700 L${x(90)},-700 M${x(-90)},-660 L${x(90)},-660 M${x(-90)},-620 L${x(90)},-620 M${x(-50)},-740 L${x(-50)},-600 M0,-740 L0,-596 M${x(50)},-740 L${x(50)},-600" stroke="#9aa3ad" stroke-width="7" stroke-linecap="round"/>`;
+  }
+  return '';
+}
+function eyes(p, s) {
+  const w = p.headW, e = s.expr || 'normal', lk = clamp(s.look || 0, -1, 1) * 10;
+  let o = '';
+  [-1, 1].forEach(side => {
+    const ex = side * 40 * w;
+    if (e === 'calm') {        // closed, blissful
+      o += `<path d="M${f(ex - 24)},-730 Q${f(ex)},-752 ${f(ex + 24)},-730" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+      o += `<path d="M${f(ex - side * 26)},-782 Q${f(ex)},-798 ${f(ex + side * 26)},-786" fill="none" stroke="${p.hairColor}" stroke-width="10" stroke-linecap="round"/>`;
+    } else if (e === 'sleepy') { // half-lidded, unbothered
+      o += `<ellipse cx="${f(ex)}" cy="-732" rx="25" ry="22" fill="#fff" ${OL}/><circle cx="${f(ex + lk)}" cy="-726" r="9" fill="${INK}"/>`;
+      o += `<path d="M${f(ex - 28)},-734 Q${f(ex)},-760 ${f(ex + 28)},-734 L${f(ex + 28)},-756 L${f(ex - 28)},-756 Z" fill="${s.skin}"/>`;
+      o += `<path d="M${f(ex - 27)},-734 Q${f(ex)},-740 ${f(ex + 27)},-734" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+      o += `<path d="M${f(ex - side * 28)},-776 L${f(ex + side * 28)},-776" stroke="${p.hairColor}" stroke-width="10" stroke-linecap="round"/>`;
+    } else if (e === 'angry') {
+      o += `<ellipse cx="${f(ex)}" cy="-732" rx="24" ry="19" fill="#fff" ${OL}/><circle cx="${f(ex - side * 4)}" cy="-730" r="7" fill="${INK}"/>`;
+      o += `<path d="M${f(ex - side * 36)},-800 L${f(ex + side * 22)},-752" stroke="${p.hairColor}" stroke-width="15" stroke-linecap="round"/>`;
+    } else if (e === 'twitch') {
+      const big = side > 0;
+      o += `<ellipse cx="${f(ex)}" cy="-734" rx="${big ? 30 : 22}" ry="${big ? 34 : 9}" fill="#fff" ${OL}/><circle cx="${f(ex)}" cy="-734" r="${big ? 6 : 4}" fill="${INK}"/>`;
+      o += `<path d="M${f(ex - side * 30)},${big ? -800 : -770} L${f(ex + side * 26)},${big ? -790 : -758}" stroke="${p.hairColor}" stroke-width="12" stroke-linecap="round"/>`;
+    } else {
+      o += `<ellipse cx="${f(ex)}" cy="-736" rx="25" ry="29" fill="#fff" ${OL}/><circle cx="${f(ex + lk)}" cy="-732" r="10" fill="${INK}"/><circle cx="${f(ex + lk + 4)}" cy="-737" r="3" fill="#fff"/>`;
+      o += `<path d="M${f(ex - side * 30)},-782 Q${f(ex)},-798 ${f(ex + side * 30)},-784" fill="none" stroke="${p.hairColor}" stroke-width="11" stroke-linecap="round"/>`;
+    }
+  });
+  return o;
+}
+function mouth(p, s, chin) {
+  const m = s.mouth || 'smile';
+  if (m === 'roar') {
+    const open = s.open == null ? 1 : s.open;
+    const bot = -630 + 110 * open;
+    return `<path d="M-62,-662 Q0,-684 62,-662 Q76,${f(bot - 30)} 0,${f(bot)} Q-76,${f(bot - 30)} -62,-662 Z" fill="#5a0f12" ${OL}/>
+      <path d="M-54,-664 Q0,-682 54,-664 L50,-646 Q0,-660 -50,-646 Z" fill="#fff"/>
+      <ellipse cx="0" cy="${f(bot - 22)}" rx="34" ry="${f(14 * open + 4)}" fill="#ff6b7a"/>`;
+  }
+  if (m === 'grin') return `<path d="M-52,-650 Q0,-596 52,-650 Q0,-636 -52,-650 Z" fill="#fff" ${OL}/>`;
+  if (m === 'flat') return `<path d="M-28,-640 L28,-640" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  if (m === 'tight') return `<path d="M-34,-636 Q-10,-646 0,-638 Q10,-648 34,-636" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  if (m === 'o') return `<ellipse cx="0" cy="-630" rx="14" ry="18" fill="#5a0f12" ${OL}/>`;
+  return `<path d="M-32,-642 Q0,-618 32,-642" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+}
+function face(p, s, skin) {
+  const w = p.headW, chin = (p.chin || 0) + (s.mouth === 'roar' ? 55 * (s.open == null ? 1 : s.open) : 0);
+  let o = eyes(p, { ...s, skin });
+  o += `<path d="M-4,-724 Q-24,-678 -10,-668 Q6,-660 22,-670" fill="${skin}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  o += `<ellipse cx="${f(-64 * w)}" cy="-680" rx="18" ry="10" fill="#ff4b4b" opacity="${f(.3 + (s.rage || 0) * .5)}"/><ellipse cx="${f(64 * w)}" cy="-680" rx="18" ry="10" fill="#ff4b4b" opacity="${f(.3 + (s.rage || 0) * .5)}"/>`;
+  if (p.beard) {
+    const op = p.beard === 'stubble' ? .5 : 1;
+    o += `<path d="M${f(-100*w)},-722 Q${f(-104*w)},-616 ${f(-54*w)},${-594 + chin} Q0,${-560 + chin} ${f(54*w)},${-594 + chin} Q${f(104*w)},-616 ${f(100*w)},-722 L${f(84*w)},-708 Q${f(76*w)},-660 ${f(46*w)},-652 Q0,-664 ${f(-46*w)},-652 Q${f(-76*w)},-660 ${f(-84*w)},-708 Z" fill="${p.hairColor}" opacity="${op}" ${OL}/>`;
+  }
+  o += mouth(p, s, chin);
+  if (p.moustache) o += `<path d="M-52,${s.mouth === 'roar' ? -672 : -652} Q-22,-676 0,-660 Q22,-676 52,${s.mouth === 'roar' ? -672 : -652} Q22,-654 0,-648 Q-22,-654 -52,${s.mouth === 'roar' ? -672 : -652} Z" fill="${p.hairColor}" ${OL}/>`;
+  return o;
+}
+function player(p, s) {
+  const pose = s.pose || 'rest';
+  const rage = s.rage || 0;
+  const skin = mixHex(p.skin, '#e2402c', rage * .55);
+  const j = p.jersey, j2 = p.jersey2;
+  const bob = Math.sin((s.t || 0) * 4) * 4 + (rage ? Math.sin((s.t || 0) * 60) * 5 * rage : 0);
+  let o = `<ellipse cx="0" cy="-4" rx="120" ry="18" fill="#000" opacity=".18"/>`;
+  o += `<ellipse cx="-40" cy="-16" rx="42" ry="19" fill="#f6f6f6" ${OL}/><ellipse cx="40" cy="-16" rx="42" ry="19" fill="#f6f6f6" ${OL}/>`;
+  if (p.pads) {
+    [-68, 12].forEach(px => {
+      o += `<rect x="${px}" y="-252" width="56" height="232" rx="22" fill="#fbfbfb" ${OL}/>`;
+      for (let k = 1; k <= 3; k++) o += `<line x1="${px + k * 14}" y1="-238" x2="${px + k * 14}" y2="-34" stroke="#d6d6d6" stroke-width="4"/>`;
+    });
+  } else {
+    o += `<path d="M-72,-300 L-6,-300 L-10,-28 L-70,-28 Z" fill="${p.trousers}" ${OL}/><path d="M72,-300 L6,-300 L10,-28 L70,-28 Z" fill="${p.trousers}" ${OL}/>`;
+  }
+  o += `<g transform="translate(0,${f(bob)})">`;
+  o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
+  const sh = { l: [-90, -548], r: [90, -548] };
+  const hand = (x, y, r = 28) => p.pads
+    ? `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#fbfbfb" ${OL}/>`
+    : `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${skin}" ${OL}/><path d="M${f(x - r * .5)},${f(y - r * .2)} L${f(x + r * .3)},${f(y - r * .2)}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  const arm = (a, b, c) => limb([a, b], 46, j) + limb([b, c], 32, skin);
+  let front = '', props = '';
+  if (pose === 'rest') {
+    front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332) + arm(sh.r, [122, -452], [124, -350]) + hand(124, -332);
+    if (s.bat) front = bat(124, -322, -12) + front;
+  } else if (pose === 'pray') {
+    front += arm(sh.l, [-120, -440], [-18, -520]) + arm(sh.r, [120, -440], [18, -520]);
+    front += `<path d="M-24,-500 Q-26,-580 0,-600 Q26,-580 24,-500 Z" fill="${skin}" ${OL}/><line x1="0" y1="-596" x2="0" y2="-504" stroke="${INK}" stroke-width="4"/>`;
+  } else if (pose === 'flex') {
+    const k = Math.sin((s.t || 0) * 22) * 10 * rage;
+    front += arm(sh.l, [-188, -520 + k], [-176, -690 + k]) + hand(-176, -712 + k, 36);
+    front += arm(sh.r, [188, -520 - k], [176, -690 - k]) + hand(176, -712 - k, 36);
+  } else if (pose === 'chai') {
+    front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
+    front += arm(sh.r, [140, -440], [70, -500]);
+    const cx = 62, cy = -540;
+    front += `<path d="M${cx - 30},${cy - 34} L${cx + 30},${cy - 34} L${cx + 22},${cy + 30} L${cx - 22},${cy + 30} Z" fill="#fff" ${OL}/>
+      <path d="M${cx - 28},${cy - 26} L${cx + 28},${cy - 26}" stroke="#c98a4b" stroke-width="8"/>
+      <path d="M${cx + 28},${cy - 16} Q${cx + 50},${cy} ${cx + 24},${cy + 14}" fill="none" stroke="${INK}" stroke-width="6"/>` + hand(70, -506, 26);
+    const st = (s.t || 0);
+    for (let i = 0; i < 3; i++) { const ph = (st * .8 + i / 3) % 1;
+      props += `<path d="M${f(cx - 14 + i * 14 + Math.sin(ph * 9 + i) * 8)},${f(cy - 44 - ph * 90)} q8,-14 0,-28" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="${f((1 - ph) * 80) / 100}"/>`; }
+  } else if (pose === 'thumb') {
+    front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
+    front += arm(sh.r, [176, -500], [150, -600]) + hand(150, -610, 30) + `<rect x="138" y="-680" width="24" height="56" rx="12" fill="${skin}" ${OL}/>`;
+  }
+  // torso
+  o += `<rect x="-26" y="-616" width="52" height="60" fill="${skin}" ${OL}/>`;
+  o += `<path d="M-94,-562 Q-112,-450 -78,-372 L78,-372 Q112,-450 94,-562 Q0,-592 -94,-562 Z" fill="${j}" ${OL}/>`;
+  o += `<path d="M-100,-520 Q-108,-450 -84,-388" fill="none" stroke="${j2}" stroke-width="12"/><path d="M100,-520 Q108,-450 84,-388" fill="none" stroke="${j2}" stroke-width="12"/>`;
+  o += `<path d="M-100,-520 Q-106,-470 -96,-440" fill="none" stroke="#ffffff" stroke-width="8"/><path d="M100,-520 Q106,-470 96,-440" fill="none" stroke="#21a038" stroke-width="8"/>`;
+  o += `<path d="M-38,-574 L0,-528 L38,-574 Z" fill="${j2}" ${OL}/>`;
+  o += `<text x="0" y="-418" font-family="Inter" font-weight="900" font-size="66" text-anchor="middle" fill="${j2}" stroke="${INK}" stroke-width="5" paint-order="stroke">${p.num}</text>`;
+  o += front;
+  // head
+  const w = p.headW || 1, chin = (p.chin || 0) + (s.mouth === 'roar' ? 55 * (s.open == null ? 1 : s.open) : 0);
+  o += `<ellipse cx="${f(-104 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(104 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/>`;
+  o += `<path d="${headPath(w, chin)}" fill="${skin}" ${OL}/>`;
+  o += face(p, s, skin) + hair(p);
+  if (rage > .3) {   // comic anger vein
+    const v = .8 + .2 * Math.sin((s.t || 0) * 30);
+    o += `<g transform="translate(58,-810) scale(${f(v * 100) / 100})" stroke="#d1001f" stroke-width="9" fill="none" stroke-linecap="round">
+      <path d="M-26,-8 Q-8,-8 -8,-26"/><path d="M8,-26 Q8,-8 26,-8"/><path d="M26,8 Q8,8 8,26"/><path d="M-8,26 Q-8,8 -26,8"/></g>`;
+  }
+  if (s.steam) {
+    for (let i = 0; i < 6; i++) { const ph = ((s.t || 0) * 2.4 + i / 6) % 1, side = i % 2 ? 1 : -1;
+      o += `<circle cx="${f(side * (124 + ph * 90))}" cy="${f(-730 - ph * 160)}" r="${f(16 + ph * 34)}" fill="#fff" opacity="${f((1 - ph) * 85) / 100}"/>`; }
+  }
+  if (s.halo) o += `<ellipse cx="0" cy="${f(-990 + Math.sin((s.t || 0) * 3) * 8)}" rx="86" ry="22" fill="none" stroke="#ffe066" stroke-width="16" opacity="${s.halo}"/>`;
+  o += props + `</g>`;
+  return `<g transform="translate(${f(s.x)},${f(s.y)}) scale(${s.scale || 1})">${o}</g>`;
+}
+
+/* ---------- cast ---------- */
+const KOHLI = { skin: '#d79c6a', hairStyle: 'undercut', hairColor: '#1a1210', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 18, headW: 1.02, chin: 10, beard: true, moustache: true };
+const DHONI = { skin: '#c98a57', hairStyle: 'shaggy', hairColor: '#2a1c14', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 7, headW: 1.06, chin: 6, beard: 'stubble', moustache: true };
+const BATTER = { skin: '#f0c08c', hairStyle: 'helmet', hairColor: '#2e7d32', jersey: '#2e7d32', jersey2: '#ffd400', trousers: '#f4f4f4', num: 11, headW: 1.0, chin: 4, pads: true };
+
+/* ---------- backgrounds ---------- */
+function peaceful(t) {
+  let o = `<rect width="1080" height="1920" fill="url(#skyCalm)"/>`;
+  o += `<g opacity=".55">${[0, 1, 2, 3, 4, 5].map(i => `<path d="M-200,${1260 - i * 0} A740,740 0 0,1 1280,1260" transform="translate(0,${i * 34})" fill="none" stroke="${['#ff7b7b', '#ffb36b', '#ffe36b', '#8fe07b', '#6bbcff', '#b88cff'][i]}" stroke-width="34"/>`).join('')}</g>`;
+  [[180, 380], [860, 520], [520, 220]].forEach(([x, y], i) => {
+    const cx = x + Math.sin(t * .5 + i) * 20;
+    o += `<g transform="translate(${f(cx)},${y})" opacity=".95"><ellipse rx="110" ry="40" fill="#fff"/><ellipse cx="-55" cy="12" rx="70" ry="30" fill="#fff"/><ellipse cx="60" cy="10" rx="80" ry="32" fill="#fff"/><ellipse cx="5" cy="-26" rx="60" ry="40" fill="#fff"/></g>`;
+  });
+  o += `<rect x="0" y="1380" width="1080" height="540" fill="url(#grassCalm)"/>`;
+  const r = rng(5);
+  for (let i = 0; i < 18; i++) {
+    const x = r() * 1080, y = 1420 + r() * 460, c = ['#ff7bac', '#fff36b', '#ffffff', '#b88cff'][i % 4];
+    o += `<g transform="translate(${f(x)},${f(y)}) rotate(${f(t * 20 + i * 30)})">${[0, 1, 2, 3, 4].map(k => `<circle cx="${f(Math.cos(k * 1.257) * 14)}" cy="${f(Math.sin(k * 1.257) * 14)}" r="11" fill="${c}" stroke="${INK}" stroke-width="3"/>`).join('')}<circle r="8" fill="#ffb300"/></g>`;
+  }
+  return o;
+}
+function rageBg(t, level) {
+  let o = rays(540, 900, t * (0.8 + level * .5), '#b3001b', '#ff3b1f', 18);
+  // speed lines
+  const r = rng(Math.floor(t * 15));
+  for (let i = 0; i < 26; i++) {
+    const a = r() * Math.PI * 2, r0 = 520 + r() * 200, r1 = r0 + 260 + r() * 400;
+    o += `<line x1="${f(540 + Math.cos(a) * r0)}" y1="${f(900 + Math.sin(a) * r0 * 1.5)}" x2="${f(540 + Math.cos(a) * r1)}" y2="${f(900 + Math.sin(a) * r1 * 1.5)}" stroke="#fff" stroke-width="${f(4 + r() * 8)}" opacity=".55" stroke-linecap="round"/>`;
+  }
+  o += flames(t, 1920, 1, 1);
+  return o;
+}
+function flames(t, baseY, scale, op) {
+  let d = `M-20,${baseY} `;
+  for (let x = -20; x <= 1100; x += 60) {
+    const h = (180 + 120 * Math.sin(x * .05 + t * 9) + 80 * Math.sin(x * .13 - t * 13)) * scale;
+    d += `L${x + 30},${f(baseY - h)} L${x + 60},${f(baseY - h * .35)} `;
+  }
+  d += `L1100,${baseY} Z`;
+  let d2 = `M-20,${baseY} `;
+  for (let x = -20; x <= 1100; x += 50) {
+    const h = (100 + 70 * Math.sin(x * .07 - t * 11)) * scale;
+    d2 += `L${x + 25},${f(baseY - h)} L${x + 50},${f(baseY - h * .3)} `;
+  }
+  d2 += `L1100,${baseY} Z`;
+  return `<g opacity="${op}"><path d="${d}" fill="#ff7a00" ${OL}/><path d="${d2}" fill="#ffd21f" stroke="${INK}" stroke-width="4"/></g>`;
+}
+function pitchBg(t) {
+  let o = `<rect width="1080" height="1920" fill="url(#skyDay)"/>`;
+  const r = rng(9);
+  o += `<rect x="0" y="820" width="1080" height="330" fill="#4a5a78"/>`;
+  for (let i = 0; i < 420; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(840 + r() * 290 + Math.sin(t * 6 + i) * 2)}" r="9" fill="${['#ff5a5a', '#ffd21f', '#4da3ff', '#fff', '#ff8c1a'][i % 5]}" opacity=".8"/>`;
+  o += `<rect x="0" y="1150" width="1080" height="770" fill="url(#grassDay)"/>`;
+  o += `<path d="M380,1150 L700,1150 L900,1920 L180,1920 Z" fill="#d9b779" stroke="#b8955a" stroke-width="4"/>`;
+  return o;
+}
+function crack(cx, cy, amt) {
+  if (amt <= 0) return '';
+  const r = rng(42);
+  let o = '';
+  for (let i = 0; i < 11; i++) {
+    let a = i / 11 * Math.PI * 2 + r() * .3, x = cx, y = cy, d = `M${cx},${cy}`;
+    const len = (300 + r() * 600) * amt;
+    for (let k = 0; k < 5; k++) { x += Math.cos(a) * len / 5; y += Math.sin(a) * len / 5; a += (r() - .5) * .7; d += ` L${f(x)},${f(y)}`; }
+    o += `<path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#9fd7ff" stroke-width="2"/>`;
+  }
+  for (let ring = 1; ring <= 2; ring++) {
+    let d = '';
+    for (let i = 0; i <= 11; i++) { const a = i / 11 * Math.PI * 2, rr = ring * 110 * amt * (0.8 + r() * .4); d += (i ? 'L' : 'M') + f(cx + Math.cos(a) * rr) + ',' + f(cy + Math.sin(a) * rr); }
+    o += `<path d="${d}" fill="none" stroke="#fff" stroke-width="5"/>`;
+  }
+  return `<g opacity=".9">${o}</g>`;
+}
+function fly(x, y, t) {
+  const wing = Math.sin(t * 90) * 0.6;
+  return `<g transform="translate(${f(x)},${f(y)})">
+    <ellipse cx="-12" cy="-16" rx="18" ry="9" fill="#cfe9ff" opacity=".85" transform="rotate(${f(-30 + wing * 40)} -4 -6)" ${OL}/>
+    <ellipse cx="12" cy="-16" rx="18" ry="9" fill="#cfe9ff" opacity=".85" transform="rotate(${f(30 - wing * 40)} 4 -6)" ${OL}/>
+    <ellipse rx="20" ry="15" fill="#222"/><circle cx="14" cy="-4" r="8" fill="#b3001b"/></g>`;
+}
+function wobbleText(s, x, y, size, t, amp, color = '#ffd21f') {
+  const r = rng(Math.floor(t * 20) * 97 + 1);
+  const dys = [], rots = [];
+  let prev = 0;
+  for (let i = 0; i < s.length; i++) { const d = (r() - .5) * amp; dys.push(f(d - prev)); prev = d; rots.push(f((r() - .5) * amp * .8)); }
+  const jx = (r() - .5) * amp * .6;
+  return `<text x="${f(x + jx)}" y="${f(y)}" font-family="Inter" font-weight="900" font-size="${size}" text-anchor="middle" letter-spacing="-2"
+    fill="${color}" stroke="${INK}" stroke-width="${f(size * .18)}" stroke-linejoin="round" paint-order="stroke" dy="${dys.join(' ')}" rotate="${rots.join(' ')}">${s}</text>`;
+}
+
+/* ---------- scenes ---------- */
+// Scene timings
+const T = { calm: 0, wicket: 5.0, r1: 6.4, dot: 9.4, r2: 10.9, breathe: 13.4, r3: 14.9, dhoni: 17.6, fly: 22.6, end: 25.4 };
+
+function sCalm(t) {
+  let o = peaceful(t);
+  o += player(KOHLI, { x: 540, y: 1820, scale: 1.2, pose: 'pray', expr: 'calm', mouth: 'smile', halo: 1, t });
+  // little bird lands on his quiff
+  const k = easeInOut(prog(t, 1.4, 3.0));
+  const bx = lerp(1150, 600, k), by = lerp(560, 640 + Math.sin(k * Math.PI) * -120, k);
+  o += bird(bx, by + (k < 1 ? Math.sin(t * 8) * 12 : 0), .9, k < 1 ? t * 20 : t * 3, false);
+  if (t > 3.1) o += `<text x="700" y="${f(600 - (t - 3.1) * 30)}" font-family="Inter" font-weight="900" font-size="46" fill="#3fa9f5" opacity="${f(clamp(1 - (t - 3.1) / 1.5) * 100) / 100}" stroke="${INK}" stroke-width="5" paint-order="stroke">tweet!</text>`;
+  for (let i = 0; i < 12; i++) {
+    const a = i * .52 + t * .8, rr = 430 + 30 * Math.sin(t * 2 + i);
+    o += burst(540 + Math.cos(a) * rr * .8, 1050 + Math.sin(a) * rr, 12 + 5 * Math.sin(t * 6 + i), 4, '#fff6a0');
+  }
+  o += caption(['VIRAT KOHLI:'], t, 0.2, 5.0, { y: 200, size: 96 });
+  o += txt(540, 300, '', 10, '#fff');
+  if (t > 1.0) o += caption(['CALM.'], t, 1.0, 5.0, { y: 320, size: 74 }).replace(/fill="#fff"/, 'fill="#9ff5c8"');
+  if (t > 1.8) o += caption(['PEACEFUL.'], t, 1.8, 5.0, { y: 410, size: 74 }).replace(/fill="#fff"/, 'fill="#ffe36b"');
+  if (t > 2.6) o += caption(['TOTALLY ZEN.'], t, 2.6, 5.0, { y: 500, size: 74 }).replace(/fill="#fff"/, 'fill="#ffb3d9"');
+  return o;
+}
+function sWicket(t) {
+  const lt = t - T.wicket, HIT = .55;
+  let o = pitchBg(t);
+  const hit = lt > HIT;
+  const cx = 540, base = 1700, s = 2.0;
+  // stumps
+  [-1, 0, 1].forEach(k => {
+    const lean = hit ? k * 14 * easeOut(prog(lt, HIT, HIT + .3)) + (k === 0 ? -8 : 0) * easeOut(prog(lt, HIT, HIT + .3)) : 0;
+    o += `<g transform="rotate(${f(lean)} ${f(cx + k * 60)} ${base})"><rect x="${f(cx + k * 60 - 15)}" y="${base - 440}" width="30" height="440" rx="8" fill="#f4e3c0" ${OL}/></g>`;
+  });
+  // bails
+  [-1, 1].forEach(k => {
+    if (!hit) o += `<rect x="${f(cx + (k < 0 ? -76 : 4))}" y="${base - 458}" width="72" height="18" rx="7" fill="#f4e3c0" ${OL}/>`;
+    else { const u = lt - HIT; o += `<g transform="translate(${f(cx + k * (40 + u * 700))},${f(base - 450 - u * 900 + u * u * 1400)}) rotate(${f(u * 900 * k)})"><rect x="-36" y="-9" width="72" height="18" rx="7" fill="#f4e3c0" ${OL}/></g>`; }
+  });
+  if (!hit) { const k = prog(lt, 0, HIT); o += ball(lerp(-80, cx - 30, k), lerp(1100, base - 230, k), lerp(30, 58, k), lt * 900); }
+  else {
+    o += burst(cx - 30, base - 240, 170 * (1 - prog(lt, HIT, HIT + .25) * .5), 10, '#fff7b0');
+    const u = lt - HIT; o += ball(cx - 30 - u * 500, base - 240 + u * 200, 58, lt * 900);
+    const sc = backOut(prog(lt, HIT, HIT + .25));
+    o += `<g transform="translate(540,700) scale(${f(sc * 100) / 100}) rotate(-8)">${txt(0, 60, 'OUT!', 210, '#ff3b30', { sw: .14 })}</g>`;
+  }
+  o += caption(['WHEN A WICKET', 'FALLS...'], t, T.wicket + .05, T.r1, { y: 260 });
+  return o;
+}
+function roarScene(t, start, level) {
+  const lt = t - start;
+  const shake = (level * 6 + 10) * (lt < .3 ? 1.6 : 1);
+  const sx = Math.sin(t * 83) * shake, sy = Math.cos(t * 71) * shake;
+  const zooms = { 1: [1.25, 1760, 0], 2: [2.0, 1000, 600], 3: [3.0, 980, 720] };
+  const [z0, sy0, focus] = zooms[level];
+  const z = z0 * (1 + .06 * easeOut(prog(lt, 0, 2.5)));
+  let o = `<g transform="translate(${f(sx)},${f(sy)})">` + rageBg(t, level);
+  const open = lt < .12 ? lt / .12 : .85 + .15 * Math.sin(t * 40);
+  o += `<g transform="translate(540,${f(sy0 + focus * z)}) scale(${f(z * 1000) / 1000})">`;
+  o += player(KOHLI, { x: 0, y: 0, scale: 1, pose: 'flex', expr: 'angry', mouth: 'roar', open, rage: 1, steam: true, t });
+  o += `</g>`;
+  if (level === 1) {
+    // the bird flees, the halo drops
+    const u = lt;
+    o += bird(600 + u * 700, 470 - u * 500, .9, t * 40, true);
+    o += txt(640 + u * 700, 380 - u * 500, '!!', 70, '#fff');
+    o += `<ellipse cx="${f(540 - u * 120)}" cy="${f(380 + u * u * 1600)}" rx="96" ry="24" fill="none" stroke="#ffe066" stroke-width="16" transform="rotate(${f(u * 140)} ${f(540 - u * 120)} ${f(380 + u * u * 1600)})"/>`;
+  }
+  o += `</g>`;
+  const words = { 1: 'AAAAAH!!', 2: 'AAAAAAAAH!!!', 3: 'RAAAAAAAAH!!!' };
+  const sizes = { 1: 120, 2: 110, 3: 112 };
+  const sc = backOut(prog(lt, 0, .25));
+  o += `<g transform="translate(540,${level === 3 ? 1640 : 300}) scale(${f(sc * 100) / 100}) translate(-540,-${level === 3 ? 1640 : 300})">${wobbleText(words[level], 540, level === 3 ? 1640 : 300, sizes[level], t, 10 + level * 6)}</g>`;
+  if (level === 3) o += crack(560, 960, easeOut(prog(lt, .35, .55)));
+  return o;
+}
+function sDot(t) {
+  const lt = t - T.dot;
+  let o = pitchBg(t);
+  o += player(BATTER, { x: 540, y: 1760, scale: 1.2, pose: 'rest', bat: true, expr: 'normal', mouth: 'flat', t });
+  const k = prog(lt, 0, .6);
+  const bx = lerp(560, 700, k), by = k < 1 ? lerp(1150, 1700, k) : 1700;
+  o += ball(lt < .6 ? bx : 700 + (lt - .6) * 30, by, 28, lt * 300);
+  if (lt > .7) o += txt(800, 1660, 'dot.', 54, '#fff', { rot: -6 });
+  o += caption(["WHEN IT'S JUST", 'A DOT BALL...'], t, T.dot + .05, T.r2, { y: 260 });
+  return o;
+}
+function sBreathe(t) {
+  const lt = t - T.breathe;
+  let o = pitchBg(t);
+  const inhale = Math.sin(clamp(lt / 1.2) * Math.PI);
+  o += `<g transform="translate(540,1760) scale(${f((1 + inhale * .03) * 1000) / 1000},1)">`;
+  o += player(BATTER, { x: 0, y: 0, scale: 1.2, pose: 'rest', bat: true, expr: 'calm', mouth: 'o', t });
+  o += `</g>`;
+  if (lt > .4) o += txt(560, 620, '*breathes*', 60, '#fff', { rot: -4 });
+  o += caption(['WHEN THE BATSMAN', '...BREATHES'], t, T.breathe + .05, T.r3, { y: 260 });
+  return o;
+}
+function sDhoni(t) {
+  const lt = t - T.dhoni;
+  const calmU = easeInOut(prog(lt, 2.0, 3.0));       // Kohli cools down
+  let o = `<rect width="1080" height="1920" fill="${mixHex('#b3001b', '#7fd3ff', calmU)}"/>`;
+  o += `<rect x="0" y="1420" width="1080" height="500" fill="${mixHex('#6b0010', '#5cc46a', calmU)}"/>`;
+  o += flames(t, 1920, 1 - calmU, 1 - calmU);
+  const kohliCalm = calmU > .6;
+  o += player(KOHLI, { x: 330, y: 1760, scale: 1.08, pose: kohliCalm ? 'pray' : 'flex', expr: kohliCalm ? 'calm' : 'angry', mouth: kohliCalm ? 'smile' : 'roar', open: .6 + .2 * Math.sin(t * 30), rage: 1 - calmU, steam: !kohliCalm, halo: kohliCalm ? easeOut(prog(lt, 3.0, 3.5)) : 0, t });
+  const walk = easeOut(prog(lt, 0, 1.1));
+  const dx = lerp(1350, 790, walk), dy = 1760 - (walk < 1 ? Math.abs(Math.sin(lt * 10)) * 18 : 0);
+  o += player(DHONI, { x: dx, y: dy, scale: 1.08, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
+  o += bubble(760, 560, 470, 130, 'Chill, Cheeku.', 58, -110, 140, backOut(prog(lt, 1.3, 1.6)) * (lt < 4.8 ? 1 : 0));
+  o += caption(['CAPTAIN COOL', 'TO THE RESCUE'], t, T.dhoni + .1, T.fly, { y: 250, accent: '#7fffd4' });
+  return o;
+}
+function sFly(t) {
+  const lt = t - T.fly, ROAR = 1.4;
+  const r = lt > ROAR;
+  let o = `<rect width="1080" height="1920" fill="${r ? '#b3001b' : '#7fd3ff'}"/>`;
+  if (r) o += rays(540, 900, t, '#b3001b', '#ff3b1f', 18);
+  o += `<rect x="0" y="1420" width="1080" height="500" fill="${r ? '#6b0010' : '#5cc46a'}"/>`;
+  if (r) o += flames(t, 1920, 1.2, 1);
+  const shake = r ? 18 : 0;
+  o += `<g transform="translate(${f(Math.sin(t * 80) * shake)},${f(Math.cos(t * 70) * shake)})">`;
+  const ks = r ? { pose: 'flex', expr: 'angry', mouth: 'roar', open: .85 + .15 * Math.sin(t * 40), rage: 1, steam: true }
+           : lt > .8 ? { pose: 'pray', expr: 'twitch', mouth: 'tight', halo: Math.sin(t * 40) > 0 ? 1 : .3 }
+           : { pose: 'pray', expr: 'calm', mouth: 'smile', halo: 1 };
+  o += player(KOHLI, { x: 330, y: 1760, scale: 1.08, t, ...ks });
+  o += player(DHONI, { x: 790, y: 1760, scale: 1.08, pose: 'chai', expr: 'sleepy', mouth: r ? 'flat' : 'smile', look: -1, t });
+  o += `</g>`;
+  if (!r) {
+    const fx = 330 + Math.cos(lt * 5) * 170, fy = 830 + Math.sin(lt * 9) * 90;
+    o += fly(fx, fy, t);
+    o += `<text x="${f(fx + 40)}" y="${f(fy - 40)}" font-family="Inter" font-weight="900" font-size="40" fill="#141414">bzzz</text>`;
+  } else {
+    const u = lt - ROAR; o += fly(330 + u * 1500, 830 - u * 900, t);
+    o += `<g transform="translate(0,0)">${wobbleText('RAAAAH!!', 540, 330, 120, t, 24)}</g>`;
+    o += bubble(790, 600, 220, 120, '...', 70, -50, 140, backOut(prog(lt, ROAR + .3, ROAR + .5)));
+    o += caption(['PEACE LASTED', '2 SECONDS'], t, T.fly + ROAR + .2, T.end, { y: 1560, accent: '#ffd21f' });
+  }
+  return o;
+}
+function sEnd(t) {
+  const lt = t - T.end;
+  let o = rays(540, 1100, lt * .5, '#ffb300', '#ffcf3a');
+  o += `<ellipse cx="540" cy="1760" rx="640" ry="120" fill="#e08900"/>`;
+  o += player(KOHLI, { x: 320, y: 1760, scale: 1.0, pose: 'flex', expr: 'angry', mouth: 'roar', open: .8 + .2 * Math.sin(t * 40), rage: .8, steam: true, t });
+  o += player(DHONI, { x: 800, y: 1760, scale: 1.0, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
+  o += `<g>${wobbleText('SUBSCRIBE!!!', 540, 280, 112, t, 14, '#ff2e2e')}</g>`;
+  o += bubble(800, 690, 450, 120, 'Or don’t. Relax.', 50, -60, 140, backOut(prog(lt, .8, 1.1)));
+  const bs = backOut(prog(lt, .3, .6)) * (1 + .05 * Math.sin(lt * 8));
+  o += `<g transform="translate(540,450) scale(${f(bs * 100) / 100})"><rect x="-270" y="-66" width="540" height="132" rx="66" fill="#ff1e2d" stroke="${INK}" stroke-width="8"/>${txt(0, 22, CONFIG.channel, 62, '#fff', { sw: 0 })}</g>`;
+  return o;
+}
+
+const DEFS = `<defs>
+  <linearGradient id="skyCalm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd1e8"/><stop offset=".6" stop-color="#c9ecff"/></linearGradient>
+  <linearGradient id="grassCalm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be38a"/><stop offset="1" stop-color="#4fb35a"/></linearGradient>
+  <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7de0"/><stop offset=".5" stop-color="#bfe6ff"/></linearGradient>
+  <linearGradient id="grassDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd36a"/><stop offset="1" stop-color="#1c8a33"/></linearGradient>
+</defs>`;
+
+function overlay(t) {
+  let a = 0, col = '#fff';
+  [T.wicket, T.r1, T.dot, T.r2, T.breathe, T.r3, T.dhoni, T.end].forEach(c => { if (t >= c && t < c + .2) a = Math.max(a, 1 - prog(t, c, c + .2)); });
+  if (t < .2) { col = '#000'; a = 1 - t / .2; }
+  if (t > DURATION - .3) { col = '#000'; a = prog(t, DURATION - .3, DURATION); }
+  let o = a > 0 ? `<rect width="1080" height="1920" fill="${col}" opacity="${f(a * 100) / 100}"/>` : '';
+  if (t < T.end) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;
+  return o;
+}
+function renderFrame(t) {
+  let b;
+  if (t < T.wicket) b = sCalm(t);
+  else if (t < T.r1) b = sWicket(t);
+  else if (t < T.dot) b = roarScene(t, T.r1, 1);
+  else if (t < T.r2) b = sDot(t);
+  else if (t < T.breathe) b = roarScene(t, T.r2, 2);
+  else if (t < T.r3) b = sBreathe(t);
+  else if (t < T.dhoni) b = roarScene(t, T.r3, 3);
+  else if (t < T.fly) b = sDhoni(t);
+  else if (t < T.end) b = sFly(t);
+  else b = sEnd(t);
+  document.getElementById('stage').innerHTML = DEFS + b + overlay(t);
+}
+window.renderFrame = renderFrame;
+window.DURATION = DURATION;
+renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '3'));
+</script>
+</body>
+</html>
