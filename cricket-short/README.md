@@ -74,3 +74,26 @@ the ~0.08s lightning stumping, the helicopter shot, and a 2011-final-style "4 to
 `lib.js` holds the rig, poses and backgrounds shared by episodes 2 and 3:
 `KOHLI` and `DHONI` have custom caricature heads (`kohliHead`, `dhoniHead`), plus `DHONI_KEEPER`, `DHONI_BAT`, `UMPIRE` and `BATTER`.
 Poses: rest, pray, flex, chai, swing, celebrate, keeper, tsign, finger, heli, stump, thumb.
+
+---
+
+# Episode 4: "Ee Sala Cup Namdu" (RCB win IPL 2025 fan edit)
+
+34s. The real story: 17 seasons without a title (finals lost in 2009, 2011, 2016), then season 18 in 2025,
+with Kohli wearing no. 18. RCB 190/9 beat Punjab by 6 runs in the final, and Kohli broke down in tears.
+
+| Time | Beat |
+|---|---|
+| 0–6.2s | Calendar flips 2008→2024, "EE SALA CUP NAMDE!", NOT THIS YEAR / LOST FINAL stamps, Kohli gets sadder |
+| 6.2–9.2s | Rain cloud over Kohli: "3 FINALS. 0 TROPHIES." |
+| 9.2–12.4s | 2025. "SEASON 18. JERSEY 18." "Coincidence...?" |
+| 12.4–19s | IPL 2025 final: RCB 190/9, target 191, last over, sweating Kohli... "RCB WIN BY 6 RUNS!" |
+| 19–22s | Kohli kneels, cartoon fountain tears: "18 YEARS. FINALLY." |
+| 22–25.2s | Trophy lift: "EE SALA CUP NAMDU!" |
+| 25.2–30.6s | Dhoni (yellow) with chai: "Congrats, Cheeku. 4 more to catch me." Kohli: "MINE!!!" |
+| 30.6–34s | Subscribe. Dhoni: "Ee sala... subscribe." |
+
+```bash
+./build_rcb.sh   # -> out/rcb_ee_sala_cup_namdu_short.mp4
+```
+Generic red/black and yellow kits and a generic gold cup: no team or league logos.

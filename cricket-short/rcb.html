@@ -1,0 +1,228 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Ee Sala Cup Namdu</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="lib.js"></script>
+<script>
+/* =====================================================================
+   EPISODE 4: "EE SALA CUP NAMDU" — RCB finally win the IPL (fan edit)
+   Real story: 17 seasons without a title (finals lost in 2009, 2011, 2016),
+   then IPL 2025, season 18, Kohli's no. 18: RCB 190/9 beat Punjab by 6 runs
+   in the final and Kohli broke down in tears.
+   Generic kits, generic trophy, no team / league logos.
+   ===================================================================== */
+const CONFIG = { channel: '@CricAnimeBuzz' };
+const DURATION = 34.0;
+const T = { montage: 0, rain: 6.2, eighteen: 9.2, final: 12.4, win: 19.0, lift: 22.0, dhoni: 25.2, end: 30.6 };
+const RCB = { ...KOHLI, jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', noStripes: true };
+const CSK = { ...DHONI, jersey: '#fcd116', jersey2: '#1f4ea0', trousers: '#1f4ea0', noStripes: true };
+const RCB_RED = '#c8102e';
+
+function calendar(x, y, year, flipU, sc = 1, glow = 0) {
+  const sy = 1 - Math.sin(clamp(flipU) * Math.PI) * .85;
+  let o = `<g transform="translate(${x},${y}) scale(${sc},${f(sc * sy * 100) / 100})">`;
+  if (glow) o += `<circle r="${f(260 + 20 * Math.sin(glow * 6))}" fill="#ffd21f" opacity=".35"/>` + burst(0, 0, 300, 16, '#ffd21f', glow).replace(OL, 'stroke="none"').replace('fill="#ffd21f"', 'fill="#ffd21f" opacity=".5"');
+  o += `<rect x="-200" y="-170" width="400" height="340" rx="22" fill="#fff" ${OL}/>`;
+  o += `<path d="M-200,-100 L-200,-148 Q-200,-170 -178,-170 L178,-170 Q200,-170 200,-148 L200,-100 Z" fill="${RCB_RED}" ${OL}/>`;
+  for (let i = -3; i <= 3; i++) o += `<rect x="${i * 50 - 6}" y="-196" width="12" height="44" rx="6" fill="#555" ${OL}/>`;
+  o += `<text x="0" y="-118" font-family="Inter" font-weight="900" font-size="34" text-anchor="middle" fill="#fff" letter-spacing="6">IPL SEASON</text>`;
+  o += `<text x="0" y="90" font-family="Inter" font-weight="900" font-size="150" text-anchor="middle" fill="#141414">${year}</text>`;
+  return o + `</g>`;
+}
+function stamp(x, y, text, u, color = '#e0001b', rot = -12) {
+  if (u <= 0) return '';
+  const s = lerp(1.8, 1, easeOut(clamp(u / .12)));
+  const w = text.length * 34 + 70;
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${f(s * 100) / 100})" opacity="${f(Math.min(1, u / .06) * 92) / 100}">
+    <rect x="${-w / 2}" y="-52" width="${w}" height="104" rx="12" fill="none" stroke="${color}" stroke-width="10"/>
+    <text x="0" y="20" font-family="Inter" font-weight="900" font-size="58" text-anchor="middle" fill="${color}">${text}</text></g>`;
+}
+function rainCloud(x, y, t) {
+  let o = '';
+  for (let i = 0; i < 16; i++) {
+    const ph = (t * 2.5 + i * .37) % 1, rx = x - 150 + (i * 47) % 300;
+    o += `<line x1="${f(rx)}" y1="${f(y + 40 + ph * 520)}" x2="${f(rx - 8)}" y2="${f(y + 80 + ph * 520)}" stroke="#4aa3ff" stroke-width="7" stroke-linecap="round"/>`;
+  }
+  o += `<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="190" ry="70" fill="#6b7686" ${OL}/><ellipse cx="-90" cy="-30" rx="90" ry="70" fill="#6b7686" ${OL}/><ellipse cx="70" cy="-50" rx="110" ry="90" fill="#6b7686" ${OL}/><ellipse cx="0" cy="10" rx="180" ry="56" fill="#6b7686"/></g>`;
+  return o;
+}
+function sweat(x, y, t, n = 4) {
+  let o = '';
+  for (let i = 0; i < n; i++) { const ph = (t * 1.6 + i / n) % 1, side = i % 2 ? 1 : -1;
+    const cx = x + side * (120 + i * 8), cy = y - 80 + ph * 160;
+    o += `<path d="M${f(cx)},${f(cy - 22)} Q${f(cx + 14)},${f(cy)} ${f(cx)},${f(cy + 10)} Q${f(cx - 14)},${f(cy)} ${f(cx)},${f(cy - 22)} Z" fill="#8fd8ff" stroke="#1f6fb3" stroke-width="3" opacity="${f((1 - ph) * 100) / 100}"/>`; }
+  return o;
+}
+function confetti(t, n = 80, seed = 77) {
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * 1080 + Math.sin(t * 3 + i) * 40, y = -40 + ((t * (300 + r() * 300) + r() * 1900) % 1960);
+    o += `<rect x="${f(x)}" y="${f(y)}" width="18" height="30" fill="${[RCB_RED, '#ffcc33', '#141414', '#fff', '#ffd21f'][i % 5]}" transform="rotate(${f(t * 300 + i * 40)} ${f(x + 9)} ${f(y + 15)})"/>`;
+  }
+  return o;
+}
+function redBg(t) { return rays(540, 1100, t * .2, '#7a0010', '#9c0016', 16); }
+
+/* ---- 1: 2008 -> 2024 montage ---- */
+const FINALS = { 2009: 1, 2011: 1, 2016: 1 };
+function sMontage(t) {
+  const step = .33, idx = Math.min(16, Math.floor(Math.max(0, t - .5) / step)), year = 2008 + idx;
+  const local = Math.max(0, t - .5) - idx * step;
+  let o = redBg(t);
+  o += calendar(540, 700, year, local < .08 ? 1 - local / .08 : 0, 1);
+  if (t > .5) o += stamp(560, 760, FINALS[year] ? 'LOST FINAL' : 'NOT THIS YEAR', local - .03, FINALS[year] ? '#ff8c1a' : '#e0001b', idx % 2 ? 10 : -12);
+  const mood = idx / 16;
+  const expr = mood < .3 ? 'normal' : mood < .7 ? 'normal' : 'sad';
+  const mouth = mood < .3 ? 'grin' : mood < .7 ? 'flat' : 'frown';
+  o += player(RCB, { x: 540, y: 1840, scale: .95, pose: mood < .3 ? 'flex' : 'rest', expr, mouth, t });
+  o += caption(['EVERY YEAR:', '"EE SALA CUP NAMDE!"'], t, .1, T.rain, { y: 220, size: 78 });
+  o += txt(540, 410, '(this year, the cup is ours)', 40, '#ffd9de');
+  return o;
+}
+/* ---- 2: rain cloud ---- */
+function sRain(t) {
+  const lt = t - T.rain;
+  let o = `<rect width="1080" height="1920" fill="#3a4458"/>`;
+  o += `<rect x="0" y="1500" width="1080" height="420" fill="#2c4a34"/>`;
+  o += rainCloud(560, 780, t);
+  o += player(RCB, { x: 540, y: 1800, scale: 1.05, pose: 'rest', expr: 'sad', mouth: 'frown', t });
+  o += caption(['3 FINALS.', '0 TROPHIES.'], t, T.rain + .1, T.eighteen, { y: 260, accent: '#ff6b6b' });
+  return o;
+}
+/* ---- 3: season 18, jersey 18 ---- */
+function sEighteen(t) {
+  const lt = t - T.eighteen;
+  let o = rays(540, 700, t * .5, '#1a1a1a', '#2a2a2a', 16);
+  const flip = prog(lt, 0, .5);
+  o += calendar(540, 640, flip < .5 ? 2024 : 2025, flip, 1, lt > .5 ? t : 0);
+  o += player(RCB, { x: 540, y: 1840, scale: .95, pose: 'rest', expr: 'normal', mouth: 'smile', look: 0, t });
+  if (lt > .9) {
+    const s = backOut(prog(lt, .9, 1.2));
+    o += `<circle cx="540" cy="${f(1840 - 418 * .95)}" r="${f(90 * s)}" fill="none" stroke="#ffd21f" stroke-width="10" opacity="${f(.6 + .4 * Math.sin(t * 10))}"/>`;
+    o += `<g transform="translate(540,960) scale(${f(s * 100) / 100})">${txt(0, 0, 'SEASON 18. JERSEY 18.', 64, '#ffd21f')}</g>`;
+  }
+  o += caption(['2025...'], t, T.eighteen + .1, T.eighteen + 1.6, { y: 260, size: 110 });
+  o += caption(['COINCIDENCE...?'], t, T.eighteen + 1.7, T.final, { y: 260, size: 90 });
+  return o;
+}
+/* ---- 4: the final ---- */
+function sFinal(t) {
+  const lt = t - T.final, WIN = 5.4;
+  let o = nightBg(t, lt > WIN ? 1 : 0);
+  // scoreboard
+  if (lt < WIN) o += `<g transform="translate(540,560)"><rect x="-400" y="-110" width="800" height="220" rx="22" fill="#10182b" stroke="${INK}" stroke-width="8"/>
+    <text x="-360" y="-40" font-family="Inter" font-weight="900" font-size="44" fill="#ff6b6b">RCB</text><text x="360" y="-40" font-family="Inter" font-weight="900" font-size="44" text-anchor="end" fill="#fff">190/9</text>
+    <text x="-360" y="40" font-family="Inter" font-weight="900" font-size="44" fill="#ff9fc0">PUNJAB</text><text x="360" y="40" font-family="Inter" font-weight="900" font-size="44" text-anchor="end" fill="#fff">${lt < 1.4 ? 'TARGET 191' : 'LAST OVER'}</text></g>`;
+  // last-over ball dots
+  if (lt > 1.4 && lt < WIN) {
+    const balls = Math.min(6, Math.floor((lt - 1.6) / .62) + 1);
+    for (let i = 0; i < 6; i++) o += `<circle cx="${f(390 + i * 60)}" cy="720" r="20" fill="${i < balls ? '#ffd21f' : '#2a3555'}" stroke="${INK}" stroke-width="4"/>`;
+  }
+  const tense = lt < WIN;
+  const z = 1 + .25 * easeInOut(prog(lt, 1.4, WIN));
+  o += `<g transform="translate(540,${f(1840)}) scale(${f(z * 1000) / 1000}) translate(-540,-1840)">`;
+  o += player(RCB, { x: 540, y: 1840, scale: 1.0, pose: tense ? (lt > 3 ? 'face' : 'pray') : 'flex', expr: tense ? 'sad' : 'angry', mouth: tense ? 'frown' : 'roar', open: .9, t });
+  if (tense && lt > 1.4) o += sweat(540, 1840 - 740, t, 2 + Math.floor(prog(lt, 1.4, WIN) * 6));
+  o += `</g>`;
+  if (tense && lt > 4.4) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(lt, 4.4, WIN) * 50) / 100}"/>`;
+  if (!tense) {
+    o += confetti(lt - WIN, 60);
+    const s = backOut(prog(lt, WIN, WIN + .3));
+    o += `<g transform="translate(540,470) scale(${f(s * 100) / 100}) rotate(-6)">${burst(0, 0, 330, 14, '#ffd21f', t)}${txt(0, -10, 'RCB WIN', 120, '#fff', { sw: .14 })}${txt(0, 100, 'BY 6 RUNS!', 84, RCB_RED, { sw: .16 })}</g>`;
+  }
+  o += caption(['IPL 2025 FINAL'], t, T.final + .1, T.final + 1.4, { y: 250, size: 96 });
+  if (tense && lt > 4.4) o += caption(['LAST BALL...'], t, T.final + 4.4, T.final + WIN, { y: 250, size: 96 });
+  return o;
+}
+/* ---- 5: tears + trophy ---- */
+function sWin(t) {
+  const lt = t - T.win;
+  let o = nightBg(t, 1);
+  [[220, 260, .3, '#ffcc33'], [860, 220, .7, RCB_RED], [540, 420, 1.2, '#ffd21f'], [200, 520, 1.8, '#fff'], [880, 500, 2.3, RCB_RED]].forEach(([x, y, st, c]) => o += firework(x, y, lt - st, c));
+  o += player(RCB, { x: 540, y: 1840, scale: 1.1, kneel: true, pose: 'face', expr: 'cry', mouth: 'roar', open: .6 + .15 * Math.sin(t * 9), t });
+  o += confetti(lt, 70, 5);
+  o += caption(['18 YEARS.', 'FINALLY.'], t, T.win + .2, T.lift, { y: 260, accent: '#ffcc33' });
+  return o;
+}
+function sLift(t) {
+  const lt = t - T.lift;
+  let o = rays(540, 900, t * .6, RCB_RED, '#e0283f', 18);
+  o += `<circle cx="540" cy="760" r="${f(330 + 20 * Math.sin(t * 5))}" fill="#ffd21f" opacity=".25"/>`;
+  o += player(RCB, { x: 540, y: 1860, scale: 1.05, pose: 'trophy', expr: lt < 1.2 ? 'cry' : 'normal', mouth: 'roar', open: .8 + .2 * Math.sin(t * 30), t });
+  o += confetti(lt + 3, 90, 9);
+  if (lt > .4) o += `<g>${wobbleText('EE SALA CUP NAMDU!', 540, 300, 92, t, 8, '#ffcc33')}</g>`;
+  if (lt > .8) o += txt(540, 390, '(THIS YEAR, THE CUP IS OURS!)', 44, '#fff');
+  return o;
+}
+/* ---- 6: Dhoni drops by ---- */
+function sDhoni(t) {
+  const lt = t - T.dhoni;
+  let o = rays(540, 900, t * .3, '#a30d24', '#b8142f', 16);
+  o += `<rect x="0" y="1500" width="1080" height="420" fill="#7a0a1c"/>`;
+  const guard = lt > 3.0;
+  o += player(RCB, { x: 320, y: 1820, scale: 1.0, pose: 'hug', expr: guard ? 'angry' : 'calm', mouth: guard ? 'roar' : 'smile', open: .9, rage: guard ? .6 : 0, steam: guard, halo: guard ? 0 : 1, t });
+  const walk = easeOut(prog(lt, 0, 1.0));
+  o += player(CSK, { x: lerp(1350, 800, walk), y: 1820 - (walk < 1 ? Math.abs(Math.sin(lt * 10)) * 18 : 0), scale: 1.0, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
+  o += bubble(760, 620, 560, 170, 'Congrats, Cheeku.', 48, -80, 180, backOut(prog(lt, 1.2, 1.45)) * (lt < 3.0 ? 1 : 0));
+  if (lt > 1.9 && lt < 3.0) o += txt(760, 680, '4 more to catch me.', 40, '#c8102e', { sw: 0 });
+  if (guard) o += wobbleText('MINE!!!', 330, 520, 130, t, 16, '#ffcc33');
+  o += caption(['MEANWHILE, MAHI...'], t, T.dhoni + .1, T.dhoni + 1.2, { y: 260 });
+  if (guard) o += bubble(780, 640, 200, 110, '...', 64, -50, 130, backOut(prog(lt, 3.6, 3.8)));
+  return o;
+}
+/* ---- 7: end ---- */
+function sEnd(t) {
+  const lt = t - T.end;
+  let o = rays(540, 1100, lt * .5, '#ffb300', '#ffcf3a');
+  o += `<ellipse cx="540" cy="1780" rx="640" ry="120" fill="#e08900"/>`;
+  o += player(RCB, { x: 320, y: 1800, scale: .9, pose: 'trophy', expr: 'angry', mouth: 'roar', open: .8 + .2 * Math.sin(t * 40), t });
+  o += player(CSK, { x: 800, y: 1800, scale: .9, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
+  o += wobbleText('SUBSCRIBE!!!', 540, 260, 112, t, 14, '#ff2e2e');
+  o += bubble(790, 760, 440, 120, 'Ee sala... subscribe.', 40, -60, 140, backOut(prog(lt, .8, 1.1)));
+  const bs = backOut(prog(lt, .3, .6)) * (1 + .05 * Math.sin(lt * 8));
+  o += `<g transform="translate(540,430) scale(${f(bs * 100) / 100})"><rect x="-330" y="-66" width="660" height="132" rx="66" fill="#ff1e2d" stroke="${INK}" stroke-width="8"/>${txt(0, 20, CONFIG.channel, 58, '#fff', { sw: 0 })}</g>`;
+  return o;
+}
+
+const DEFS = `<defs>
+  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1f"/><stop offset=".55" stop-color="#3a0d24"/></linearGradient>
+  <linearGradient id="grassNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8c45"/><stop offset="1" stop-color="#0f4d22"/></linearGradient>
+  <radialGradient id="lightGlow"><stop offset="0" stop-color="#fffbe0" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+  <linearGradient id="goldDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf3a"/><stop offset="1" stop-color="#b36b00"/></linearGradient>
+</defs>`;
+function overlay(t) {
+  let a = 0, col = '#fff';
+  [T.rain, T.eighteen, T.final, T.win, T.lift, T.dhoni, T.end, T.final + 5.4].forEach(c => { if (t >= c && t < c + .2) a = Math.max(a, 1 - prog(t, c, c + .2)); });
+  if (t < .2) { col = '#000'; a = 1 - t / .2; }
+  if (t > DURATION - .3) { col = '#000'; a = prog(t, DURATION - .3, DURATION); }
+  let o = a > 0 ? `<rect width="1080" height="1920" fill="${col}" opacity="${f(a * 100) / 100}"/>` : '';
+  if (t < T.end) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;
+  return o;
+}
+function renderFrame(t) {
+  let b;
+  if (t < T.rain) b = sMontage(t);
+  else if (t < T.eighteen) b = sRain(t);
+  else if (t < T.final) b = sEighteen(t);
+  else if (t < T.win) b = sFinal(t);
+  else if (t < T.lift) b = sWin(t);
+  else if (t < T.dhoni) b = sLift(t);
+  else if (t < T.end) b = sDhoni(t);
+  else b = sEnd(t);
+  document.getElementById('stage').innerHTML = DEFS + b + overlay(t);
+}
+window.renderFrame = renderFrame;
+window.DURATION = DURATION;
+renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '1'));
+</script>
+</body>
+</html>

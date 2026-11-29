@@ -105,6 +105,8 @@ function kohliHead(p, s, skin) {
     o += `<path d="M-34,-644 Q0,-618 34,-644 Q0,-634 -34,-644 Z" fill="#fff" ${OL}/>`;
   } else if (s.mouth === 'o') {
     o += `<ellipse cx="0" cy="-634" rx="12" ry="15" fill="#5a0f12" ${OL}/>`;
+  } else if (s.mouth === 'frown') {
+    o += `<path d="M-28,-628 Q0,-648 28,-628" fill="none" stroke="#7a2a22" stroke-width="7" stroke-linecap="round"/>`;
   } else {
     o += `<path d="M-26,-640 Q0,${s.mouth === 'tight' ? -646 : -636} 26,-640" fill="none" stroke="#7a2a22" stroke-width="7" stroke-linecap="round"/>`;
   }
@@ -116,7 +118,16 @@ function kohliHead(p, s, skin) {
   // eyes + brows
   [-1, 1].forEach(side => {
     const ex = side * 38;
-    if (e === 'calm') {
+    if (e === 'sad') {
+      o += `<path d="M${ex - 22},-740 Q${ex},-756 ${ex + 22},-740 Q${ex},-726 ${ex - 22},-740 Z" fill="#fff" ${OL}/><circle cx="${ex}" cy="-738" r="8" fill="#2a170c"/>`;
+      o += `<path d="M${ex + side * 30},-772 L${ex - side * 22},-792" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
+    } else if (e === 'cry') {
+      o += `<path d="M${ex - 22},-748 L${ex + 4 * side},-738 L${ex - 22},-728" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="${side > 0 ? `scale(-1,1) translate(${-2 * ex},0)` : ''}"/>`;
+      o += `<path d="M${ex + side * 30},-770 L${ex - side * 22},-794" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
+      const tt = s.t || 0;
+      for (let i = 0; i < 7; i++) { const ph = (tt * 2.2 + i / 7) % 1;
+        o += `<circle cx="${f(ex + side * (24 + ph * 190))}" cy="${f(-738 - Math.sin(ph * Math.PI) * 90 + ph * 140)}" r="${f(20 - ph * 7)}" fill="#6fd0ff" stroke="#1f6fb3" stroke-width="3"/>`; }
+    } else if (e === 'calm') {
       o += `<path d="M${ex - 22},-738 Q${ex},-724 ${ex + 22},-738" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
       o += `<path d="M${ex - side * 28},-768 L${ex + side * 26},-772" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
     } else if (e === 'angry') {
@@ -294,6 +305,9 @@ function player(p, s) {
   const j = p.jersey, j2 = p.jersey2;
   const bob = Math.sin((s.t || 0) * 4) * 4 + (rage ? Math.sin((s.t || 0) * 60) * 5 * rage : 0);
   let o = `<ellipse cx="0" cy="-4" rx="120" ry="18" fill="#000" opacity=".18"/>`;
+  if (s.kneel) {
+    o += `<path d="M-84,-140 L84,-140 L96,-16 Q60,0 4,-16 Q-60,0 -96,-16 Z" fill="${p.trousers}" ${OL}/><ellipse cx="-50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/><ellipse cx="50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/>`;
+  } else {
   o += `<ellipse cx="-40" cy="-16" rx="42" ry="19" fill="#f6f6f6" ${OL}/><ellipse cx="40" cy="-16" rx="42" ry="19" fill="#f6f6f6" ${OL}/>`;
   if (p.pads) {
     [-68, 12].forEach(px => {
@@ -303,7 +317,8 @@ function player(p, s) {
   } else {
     o += `<path d="M-72,-300 L-6,-300 L-10,-28 L-70,-28 Z" fill="${p.trousers}" ${OL}/><path d="M72,-300 L6,-300 L10,-28 L70,-28 Z" fill="${p.trousers}" ${OL}/>`;
   }
-  o += `<g transform="translate(0,${f(bob)})">`;
+  }
+  o += `<g transform="translate(0,${f(bob + (s.kneel ? 250 : 0))})">`;
   o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
   const sh = { l: [-90, -548], r: [90, -548] };
   const hand = (x, y, r = 28) => p.keeper
@@ -369,6 +384,15 @@ function player(p, s) {
     props += bat(hx, hy, ang) + hand(hx, hy, 30);
   } else if (pose === 'stump') {
     front += arm(sh.l, [-190, -470], [-250, -380]) + arm(sh.r, [40, -460], [-200, -390]) + hand(-250, -370) + hand(-206, -380);
+  } else if (pose === 'trophy') {        // lifting a trophy overhead
+    const w = Math.sin((s.t || 0) * 10) * 8;
+    front += arm(sh.l, [-170, -680], [-70, -830 + w]) + arm(sh.r, [170, -680], [70, -830 + w]);
+    props += cup(0, -840 + w, 1.0) + hand(-70, -830 + w, 30) + hand(70, -830 + w, 30);
+  } else if (pose === 'hug') {           // clutching the trophy to the chest
+    props += cup(0, -380, .9);
+    props += arm(sh.l, [-150, -470], [-50, -520]) + arm(sh.r, [150, -470], [50, -520]) + hand(-46, -520, 28) + hand(46, -520, 28);
+  } else if (pose === 'face') {           // hands on head in disbelief / nerves
+    front += arm(sh.l, [-180, -640], [-100, -820]) + hand(-96, -830, 30) + arm(sh.r, [180, -640], [100, -820]) + hand(96, -830, 30);
   } else if (pose === 'thumb') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
     front += arm(sh.r, [176, -500], [150, -600]) + hand(150, -610, 30) + `<rect x="138" y="-680" width="24" height="56" rx="12" fill="${skin}" ${OL}/>`;
@@ -378,7 +402,7 @@ function player(p, s) {
   o += `<rect x="-26" y="-616" width="52" height="60" fill="${skin}" ${OL}/>`;
   if (p.kohli) {
     o += `<path d="M-108,-560 Q-110,-470 -72,-372 L72,-372 Q110,-470 108,-560 Q0,-596 -108,-560 Z" fill="${j}" ${OL}/>`;
-    o += `<path d="M-50,-500 Q-20,-488 -6,-500 M50,-500 Q20,-488 6,-500" stroke="#0f3d93" stroke-width="5" fill="none"/>`;
+    o += `<path d="M-50,-500 Q-20,-488 -6,-500 M50,-500 Q20,-488 6,-500" stroke="${mixHex(j, '#000000', .35)}" stroke-width="5" fill="none"/>`;
   } else if (p.dhoni) {
     o += `<path d="M-108,-560 Q-118,-460 -86,-372 L86,-372 Q118,-460 108,-560 Q0,-594 -108,-560 Z" fill="${j}" ${OL}/>`;
   } else
@@ -539,4 +563,17 @@ function stumpsSvg(cx, base, s, bailsOff = 0, lean = 0) {
   if (!bailsOff) o += `<rect x="${f(cx - 36 * s)}" y="${f(base - 220 * s)}" width="${f(72 * s)}" height="${f(10 * s)}" rx="4" fill="#f4e3c0" ${OL}/>`;
   else [-1, 1].forEach(k => o += `<g transform="translate(${f(cx + k * (20 + bailsOff * 260) * s)},${f(base - 220 * s - bailsOff * 300 * s + bailsOff * bailsOff * 380 * s)}) rotate(${f(bailsOff * 700 * k)})"><rect x="${f(-18 * s)}" y="${f(-5 * s)}" width="${f(36 * s)}" height="${f(10 * s)}" rx="4" fill="#f4e3c0" ${OL}/></g>`);
   return o;
+}
+
+function cup(x, y, sc) {      // generic gold trophy; origin at base
+  return `<g transform="translate(${f(x)},${f(y)}) scale(${sc})">
+    <rect x="-70" y="-50" width="140" height="50" rx="8" fill="#5a3418" ${OL}/>
+    <path d="M-40,-50 L40,-50 L26,-110 L-26,-110 Z" fill="url(#goldDark)" ${OL}/>
+    <rect x="-12" y="-170" width="24" height="64" fill="url(#goldDark)" ${OL}/>
+    <path d="M-110,-330 Q-150,-330 -146,-280 Q-140,-226 -76,-216 M110,-330 Q150,-330 146,-280 Q140,-226 76,-216" fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round"/>
+    <path d="M-110,-330 Q-150,-330 -146,-280 Q-140,-226 -76,-216 M110,-330 Q150,-330 146,-280 Q140,-226 76,-216" fill="none" stroke="#ffc21a" stroke-width="12" stroke-linecap="round"/>
+    <path d="M-110,-350 L110,-350 Q106,-200 0,-166 Q-106,-200 -110,-350 Z" fill="url(#gold)" ${OL}/>
+    <ellipse cx="0" cy="-350" rx="110" ry="20" fill="#ffe27a" ${OL}/>
+    <path d="M-70,-320 Q-66,-240 -30,-210" fill="none" stroke="#fff6c0" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+    <path d="M0,-300 l12,26 28,3 -21,19 6,28 -25,-14 -25,14 6,-28 -21,-19 28,-3 Z" fill="#fff6c0" opacity=".8"/></g>`;
 }
