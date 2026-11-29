@@ -72,14 +72,14 @@ the ~0.08s lightning stumping, the helicopter shot, and a 2011-final-style "4 to
 
 ## Shared character library
 `lib.js` holds the rig, poses and backgrounds shared by episodes 2 and 3:
-`KOHLI` and `DHONI` have custom caricature heads (`kohliHead`, `dhoniHead`), plus `DHONI_KEEPER`, `DHONI_BAT`, `UMPIRE` and `BATTER`.
-Poses: rest, pray, flex, chai, swing, celebrate, keeper, tsign, finger, heli, stump, thumb.
+`KOHLI`, `DHONI` and `ROHIT` have custom caricature heads (`kohliHead`, `dhoniHead`, `rohitHead`), plus `DHONI_KEEPER`, `DHONI_BAT`, `UMPIRE` and `BATTER`.
+Poses: rest, pray, flex, chai, swing, celebrate, keeper, tsign, finger, heli, stump, thumb, trophy, trophy2, hug, face, scratch, wave (+ `kneel: true`).
 
 ---
 
 # Episode 4: "Ee Sala Cup Namdu" (RCB win IPL 2025 + 2026 fan edit)
 
-40s. The real story: 17 seasons without a title (finals lost in 2009, 2011, 2016), then season 18 in 2025,
+43s. The real story: 17 seasons without a title (finals lost in 2009, 2011, 2016), then season 18 in 2025,
 with Kohli wearing no. 18. RCB 190/9 beat Punjab by 6 runs in the final, and Kohli broke down in tears.
 
 | Time | Beat |
@@ -91,8 +91,8 @@ with Kohli wearing no. 18. RCB 190/9 beat Punjab by 6 runs in the final, and Koh
 | 19–22s | Kohli kneels, cartoon fountain tears: "18 YEARS. FINALLY." |
 | 22–25.2s | Trophy lift: "EE SALA CUP NAMDU!" |
 | 25.2–31.2s | "And then... 2026": final vs Gujarat, Kohli 75* finishes the chase, "RCB WIN BY 5 WICKETS!", two trophies: "Waited 18 years... then won twice in a row" |
-| 31.2–36.6s | Dhoni (yellow) with chai: "Congrats, Cheeku. 3 more to catch me." Kohli: "MINE!!!" |
-| 36.6–40s | Subscribe. Dhoni: "Ee sala... subscribe." |
+| 31.2–39.6s | Dhoni (yellow) with chai: "Congrats, Cheeku. 3 more to catch me." Rohit (blue #45) walks in: "Same, bro. Mumbai has 5 too." ... "...wait, what was I saying?" Kohli: "MINE!!!" |
+| 39.6–43s | Subscribe with all three. Dhoni: "Ee sala... subscribe." Rohit: "Which channel was it?" |
 
 ```bash
 ./build_rcb.sh   # -> out/rcb_ee_sala_cup_namdu_short.mp4

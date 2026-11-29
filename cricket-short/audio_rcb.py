@@ -3,11 +3,11 @@ Everything is synthesized, so there are no copyrighted samples."""
 import sys, wave
 import numpy as np
 
-SR, DUR = 44100, 40.0
+SR, DUR = 44100, 43.0
 N = int(SR * DUR)
 rng = np.random.default_rng(4)
 mix = np.zeros(N)
-T = dict(montage=0, rain=6.2, eighteen=9.2, final=12.4, win=19.0, lift=22.0, y2026=25.2, dhoni=31.2, end=36.6)
+T = dict(montage=0, rain=6.2, eighteen=9.2, final=12.4, win=19.0, lift=22.0, y2026=25.2, dhoni=31.2, end=39.6)
 
 
 def add(sig, at, gain=1.0):
@@ -267,16 +267,21 @@ add(chime(), Y + 4.3, .4)
 
 # ---- 6: Dhoni ----
 add(whoosh(), T['dhoni'] - .2, .5)
-calm_music(T['dhoni'] + .1, T['dhoni'] + 3.0)
-add(slurp(), T['dhoni'] + 1.0, .4)
-add(pop(), T['dhoni'] + 1.2, .5)
-rage(T['dhoni'] + 3.0, T['end'], 135, .9)
-add(pop(), T['dhoni'] + 3.6, .5)
+D = T['dhoni']
+calm_music(D + .1, D + 6.4)
+add(slurp(), D + 1.0, .4)
+add(pop(), D + 1.2, .5)
+add(whoosh(), D + 2.8, .4)          # Rohit strolls in
+add(pop(), D + 4.0, .5)             # "Same, bro."
+add(np.concatenate([blip(330, .14), blip(500, .22)]), D + 5.7, .5)   # "...wait, what was I saying?" huh?
+rage(D + 6.4, T['end'], 135, .9)
+add(pop(), D + 6.9, .5)
 
 # ---- 7: end ----
 add(whoosh(), T['end'] - .2, .5)
 rage(T['end'], DUR - .3, 140, .55)
 add(pop(), T['end'] + .8, .5)
+add(np.concatenate([blip(330, .14), blip(500, .22)]), T['end'] + 1.8, .45)
 
 fade = int(.5 * SR)
 mix[-fade:] *= np.linspace(1, 0, fade)

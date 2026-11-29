@@ -215,6 +215,63 @@ function dhoniHead(p, s, skin) {
   return o;
 }
 
+
+/* ---------- Rohit-specific caricature head ----------
+   round full face with soft cheeks, short neat hair with a small front
+   quiff, full trimmed beard, warm smiling eyes, rounded nose. */
+function rohitHead(p, s, skin) {
+  const hc = p.hairColor, e = s.expr || 'normal', m = s.mouth || 'smile';
+  const open = m === 'roar' ? (s.open == null ? 1 : s.open) : 0, ch = open * 50;
+  let o = '';
+  o += `<ellipse cx="-110" cy="-718" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="110" cy="-718" rx="18" ry="30" fill="${skin}" ${OL}/>`;
+  o += `<path d="M-110,-760 Q-118,-668 -92,-626 Q-62,${-588 + ch} 0,${-578 + ch} Q62,${-588 + ch} 92,-626 Q118,-668 110,-760 Q102,-876 0,-880 Q-102,-876 -110,-760 Z" fill="${skin}" ${OL}/>`;
+  // short faded sides
+  o += `<path d="M-108,-790 Q-110,-750 -106,-724 L-98,-724 Q-98,-760 -94,-800 Z" fill="${hc}" opacity=".45"/><path d="M108,-790 Q110,-750 106,-724 L98,-724 Q98,-760 94,-800 Z" fill="${hc}" opacity=".45"/>`;
+  // full trimmed beard
+  o += `<path d="M-108,-728 Q-108,-640 -62,${-602 + ch} Q0,${-568 + ch} 62,${-602 + ch} Q108,-640 108,-728 L96,-720 Q90,-668 50,-652 Q0,-662 -50,-652 Q-90,-668 -96,-720 Z" fill="${hc}" opacity=".9" ${OL}/>`;
+  // soft round cheeks
+  o += `<ellipse cx="-66" cy="-684" rx="24" ry="14" fill="#ff7a6b" opacity=".35"/><ellipse cx="66" cy="-684" rx="24" ry="14" fill="#ff7a6b" opacity=".35"/>`;
+  // mouth
+  if (open > 0) {
+    const bot = -640 + 90 * open;
+    o += `<path d="M-46,-650 Q0,-662 46,-650 Q54,${f(bot - 22)} 0,${f(bot)} Q-54,${f(bot - 22)} -46,-650 Z" fill="#5a0f12" ${OL}/><path d="M-40,-650 Q0,-660 40,-650 L37,-638 Q0,-648 -37,-638 Z" fill="#fff"/>`;
+  } else if (m === 'smile' || m === 'grin') {
+    o += `<path d="M-46,-648 Q0,${m === 'grin' ? -600 : -614} 46,-648 Q0,-634 -46,-648 Z" fill="#fff" ${OL}/>`;
+  } else if (m === 'side') {
+    o += `<path d="M-24,-632 Q4,-640 30,-652" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  } else if (m === 'o') {
+    o += `<ellipse cx="0" cy="-632" rx="13" ry="16" fill="#5a0f12" ${OL}/>`;
+  } else {
+    o += `<path d="M-26,-640 Q0,-632 26,-640" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  o += `<path d="M-46,-660 Q-22,-676 0,-666 Q22,-676 46,-660 Q22,-656 0,-652 Q-22,-656 -46,-660 Z" fill="${hc}" ${OL}/>`;
+  // rounded nose
+  o += `<path d="M-4,-744 Q-10,-712 -20,-694 Q-24,-676 -8,-676 Q0,-672 8,-676 Q24,-676 20,-694 Q12,-712 8,-730" fill="${skin}" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // eyes + brows
+  [-1, 1].forEach(side => {
+    const ex = side * 42, lk = clamp(s.look || 0, -1, 1) * 6;
+    if (e === 'happy' || e === 'calm') {
+      o += `<path d="M${ex - 18},-734 Q${ex},-752 ${ex + 18},-734" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+      o += `<path d="M${ex - side * 26},-774 Q${ex},-786 ${ex + side * 24},-776" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
+    } else if (e === 'confused') {
+      const up = side < 0;
+      o += `<ellipse cx="${ex}" cy="-738" rx="18" ry="${up ? 18 : 9}" fill="#fff" ${OL}/><circle cx="${ex - 5}" cy="${up ? -744 : -739}" r="${up ? 7.5 : 5}" fill="#2a170c"/>`;
+      o += `<path d="M${ex - side * 26},${up ? -796 : -768} Q${ex},${up ? -812 : -770} ${ex + side * 24},${up ? -794 : -764}" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
+    } else if (e === 'angry') {
+      o += `<ellipse cx="${ex}" cy="-738" rx="18" ry="13" fill="#fff" ${OL}/><circle cx="${ex - side * 3}" cy="-738" r="6.5" fill="#2a170c"/>`;
+      o += `<path d="M${ex + side * 28},-784 L${ex - side * 20},-754" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
+    } else {
+      o += `<ellipse cx="${ex}" cy="-738" rx="18" ry="16" fill="#fff" ${OL}/><circle cx="${ex + lk}" cy="-737" r="7.5" fill="#2a170c"/><circle cx="${ex + lk + 3}" cy="-740" r="2.5" fill="#fff"/>`;
+      o += `<path d="M${ex - side * 26},-772 Q${ex},-782 ${ex + side * 24},-774" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
+    }
+  });
+  // short neat hair with a small quiff swept to screen-right
+  o += `<path d="M-106,-786 Q-114,-878 -30,-900 Q40,-922 96,-890 Q114,-860 108,-786 Q98,-830 62,-846 Q24,-842 -6,-858 Q-44,-842 -76,-836 Q-98,-818 -106,-786 Z" fill="${hc}" ${OL}/>`;
+  o += `<path d="M-40,-884 Q10,-910 70,-896 M-70,-860 Q-30,-886 20,-882" fill="none" stroke="#4a3a30" stroke-width="5" stroke-linecap="round"/>`;
+  if (e === 'confused') o += txt(150, -880, '?', 110, '#ffd21f', { sw: .12 });
+  return o;
+}
+
 /* ---------- character rig ---------- */
 function headPath(w, chin) {
   const x = v => f(v * w);
@@ -328,7 +385,7 @@ function player(p, s) {
     : `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${skin}" ${OL}/><path d="M${f(x - r * .5)},${f(y - r * .2)} L${f(x + r * .3)},${f(y - r * .2)}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
   const tattoo = (b, c) => `<path d="M${f(b[0])},${f(b[1])} L${f(c[0])},${f(c[1])}" stroke="#2c2a3a" stroke-width="20" stroke-dasharray="14 7 5 7" opacity=".7" stroke-linecap="butt"/>
      <path d="M${f(lerp(b[0], c[0], .15))},${f(lerp(b[1], c[1], .15))} L${f(lerp(b[0], c[0], .85))},${f(lerp(b[1], c[1], .85))}" stroke="#2c2a3a" stroke-width="5" opacity=".6"/>`;
-  const arm = (a, b, c) => limb([a, b], p.kohli || p.dhoni ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.kohli && a === sh.r ? tattoo(b, c) : '');
+  const arm = (a, b, c) => limb([a, b], p.kohli || p.dhoni || p.rohit ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.kohli && a === sh.r ? tattoo(b, c) : '');
   let front = '', props = '';
   if (pose === 'rest') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332) + arm(sh.r, [122, -452], [124, -350]) + hand(124, -332);
@@ -388,13 +445,21 @@ function player(p, s) {
     const w = Math.sin((s.t || 0) * 10) * 8;
     front += arm(sh.l, [-170, -680], [-70, -830 + w]) + arm(sh.r, [170, -680], [70, -830 + w]);
     props += cup(0, -840 + w, 1.0) + hand(-70, -830 + w, 30) + hand(70, -830 + w, 30);
+  } else if (pose === 'scratch') {       // scratching head, confused
+    const k = Math.sin((s.t || 0) * 18) * 6;
+    front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
+    props += arm(sh.r, [190, -620], [118 + k, -830]) + hand(118 + k, -840, 28);
+  } else if (pose === 'wave') {
+    const k = Math.sin((s.t || 0) * 9) * 18;
+    front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
+    front += arm(sh.r, [190, -620], [200 + k, -780]) + hand(200 + k, -800, 30);
   } else if (pose === 'trophy2') {       // a trophy in each hand
     const w = Math.sin((s.t || 0) * 10) * 10;
     front += arm(sh.l, [-200, -640], [-200, -790 + w]) + arm(sh.r, [200, -640], [200, -790 - w]);
     props += cup(-200, -800 + w, .7) + cup(200, -800 - w, .7) + hand(-200, -790 + w, 30) + hand(200, -790 - w, 30);
   } else if (pose === 'hug') {           // clutching the trophy to the chest
-    props += cup(0, -380, .9);
-    props += arm(sh.l, [-150, -470], [-50, -520]) + arm(sh.r, [150, -470], [50, -520]) + hand(-46, -520, 28) + hand(46, -520, 28);
+    props += cup(0, -300, .82);
+    props += arm(sh.l, [-150, -450], [-60, -470]) + arm(sh.r, [150, -450], [60, -470]) + hand(-58, -470, 28) + hand(58, -470, 28);
   } else if (pose === 'face') {           // hands on head in disbelief / nerves
     front += arm(sh.l, [-180, -640], [-100, -820]) + hand(-96, -830, 30) + arm(sh.r, [180, -640], [100, -820]) + hand(96, -830, 30);
   } else if (pose === 'thumb') {
@@ -407,6 +472,8 @@ function player(p, s) {
   if (p.kohli) {
     o += `<path d="M-108,-560 Q-110,-470 -72,-372 L72,-372 Q110,-470 108,-560 Q0,-596 -108,-560 Z" fill="${j}" ${OL}/>`;
     o += `<path d="M-50,-500 Q-20,-488 -6,-500 M50,-500 Q20,-488 6,-500" stroke="${mixHex(j, '#000000', .35)}" stroke-width="5" fill="none"/>`;
+  } else if (p.rohit) {
+    o += `<path d="M-116,-560 Q-130,-450 -96,-372 L96,-372 Q130,-450 116,-560 Q0,-596 -116,-560 Z" fill="${j}" ${OL}/>`;
   } else if (p.dhoni) {
     o += `<path d="M-108,-560 Q-118,-460 -86,-372 L86,-372 Q118,-460 108,-560 Q0,-594 -108,-560 Z" fill="${j}" ${OL}/>`;
   } else
@@ -421,6 +488,7 @@ function player(p, s) {
   o += `<g transform="translate(${f(s.headX || 0)},0)">`;
   if (p.kohli) o += kohliHead(p, s, skin);
   else if (p.dhoni) o += dhoniHead(p, s, skin);
+  else if (p.rohit) o += rohitHead(p, s, skin);
   else {
   o += `<ellipse cx="${f(-104 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(104 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/>`;
   o += `<path d="${headPath(w, chin)}" fill="${skin}" ${OL}/>`;
@@ -447,6 +515,7 @@ const DHONI = { dhoni: true, skin: '#c48a5c', hairStyle: 'shaggy', hairColor: '#
 const DHONI_KEEPER = { ...DHONI, keeper: true, pads: true };
 const DHONI_BAT = { ...DHONI, pads: true };
 const UMPIRE = { skin: '#e8b88a', hairStyle: 'umphat', hairColor: '#555555', jersey: '#f7f7f7', jersey2: '#d9d9d9', trousers: '#2b2b2b', num: '', headW: 1.0, chin: 8, moustache: true, noStripes: true };
+const ROHIT = { rohit: true, skin: '#d29a6c', hairStyle: 'short', hairColor: '#1a1210', jersey: '#004ba0', jersey2: '#d1ab3e', trousers: '#0b2e63', num: 45, headW: 1.08, chin: 6, noStripes: true };
 const BATTER = { skin: '#f0c08c', hairStyle: 'helmet', hairColor: '#2e7d32', jersey: '#2e7d32', jersey2: '#ffd400', trousers: '#f4f4f4', num: 11, headW: 1.0, chin: 4, pads: true };
 
 /* ---------- backgrounds ---------- */

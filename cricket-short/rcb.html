@@ -21,9 +21,10 @@
    Generic kits, generic trophy, no team / league logos.
    ===================================================================== */
 const CONFIG = { channel: '@CricAnimeBuzz' };
-const DURATION = 40.0;
-const T = { montage: 0, rain: 6.2, eighteen: 9.2, final: 12.4, win: 19.0, lift: 22.0, y2026: 25.2, dhoni: 31.2, end: 36.6 };
+const DURATION = 43.0;
+const T = { montage: 0, rain: 6.2, eighteen: 9.2, final: 12.4, win: 19.0, lift: 22.0, y2026: 25.2, dhoni: 31.2, end: 39.6 };
 const RCB = { ...KOHLI, jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', noStripes: true };
+const MI = ROHIT;
 const CSK = { ...DHONI, jersey: '#fcd116', jersey2: '#1f4ea0', trousers: '#1f4ea0', noStripes: true };
 const RCB_RED = '#c8102e';
 
@@ -214,29 +215,51 @@ function s2026(t) {
 
 /* ---- 6: Dhoni drops by ---- */
 function sDhoni(t) {
-  const lt = t - T.dhoni;
+  const lt = t - T.dhoni, ROHIT_IN = 3.0, GUARD = 6.4;
   let o = rays(540, 900, t * .3, '#a30d24', '#b8142f', 16);
   o += `<rect x="0" y="1500" width="1080" height="420" fill="#7a0a1c"/>`;
-  const guard = lt > 3.0;
-  o += player(RCB, { x: 320, y: 1820, scale: 1.0, pose: 'hug', expr: guard ? 'angry' : 'calm', mouth: guard ? 'roar' : 'smile', open: .9, rage: guard ? .6 : 0, steam: guard, halo: guard ? 0 : 1, t });
+  const guard = lt > GUARD;
+  // Rohit strolls in from the left
+  const rw = easeOut(prog(lt, ROHIT_IN, ROHIT_IN + 1.0));
+  if (lt > ROHIT_IN) {
+    const confused = lt > ROHIT_IN + 2.7 && !guard;
+    o += player(MI, { x: lerp(-280, 200, rw), y: 1830 - (rw < 1 ? Math.abs(Math.sin(lt * 10)) * 18 : 0), scale: .9,
+      pose: confused || guard ? 'scratch' : 'wave', expr: confused || guard ? 'confused' : 'normal', mouth: confused || guard ? 'side' : 'grin', look: 1, t });
+  }
+  // Kohli: centre once Rohit arrives
+  const kx = lerp(320, 540, easeInOut(prog(lt, ROHIT_IN - .2, ROHIT_IN + .6)));
+  o += player(RCB, { x: kx, y: 1820, scale: .95, pose: 'hug', expr: guard ? 'angry' : 'calm', mouth: guard ? 'roar' : 'smile', open: .9, rage: guard ? .6 : 0, steam: guard, halo: guard ? 0 : 1, t });
+  // Dhoni walks in from the right
   const walk = easeOut(prog(lt, 0, 1.0));
-  o += player(CSK, { x: lerp(1350, 800, walk), y: 1820 - (walk < 1 ? Math.abs(Math.sin(lt * 10)) * 18 : 0), scale: 1.0, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
-  o += bubble(760, 620, 560, 170, 'Congrats, Cheeku.', 48, -80, 180, backOut(prog(lt, 1.2, 1.45)) * (lt < 3.0 ? 1 : 0));
-  if (lt > 1.9 && lt < 3.0) o += txt(760, 680, '3 more to catch me.', 40, '#c8102e', { sw: 0 });
-  if (guard) o += wobbleText('MINE!!!', 330, 520, 130, t, 16, '#ffcc33');
+  const dx = lerp(1350, lerp(800, 880, prog(lt, ROHIT_IN - .2, ROHIT_IN + .6)), walk);
+  o += player(CSK, { x: dx, y: 1830 - (walk < 1 ? Math.abs(Math.sin(lt * 10)) * 18 : 0), scale: .9, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
+  // dialogue
+  o += bubble(720, 600, 560, 170, 'Congrats, Cheeku.', 48, -60, 180, backOut(prog(lt, 1.2, 1.45)) * (lt < ROHIT_IN ? 1 : 0));
+  if (lt > 1.9 && lt < ROHIT_IN) o += txt(720, 660, '3 more to catch me.', 40, '#c8102e', { sw: 0 });
+  if (lt > ROHIT_IN + 1.0 && lt < ROHIT_IN + 2.7) {
+    o += bubble(380, 640, 560, 170, 'Same, bro.', 50, -190, 190, backOut(prog(lt, ROHIT_IN + 1.0, ROHIT_IN + 1.25)));
+    if (lt > ROHIT_IN + 1.5) o += txt(380, 700, 'Mumbai has 5 too.', 40, '#004ba0', { sw: 0 });
+  }
+  if (lt > ROHIT_IN + 2.7 && !guard) o += bubble(400, 640, 600, 130, '...wait, what was I saying?', 38, -200, 170, backOut(prog(lt, ROHIT_IN + 2.7, ROHIT_IN + 2.95)));
+  if (guard) {
+    o += wobbleText('MINE!!!', 540, 520, 130, t, 16, '#ffcc33');
+    o += bubble(870, 700, 180, 100, '...', 60, -40, 120, backOut(prog(lt, GUARD + .5, GUARD + .7)));
+  }
   o += caption(['MEANWHILE, MAHI...'], t, T.dhoni + .1, T.dhoni + 1.2, { y: 260 });
-  if (guard) o += bubble(780, 640, 200, 110, '...', 64, -50, 130, backOut(prog(lt, 3.6, 3.8)));
+  o += caption(['...AND THE HITMAN'], t, T.dhoni + ROHIT_IN, T.dhoni + ROHIT_IN + 1.1, { y: 260, accent: '#7fc8ff' });
   return o;
 }
 /* ---- 7: end ---- */
 function sEnd(t) {
   const lt = t - T.end;
   let o = rays(540, 1100, lt * .5, '#ffb300', '#ffcf3a');
-  o += `<ellipse cx="540" cy="1780" rx="640" ry="120" fill="#e08900"/>`;
-  o += player(RCB, { x: 320, y: 1800, scale: .9, pose: 'trophy', expr: 'angry', mouth: 'roar', open: .8 + .2 * Math.sin(t * 40), t });
-  o += player(CSK, { x: 800, y: 1800, scale: .9, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
+  o += `<ellipse cx="540" cy="1790" rx="640" ry="120" fill="#e08900"/>`;
+  o += player(MI, { x: 190, y: 1830, scale: .8, pose: lt > 1.8 ? 'scratch' : 'wave', expr: lt > 1.8 ? 'confused' : 'happy', mouth: lt > 1.8 ? 'side' : 'grin', look: 1, t });
+  o += player(CSK, { x: 890, y: 1830, scale: .8, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
+  o += player(RCB, { x: 540, y: 1840, scale: .85, pose: 'trophy', expr: 'angry', mouth: 'roar', open: .8 + .2 * Math.sin(t * 40), t });
   o += wobbleText('SUBSCRIBE!!!', 540, 260, 112, t, 14, '#ff2e2e');
-  o += bubble(790, 760, 440, 120, 'Ee sala... subscribe.', 40, -60, 140, backOut(prog(lt, .8, 1.1)));
+  o += bubble(820, 700, 400, 110, 'Ee sala... subscribe.', 36, 40, 130, backOut(prog(lt, .7, 1.0)));
+  if (lt > 1.8) o += bubble(270, 820, 440, 110, 'Which channel was it?', 34, -60, 130, backOut(prog(lt, 1.8, 2.05)));
   const bs = backOut(prog(lt, .3, .6)) * (1 + .05 * Math.sin(lt * 8));
   o += `<g transform="translate(540,430) scale(${f(bs * 100) / 100})"><rect x="-330" y="-66" width="660" height="132" rx="66" fill="#ff1e2d" stroke="${INK}" stroke-width="8"/>${txt(0, 20, CONFIG.channel, 58, '#fff', { sw: 0 })}</g>`;
   return o;
