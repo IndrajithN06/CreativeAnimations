@@ -26,7 +26,7 @@ Scene timings live in the `sceneN` functions. SFX cue times are in `audio.py`.
 
 # Episode 2: "Virat Kohli: Calm. Peaceful. Totally Zen." (parody)
 
-28.5s, sarcastic take on Kohli's on-field aggression, with Dhoni as Captain Cool.
+34.5s, sarcastic take on Kohli's on-field aggression, with Dhoni as Captain Cool.
 
 | Time | Beat |
 |---|---|
@@ -39,7 +39,8 @@ Scene timings live in the `sceneN` functions. SFX cue times are in `audio.py`.
 | 14.9–17.6s | ROAR #3: extreme close-up, the screen cracks |
 | 17.6–22.6s | Dhoni walks in sipping chai: "Chill, Cheeku." Kohli calms down, halo returns |
 | 22.6–25.4s | A fly buzzes past, eye twitch, ROAR. "Peace lasted 2 seconds" |
-| 25.4–28.5s | Kohli yells SUBSCRIBE!!!, Dhoni: "Or don't. Relax." |
+| 25.4–31.4s | "When he scores a century..." 99* → FOUR! → 100. Bat raised, helmet off, roaring: "Even his happy face looks angry" |
+| 31.4–34.5s | Kohli yells SUBSCRIBE!!!, Dhoni: "Or don't. Relax." |
 
 ```bash
 ./build_kohli.sh   # -> out/calm_kohli_short.mp4

@@ -3,11 +3,11 @@ Everything is synthesized, so there are no copyrighted samples."""
 import sys, wave
 import numpy as np
 
-SR, DUR = 44100, 28.5
+SR, DUR = 44100, 34.5
 N = int(SR * DUR)
 rng = np.random.default_rng(2)
 mix = np.zeros(N)
-T = dict(calm=0, wicket=5.0, r1=6.4, dot=9.4, r2=10.9, breathe=13.4, r3=14.9, dhoni=17.6, fly=22.6, end=25.4)
+T = dict(calm=0, wicket=5.0, r1=6.4, dot=9.4, r2=10.9, breathe=13.4, r3=14.9, dhoni=17.6, fly=22.6, century=25.4, end=31.4)
 
 
 def add(sig, at, gain=1.0):
@@ -146,11 +146,34 @@ def rage(start, end, pitch, gain=1.0):
 rage(T['r1'], T['dot'], 150)
 rage(T['r2'], T['breathe'], 130)
 rage(T['r3'], T['dhoni'] + 0.6, 115, 1.1)
-rage(T['fly'] + 1.4, T['end'], 125)
+rage(T['fly'] + 1.4, T['century'], 125)
+
+
+def fanfare():
+    out = np.zeros(int(1.6 * SR))
+    for k, (fr, st, d) in enumerate([(523.3, 0, .18), (659.3, .18, .18), (784.0, .36, .18), (1046.5, .54, 1.0)]):
+        t = tv(d)
+        saw = sum(np.sin(2 * np.pi * fr * h * t) / h for h in range(1, 7))
+        sig = saw * np.minimum(1, t / .02) * np.exp(-t * (1.2 if d > .5 else 6))
+        i = int(st * SR); out[i:i + len(sig)] += sig
+    return out * .5
+
+
+C = T['century']
+t0 = C
+while t0 < C + 1.25:          # tense ticking before the shot
+    add(hat(), t0, .35); t0 += .25
+add(crack_wood(), C + 1.25, 1.0)
+add(crowd(5.0), C + 1.3, .55)
+add(fanfare(), C + 1.9, .8)
+add(chime(), C + 1.9, .4)
+rage(C + 2.0, T['end'], 160, .75)
+for fw in (2.0, 2.4, 2.9, 3.4, 3.9, 4.5):
+    add(pop(), C + fw, .45)
 rage(T['end'], DUR - 0.3, 140, 0.7)
 
 # ---- one-shots ----
-for c in (T['wicket'], T['dot'], T['breathe'], T['dhoni'], T['end']):
+for c in (T['wicket'], T['dot'], T['breathe'], T['dhoni'], T['century'], T['end']):
     add(whoosh(), c - 0.2, .45)
 add(crack_wood(), T['wicket'] + .55, 1.0)
 add(crowd(0.8), T['wicket'] + .6, .2)
