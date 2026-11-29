@@ -21,8 +21,9 @@
    Generic kits, generic trophy, no team / league logos.
    ===================================================================== */
 const CONFIG = { channel: '@CricAnimeBuzz' };
-const DURATION = 43.0;
-const T = { montage: 0, rain: 6.2, eighteen: 9.2, final: 12.4, win: 19.0, lift: 22.0, y2026: 25.2, dhoni: 31.2, end: 39.6 };
+const DURATION = 37.4;
+const T = { hook: 0, montage: 2.0, rain: 4.6, eighteen: 6.4, final: 9.0, win: 14.4, lift: 16.6, y2026: 19.6, dhoni: 25.6, end: 34.0 };
+const FINAL_WIN = 4.2;   // seconds into the final scene when RCB win
 const RCB = { ...KOHLI, jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', noStripes: true };
 const MI = ROHIT;
 const CSK = { ...DHONI, jersey: '#fcd116', jersey2: '#1f4ea0', trousers: '#1f4ea0', noStripes: true };
@@ -73,19 +74,47 @@ function confetti(t, n = 80, seed = 77) {
 }
 function redBg(t) { return rays(540, 1100, t * .2, '#7a0010', '#9c0016', 16); }
 
+/* ---- 0: cold open hook: the payoff first, then rewind ---- */
+function rewindFx(u, t) {
+  if (u <= 0) return '';
+  let o = `<rect width="1080" height="1920" fill="#1b1030" opacity="${f(u * 45) / 100}"/>`;
+  const r = rng(Math.floor(t * 30));
+  for (let i = 0; i < 14; i++) { const y = r() * 1920; o += `<rect x="0" y="${f(y)}" width="1080" height="${f(4 + r() * 16)}" fill="#fff" opacity="${f(.15 + r() * .35)}"/>`; }
+  o += `<g transform="translate(540,960) scale(${f(backOut(clamp(u * 2)) * 100) / 100})">
+    <path d="M-60,-70 L-160,0 L-60,70 Z M60,-70 L-40,0 L60,70 Z" fill="#fff" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+    ${txt(0, 170, 'REWIND', 110, '#fff')}</g>`;
+  return o;
+}
+function sHook(t) {
+  const lt = t - T.hook;
+  const punch = 1.18 - .08 * easeOut(prog(lt, 0, .5));
+  const shake = lt < .5 ? 14 * (1 - lt / .5) : 0;
+  const rw = prog(lt, 1.5, 2.0);
+  let o = `<g transform="translate(${f(Math.sin(t * 90) * shake + Math.sin(t * 140) * rw * 30)},${f(Math.cos(t * 70) * shake)})">` + nightBg(t, 1);
+  [[220, 300, 0, '#ffcc33'], [860, 240, .35, RCB_RED], [540, 460, .8, '#ffd21f']].forEach(([x, y, st, c]) => o += firework(x, y, lt - st, c));
+  o += `<g transform="translate(540,1840) scale(${f(punch * 1000) / 1000}) translate(-540,-1840)">`;
+  o += player(RCB, { x: 540, y: 1840, scale: 1.1, kneel: true, pose: 'face', expr: 'cry', mouth: 'roar', open: .6 + .15 * Math.sin(t * 9), t });
+  o += `</g>` + confetti(lt + 2, 80, 3) + `</g>`;
+  const s = .75 + .25 * backOut(prog(lt, 0, .3));
+  o += `<g transform="translate(540,300) scale(${f(s * 100) / 100})">${txt(0, 0, '18 YEARS', 130, '#ffcc33')}${txt(0, 110, 'FOR THIS...', 96, '#fff')}</g>`;
+  o += rewindFx(rw, t);
+  return o;
+}
+
 /* ---- 1: 2008 -> 2024 montage ---- */
 const FINALS = { 2009: 1, 2011: 1, 2016: 1 };
 function sMontage(t) {
-  const step = .33, idx = Math.min(16, Math.floor(Math.max(0, t - .5) / step)), year = 2008 + idx;
-  const local = Math.max(0, t - .5) - idx * step;
+  const lt = t - T.montage;
+  const step = .15, idx = Math.min(16, Math.floor(lt / step)), year = 2008 + idx;
+  const local = lt - idx * step;
   let o = redBg(t);
-  o += calendar(540, 700, year, local < .08 ? 1 - local / .08 : 0, 1);
-  if (t > .5) o += stamp(560, 760, FINALS[year] ? 'LOST FINAL' : 'NOT THIS YEAR', local - .03, FINALS[year] ? '#ff8c1a' : '#e0001b', idx % 2 ? 10 : -12);
+  o += calendar(540, 700, year, local < .05 ? 1 - local / .05 : 0, 1);
+  o += stamp(560, 760, FINALS[year] ? 'LOST FINAL' : 'NOT THIS YEAR', local - .02, FINALS[year] ? '#ff8c1a' : '#e0001b', idx % 2 ? 10 : -12);
   const mood = idx / 16;
   const expr = mood < .3 ? 'normal' : mood < .7 ? 'normal' : 'sad';
   const mouth = mood < .3 ? 'grin' : mood < .7 ? 'flat' : 'frown';
   o += player(RCB, { x: 540, y: 1840, scale: .95, pose: mood < .3 ? 'flex' : 'rest', expr, mouth, t });
-  o += caption(['EVERY YEAR:', '"EE SALA CUP NAMDE!"'], t, .1, T.rain, { y: 220, size: 78 });
+  o += caption(['EVERY YEAR:', '"EE SALA CUP NAMDE!"'], t, T.montage, T.rain, { y: 220, size: 78 });
   o += txt(540, 410, '(this year, the cup is ours)', 40, '#ffd9de');
   return o;
 }
@@ -111,37 +140,37 @@ function sEighteen(t) {
     o += `<circle cx="540" cy="${f(1840 - 418 * .95)}" r="${f(90 * s)}" fill="none" stroke="#ffd21f" stroke-width="10" opacity="${f(.6 + .4 * Math.sin(t * 10))}"/>`;
     o += `<g transform="translate(540,960) scale(${f(s * 100) / 100})">${txt(0, 0, 'SEASON 18. JERSEY 18.', 64, '#ffd21f')}</g>`;
   }
-  o += caption(['2025...'], t, T.eighteen + .1, T.eighteen + 1.6, { y: 260, size: 110 });
-  o += caption(['COINCIDENCE...?'], t, T.eighteen + 1.7, T.final, { y: 260, size: 90 });
+  o += caption(['2025...'], t, T.eighteen + .1, T.eighteen + 1.2, { y: 260, size: 110 });
+  o += caption(['COINCIDENCE...?'], t, T.eighteen + 1.25, T.final, { y: 260, size: 90 });
   return o;
 }
 /* ---- 4: the final ---- */
 function sFinal(t) {
-  const lt = t - T.final, WIN = 5.4;
+  const lt = t - T.final, WIN = FINAL_WIN;
   let o = nightBg(t, lt > WIN ? 1 : 0);
   // scoreboard
   if (lt < WIN) o += `<g transform="translate(540,560)"><rect x="-400" y="-110" width="800" height="220" rx="22" fill="#10182b" stroke="${INK}" stroke-width="8"/>
     <text x="-360" y="-40" font-family="Inter" font-weight="900" font-size="44" fill="#ff6b6b">RCB</text><text x="360" y="-40" font-family="Inter" font-weight="900" font-size="44" text-anchor="end" fill="#fff">190/9</text>
-    <text x="-360" y="40" font-family="Inter" font-weight="900" font-size="44" fill="#ff9fc0">PUNJAB</text><text x="360" y="40" font-family="Inter" font-weight="900" font-size="44" text-anchor="end" fill="#fff">${lt < 1.4 ? 'TARGET 191' : 'LAST OVER'}</text></g>`;
+    <text x="-360" y="40" font-family="Inter" font-weight="900" font-size="44" fill="#ff9fc0">PUNJAB</text><text x="360" y="40" font-family="Inter" font-weight="900" font-size="44" text-anchor="end" fill="#fff">${lt < 1.0 ? 'TARGET 191' : 'LAST OVER'}</text></g>`;
   // last-over ball dots
-  if (lt > 1.4 && lt < WIN) {
-    const balls = Math.min(6, Math.floor((lt - 1.6) / .62) + 1);
+  if (lt > 1.0 && lt < WIN) {
+    const balls = Math.min(6, Math.floor((lt - 1.1) / .4) + 1);
     for (let i = 0; i < 6; i++) o += `<circle cx="${f(390 + i * 60)}" cy="720" r="20" fill="${i < balls ? '#ffd21f' : '#2a3555'}" stroke="${INK}" stroke-width="4"/>`;
   }
   const tense = lt < WIN;
-  const z = 1 + .25 * easeInOut(prog(lt, 1.4, WIN));
+  const z = 1 + .25 * easeInOut(prog(lt, 1.0, WIN));
   o += `<g transform="translate(540,${f(1840)}) scale(${f(z * 1000) / 1000}) translate(-540,-1840)">`;
-  o += player(RCB, { x: 540, y: 1840, scale: 1.0, pose: tense ? (lt > 3 ? 'face' : 'pray') : 'flex', expr: tense ? 'sad' : 'angry', mouth: tense ? 'frown' : 'roar', open: .9, t });
-  if (tense && lt > 1.4) o += sweat(540, 1840 - 740, t, 2 + Math.floor(prog(lt, 1.4, WIN) * 6));
+  o += player(RCB, { x: 540, y: 1840, scale: 1.0, pose: tense ? (lt > 2.2 ? 'face' : 'pray') : 'flex', expr: tense ? 'sad' : 'angry', mouth: tense ? 'frown' : 'roar', open: .9, t });
+  if (tense && lt > 1.0) o += sweat(540, 1840 - 740, t, 2 + Math.floor(prog(lt, 1.0, WIN) * 6));
   o += `</g>`;
-  if (tense && lt > 4.4) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(lt, 4.4, WIN) * 50) / 100}"/>`;
+  if (tense && lt > 3.4) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(lt, 3.4, WIN) * 50) / 100}"/>`;
   if (!tense) {
     o += confetti(lt - WIN, 60);
     const s = backOut(prog(lt, WIN, WIN + .3));
     o += `<g transform="translate(540,470) scale(${f(s * 100) / 100}) rotate(-6)">${burst(0, 0, 330, 14, '#ffd21f', t)}${txt(0, -10, 'RCB WIN', 120, '#fff', { sw: .14 })}${txt(0, 100, 'BY 6 RUNS!', 84, RCB_RED, { sw: .16 })}</g>`;
   }
-  o += caption(['IPL 2025 FINAL'], t, T.final + .1, T.final + 1.4, { y: 250, size: 96 });
-  if (tense && lt > 4.4) o += caption(['LAST BALL...'], t, T.final + 4.4, T.final + WIN, { y: 250, size: 96 });
+  o += caption(['IPL 2025 FINAL'], t, T.final + .05, T.final + 1.0, { y: 250, size: 96 });
+  if (tense && lt > 3.4) o += caption(['LAST BALL...'], t, T.final + 3.4, T.final + WIN, { y: 250, size: 96 });
   return o;
 }
 /* ---- 5: tears + trophy ---- */
@@ -274,16 +303,16 @@ const DEFS = `<defs>
 </defs>`;
 function overlay(t) {
   let a = 0, col = '#fff';
-  [T.rain, T.eighteen, T.final, T.win, T.lift, T.y2026, T.y2026 + 1.1, T.y2026 + 3.6, T.dhoni, T.end, T.final + 5.4].forEach(c => { if (t >= c && t < c + .2) a = Math.max(a, 1 - prog(t, c, c + .2)); });
-  if (t < .2) { col = '#000'; a = 1 - t / .2; }
-  if (t > DURATION - .3) { col = '#000'; a = prog(t, DURATION - .3, DURATION); }
+  [T.rain, T.eighteen, T.final, T.win, T.lift, T.y2026, T.y2026 + 1.1, T.y2026 + 3.6, T.dhoni, T.end, T.final + FINAL_WIN, T.montage].forEach(c => { if (t >= c && t < c + .2) a = Math.max(a, 1 - prog(t, c, c + .2)); });
+    if (t > DURATION - .3) { col = '#000'; a = prog(t, DURATION - .3, DURATION); }
   let o = a > 0 ? `<rect width="1080" height="1920" fill="${col}" opacity="${f(a * 100) / 100}"/>` : '';
   if (t < T.end) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;
   return o;
 }
 function renderFrame(t) {
   let b;
-  if (t < T.rain) b = sMontage(t);
+  if (t < T.montage) b = sHook(t);
+  else if (t < T.rain) b = sMontage(t);
   else if (t < T.eighteen) b = sRain(t);
   else if (t < T.final) b = sEighteen(t);
   else if (t < T.win) b = sFinal(t);

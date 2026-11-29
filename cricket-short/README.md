@@ -79,20 +79,20 @@ Poses: rest, pray, flex, chai, swing, celebrate, keeper, tsign, finger, heli, st
 
 # Episode 4: "Ee Sala Cup Namdu" (RCB win IPL 2025 + 2026 fan edit)
 
-43s. The real story: 17 seasons without a title (finals lost in 2009, 2011, 2016), then season 18 in 2025,
-with Kohli wearing no. 18. RCB 190/9 beat Punjab by 6 runs in the final, and Kohli broke down in tears.
+37.4s. It opens cold on the emotional payoff, then rewinds into the backstory so viewers don't swipe.
 
 | Time | Beat |
 |---|---|
-| 0–6.2s | Calendar flips 2008→2024, "EE SALA CUP NAMDE!", NOT THIS YEAR / LOST FINAL stamps, Kohli gets sadder |
-| 6.2–9.2s | Rain cloud over Kohli: "3 FINALS. 0 TROPHIES." |
-| 9.2–12.4s | 2025. "SEASON 18. JERSEY 18." "Coincidence...?" |
-| 12.4–19s | IPL 2025 final: RCB 190/9, target 191, last over, sweating Kohli... "RCB WIN BY 6 RUNS!" |
-| 19–22s | Kohli kneels, cartoon fountain tears: "18 YEARS. FINALLY." |
-| 22–25.2s | Trophy lift: "EE SALA CUP NAMDU!" |
-| 25.2–31.2s | "And then... 2026": final vs Gujarat, Kohli 75* finishes the chase, "RCB WIN BY 5 WICKETS!", two trophies: "Waited 18 years... then won twice in a row" |
-| 31.2–39.6s | Dhoni (yellow) with chai: "Congrats, Cheeku. 3 more to catch me." Rohit (blue #45) walks in: "Same, bro. Mumbai has 5 too." ... "...wait, what was I saying?" Kohli: "MINE!!!" |
-| 39.6–43s | Subscribe with all three. Dhoni: "Ee sala... subscribe." Rohit: "Which channel was it?" |
+| 0–2s | **Hook:** Kohli on his knees in fountain tears, fireworks: "18 YEARS FOR THIS...", then a ◀◀ REWIND glitch |
+| 2–4.6s | 2008→2024 flies past (0.15s/year): NOT THIS YEAR / LOST FINAL stamps |
+| 4.6–6.4s | Rain cloud: "3 FINALS. 0 TROPHIES." |
+| 6.4–9s | 2025: "SEASON 18. JERSEY 18." "Coincidence...?" |
+| 9–14.4s | IPL 2025 final: RCB 190/9, target 191, last over, "RCB WIN BY 6 RUNS!" |
+| 14.4–16.6s | Tears: "18 YEARS. FINALLY." |
+| 16.6–19.6s | Trophy lift: "EE SALA CUP NAMDU!" |
+| 19.6–25.6s | 2026 final vs Gujarat: Kohli 75*, won by 5 wickets, two trophies |
+| 25.6–34s | Dhoni: "3 more to catch me." Rohit: "Same, bro. Mumbai has 5 too... wait, what was I saying?" Kohli: "MINE!!!" |
+| 34–37.4s | Subscribe with all three |
 
 ```bash
 ./build_rcb.sh   # -> out/rcb_ee_sala_cup_namdu_short.mp4

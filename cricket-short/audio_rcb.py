@@ -3,11 +3,12 @@ Everything is synthesized, so there are no copyrighted samples."""
 import sys, wave
 import numpy as np
 
-SR, DUR = 44100, 43.0
+SR, DUR = 44100, 37.4
 N = int(SR * DUR)
 rng = np.random.default_rng(4)
 mix = np.zeros(N)
-T = dict(montage=0, rain=6.2, eighteen=9.2, final=12.4, win=19.0, lift=22.0, y2026=25.2, dhoni=31.2, end=39.6)
+T = dict(hook=0, montage=2.0, rain=4.6, eighteen=6.4, final=9.0, win=14.4, lift=16.6, y2026=19.6, dhoni=25.6, end=34.0)
+FINAL_WIN = 4.2
 
 
 def add(sig, at, gain=1.0):
@@ -210,36 +211,51 @@ def wail(d):
     return (smooth(saw, 5) - smooth(saw, 30)) * np.sin(np.pi * t / d) * 1.2
 
 
+def tape_rewind(d):
+    t = tv(d)
+    f0 = 900 + 700 * np.sin(2 * np.pi * 11 * t) * (1 - t / d) + 1200 * (t / d)
+    s = np.sin(2 * np.pi * np.cumsum(f0) / SR)
+    n = noise(d); hiss = n - smooth(n, 3)
+    return (s * .5 + hiss * .3) * np.minimum(1, t / .05) * np.clip((d - t) / .05, 0, 1)
+
+
+# ---- 0: cold-open hook: instant crowd roar + fanfare, then tape rewind ----
+add(crowd(1.6), 0.0, .7)
+add(fanfare(), 0.0, .8)
+add(wail(1.5), 0.05, .35)
+for fw in (0.0, .35, .8): add(pop(), fw, .4)
+add(tape_rewind(.55), 1.48, .7)
+
 # ---- 1: montage: upbeat bed + stamp per year ----
-t0, i = 0.0, 0
+t0, i = T['montage'], 0
 while t0 < T['rain'] - .1:
     add(kick(), t0, .55); add(hat(), t0 + .125, .2)
     if i % 2: add(snare(), t0, .3)
     i += 1; t0 += .25
 for k in range(17):
     yr = 2008 + k
-    add(stamp_thunk(), .5 + k * .33 + .03, .7)
-    if yr in (2009, 2011, 2016): add(blip(220, .2), .5 + k * .33 + .05, .4)
+    add(stamp_thunk(), T['montage'] + k * .15 + .02, .55)
+    if yr in (2009, 2011, 2016): add(blip(220, .14), T['montage'] + k * .15 + .03, .4)
 add(sad_trombone(), T['rain'] - .2, .9)
 
 # ---- 2: rain ----
 add(rain(T['eighteen'] - T['rain']) * np.concatenate([np.linspace(0, 1, int(.3 * SR)), np.ones(int((T['eighteen'] - T['rain'] - .3) * SR))]), T['rain'], .35)
-for k, fr in enumerate((392.0, 349.2, 311.1, 293.7, 261.6)):
-    add(flute(fr, 1.0), T['rain'] + .2 + k * .55, .2)
+for k, fr in enumerate((392.0, 349.2, 311.1, 261.6)):
+    add(flute(fr, .8), T['rain'] + .15 + k * .4, .2)
 
 # ---- 3: 2025 ----
 add(whoosh(), T['eighteen'] - .2, .5)
 add(shimmer(), T['eighteen'] + .5, .7)
 add(chime(), T['eighteen'] + .9, .5)
-add(pop(), T['eighteen'] + 1.7, .5)
+add(pop(), T['eighteen'] + 1.25, .5)
 
 # ---- 4: final: heartbeat + ball ticks ----
 add(whoosh(), T['final'] - .2, .5)
-add(crowd(5.4), T['final'], .18)
-for k in range(10):
-    add(heartbeat(), T['final'] + 1.0 + k * (.62 - k * .02), .5 + k * .04)
-for k in range(6): add(tick(), T['final'] + 1.6 + k * .62, .5)
-WIN = T['final'] + 5.4
+add(crowd(FINAL_WIN), T['final'], .18)
+for k in range(7):
+    add(heartbeat(), T['final'] + .9 + k * (.46 - k * .02), .5 + k * .05)
+for k in range(6): add(tick(), T['final'] + 1.1 + k * .4, .5)
+WIN = T['final'] + FINAL_WIN
 add(crack_wood(), WIN - .05, .8)
 add(crowd(9.0), WIN, .6)
 add(fanfare(), WIN + .05, .8)
