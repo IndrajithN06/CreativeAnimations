@@ -3,11 +3,11 @@ Everything is synthesized, so there are no copyrighted samples."""
 import sys, wave
 import numpy as np
 
-SR, DUR = 44100, 34.0
+SR, DUR = 44100, 40.0
 N = int(SR * DUR)
 rng = np.random.default_rng(4)
 mix = np.zeros(N)
-T = dict(montage=0, rain=6.2, eighteen=9.2, final=12.4, win=19.0, lift=22.0, dhoni=25.2, end=30.6)
+T = dict(montage=0, rain=6.2, eighteen=9.2, final=12.4, win=19.0, lift=22.0, y2026=25.2, dhoni=31.2, end=36.6)
 
 
 def add(sig, at, gain=1.0):
@@ -250,7 +250,20 @@ add(wail(2.6), T['win'] + .3, .35)
 for fw in (.3, .7, 1.2, 1.8, 2.3): add(pop(), T['win'] + fw, .4)
 add(fanfare(), T['lift'] + .05, .9)
 add(chime(), T['lift'] + .3, .5)
-rage(T['lift'] + .3, T['dhoni'], 150, .75)
+rage(T['lift'] + .3, T['y2026'], 150, .75)
+
+# ---- 5b: 2026 back-to-back ----
+Y = T['y2026']
+add(whoosh(), Y - .2, .5)
+add(stamp_thunk(), Y + .4, .6)
+add(shimmer(), Y + .6, .5)
+add(whoosh(), Y + .9, .4)
+for k in range(4): add(hat(), Y + 1.2 + k * .25, .35)
+add(crack_wood(), Y + 2.1, 1.0)
+add(crowd(3.8), Y + 2.1, .55)
+add(fanfare(), Y + 2.2, .8)
+rage(Y + 3.6, T['dhoni'], 155, .75)
+add(chime(), Y + 4.3, .4)
 
 # ---- 6: Dhoni ----
 add(whoosh(), T['dhoni'] - .2, .5)

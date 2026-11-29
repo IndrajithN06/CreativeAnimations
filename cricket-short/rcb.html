@@ -16,12 +16,13 @@
    EPISODE 4: "EE SALA CUP NAMDU" — RCB finally win the IPL (fan edit)
    Real story: 17 seasons without a title (finals lost in 2009, 2011, 2016),
    then IPL 2025, season 18, Kohli's no. 18: RCB 190/9 beat Punjab by 6 runs
-   in the final and Kohli broke down in tears.
+   in the final and Kohli broke down in tears. Then IPL 2026: RCB beat Gujarat
+   by 5 wickets in the final, Kohli 75* finishing the chase: back-to-back titles.
    Generic kits, generic trophy, no team / league logos.
    ===================================================================== */
 const CONFIG = { channel: '@CricAnimeBuzz' };
-const DURATION = 34.0;
-const T = { montage: 0, rain: 6.2, eighteen: 9.2, final: 12.4, win: 19.0, lift: 22.0, dhoni: 25.2, end: 30.6 };
+const DURATION = 40.0;
+const T = { montage: 0, rain: 6.2, eighteen: 9.2, final: 12.4, win: 19.0, lift: 22.0, y2026: 25.2, dhoni: 31.2, end: 36.6 };
 const RCB = { ...KOHLI, jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', noStripes: true };
 const CSK = { ...DHONI, jersey: '#fcd116', jersey2: '#1f4ea0', trousers: '#1f4ea0', noStripes: true };
 const RCB_RED = '#c8102e';
@@ -162,6 +163,55 @@ function sLift(t) {
   if (lt > .8) o += txt(540, 390, '(THIS YEAR, THE CUP IS OURS!)', 44, '#fff');
   return o;
 }
+/* ---- 5b: 2026, back-to-back ---- */
+const RCB_BAT = { ...RCB, pads: true };
+function s2026(t) {
+  const lt = t - T.y2026;
+  if (lt < 1.1) {
+    let o = rays(540, 700, t * .5, '#1a1a1a', '#2a2a2a', 16);
+    const flip = prog(lt, .15, .6);
+    o += calendar(540, 700, flip < .5 ? 2025 : 2026, flip, 1, lt > .6 ? t : 0);
+    o += player(RCB, { x: 540, y: 1840, scale: .95, pose: 'hug', expr: 'normal', mouth: 'grin', t });
+    o += caption(['AND THEN...'], t, T.y2026 + .05, T.y2026 + 1.1, { y: 260, size: 100 });
+    return o;
+  }
+  if (lt < 3.6) {                      // the final: Kohli finishes the chase
+    const ll = lt - 1.1, HIT = 1.0;
+    const shake = ll > HIT && ll < HIT + .35 ? 16 * (1 - prog(ll, HIT, HIT + .35)) : 0;
+    let o = `<g transform="translate(${f(Math.sin(t * 90) * shake)},${f(Math.cos(t * 70) * shake)})">` + nightBg(t, ll > HIT ? 1 : 0);
+    const ox = 540, oy = 1800, sc = 1.15;
+    const u = easeInOut(prog(ll, .75, 1.25));
+    o += player(RCB_BAT, { x: ox, y: oy, scale: sc, pose: 'swing', swing: u, expr: ll < HIT ? 'angry' : 'normal', mouth: ll < HIT ? 'tight' : 'roar', open: .7, t });
+    const cx = ox + (0 - Math.sin(-15 * Math.PI / 180) * 210) * sc, cy = oy + (-540 + 130 + Math.cos(-15 * Math.PI / 180) * 210) * sc;
+    if (ll > .2 && ll < HIT) { const k = prog(ll, .2, HIT); o += ball(lerp(560, cx, k), k < .7 ? lerp(1150, 1420, k / .7) : lerp(1420, cy, (k - .7) / .3), lerp(12, 32, k), ll * 900); }
+    if (ll >= HIT) {
+      const k = prog(ll, HIT, HIT + .9);
+      o += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(lerp(cx, 1250, k))}" y2="${f(lerp(cy, 600, k))}" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="${f((1 - k) * 60) / 100}"/>`;
+      if (k < 1) o += ball(lerp(cx, 1250, k), lerp(cy, 600, k), lerp(32, 14, k), ll * 1400);
+      if (ll < HIT + .2) o += burst(cx, cy, 130, 10, '#fff7b0');
+      o += confetti(ll - HIT, 40, 21);
+    }
+    o += `</g>`;
+    o += `<g transform="translate(540,560)"><rect x="-400" y="-110" width="800" height="220" rx="22" fill="#10182b" stroke="${INK}" stroke-width="8"/>
+      <text x="-360" y="-40" font-family="Inter" font-weight="900" font-size="44" fill="#ff6b6b">RCB vs GUJARAT</text><text x="360" y="-40" font-family="Inter" font-weight="900" font-size="44" text-anchor="end" fill="#fff">FINAL</text>
+      <text x="-360" y="40" font-family="Inter" font-weight="900" font-size="44" fill="#ffd21f">KOHLI</text><text x="360" y="40" font-family="Inter" font-weight="900" font-size="44" text-anchor="end" fill="#ffd21f">${ll < HIT ? '' : '75*'}</text></g>`;
+    o += caption(['IPL 2026 FINAL'], t, T.y2026 + 1.15, T.y2026 + 1.1 + HIT, { y: 250, size: 96 });
+    if (ll > HIT + .1) {
+      const s = backOut(prog(ll, HIT + .1, HIT + .4));
+      o += `<g transform="translate(540,300) scale(${f(s * 100) / 100}) rotate(-5)">${txt(0, 0, 'RCB WIN', 110, '#fff', { sw: .14 })}${txt(0, 95, 'BY 5 WICKETS!', 76, '#ffcc33', { sw: .16 })}</g>`;
+    }
+    return o;
+  }
+  // back-to-back celebration
+  const ll = lt - 3.6;
+  let o = rays(540, 900, t * .6, RCB_RED, '#e0283f', 18);
+  o += player(RCB, { x: 540, y: 1860, scale: .95, pose: 'trophy2', expr: 'angry', mouth: 'roar', open: .8 + .2 * Math.sin(t * 30), rage: .3, t });
+  o += confetti(ll + 5, 90, 31);
+  o += caption(['WAITED 18 YEARS...', 'THEN WON TWICE IN A ROW'], t, T.y2026 + 3.65, T.dhoni, { y: 220, size: 62 });
+  if (ll > .7) o += wobbleText('EE SALA CUP NAMDU... AGAIN!', 540, 470, 64, t, 6, '#ffcc33');
+  return o;
+}
+
 /* ---- 6: Dhoni drops by ---- */
 function sDhoni(t) {
   const lt = t - T.dhoni;
@@ -172,7 +222,7 @@ function sDhoni(t) {
   const walk = easeOut(prog(lt, 0, 1.0));
   o += player(CSK, { x: lerp(1350, 800, walk), y: 1820 - (walk < 1 ? Math.abs(Math.sin(lt * 10)) * 18 : 0), scale: 1.0, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
   o += bubble(760, 620, 560, 170, 'Congrats, Cheeku.', 48, -80, 180, backOut(prog(lt, 1.2, 1.45)) * (lt < 3.0 ? 1 : 0));
-  if (lt > 1.9 && lt < 3.0) o += txt(760, 680, '4 more to catch me.', 40, '#c8102e', { sw: 0 });
+  if (lt > 1.9 && lt < 3.0) o += txt(760, 680, '3 more to catch me.', 40, '#c8102e', { sw: 0 });
   if (guard) o += wobbleText('MINE!!!', 330, 520, 130, t, 16, '#ffcc33');
   o += caption(['MEANWHILE, MAHI...'], t, T.dhoni + .1, T.dhoni + 1.2, { y: 260 });
   if (guard) o += bubble(780, 640, 200, 110, '...', 64, -50, 130, backOut(prog(lt, 3.6, 3.8)));
@@ -201,7 +251,7 @@ const DEFS = `<defs>
 </defs>`;
 function overlay(t) {
   let a = 0, col = '#fff';
-  [T.rain, T.eighteen, T.final, T.win, T.lift, T.dhoni, T.end, T.final + 5.4].forEach(c => { if (t >= c && t < c + .2) a = Math.max(a, 1 - prog(t, c, c + .2)); });
+  [T.rain, T.eighteen, T.final, T.win, T.lift, T.y2026, T.y2026 + 1.1, T.y2026 + 3.6, T.dhoni, T.end, T.final + 5.4].forEach(c => { if (t >= c && t < c + .2) a = Math.max(a, 1 - prog(t, c, c + .2)); });
   if (t < .2) { col = '#000'; a = 1 - t / .2; }
   if (t > DURATION - .3) { col = '#000'; a = prog(t, DURATION - .3, DURATION); }
   let o = a > 0 ? `<rect width="1080" height="1920" fill="${col}" opacity="${f(a * 100) / 100}"/>` : '';
@@ -215,7 +265,8 @@ function renderFrame(t) {
   else if (t < T.final) b = sEighteen(t);
   else if (t < T.win) b = sFinal(t);
   else if (t < T.lift) b = sWin(t);
-  else if (t < T.dhoni) b = sLift(t);
+  else if (t < T.y2026) b = sLift(t);
+  else if (t < T.dhoni) b = s2026(t);
   else if (t < T.end) b = sDhoni(t);
   else b = sEnd(t);
   document.getElementById('stage').innerHTML = DEFS + b + overlay(t);

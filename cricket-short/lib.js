@@ -388,6 +388,10 @@ function player(p, s) {
     const w = Math.sin((s.t || 0) * 10) * 8;
     front += arm(sh.l, [-170, -680], [-70, -830 + w]) + arm(sh.r, [170, -680], [70, -830 + w]);
     props += cup(0, -840 + w, 1.0) + hand(-70, -830 + w, 30) + hand(70, -830 + w, 30);
+  } else if (pose === 'trophy2') {       // a trophy in each hand
+    const w = Math.sin((s.t || 0) * 10) * 10;
+    front += arm(sh.l, [-200, -640], [-200, -790 + w]) + arm(sh.r, [200, -640], [200, -790 - w]);
+    props += cup(-200, -800 + w, .7) + cup(200, -800 - w, .7) + hand(-200, -790 + w, 30) + hand(200, -790 - w, 30);
   } else if (pose === 'hug') {           // clutching the trophy to the chest
     props += cup(0, -380, .9);
     props += arm(sh.l, [-150, -470], [-50, -520]) + arm(sh.r, [150, -470], [50, -520]) + hand(-46, -520, 28) + hand(46, -520, 28);
