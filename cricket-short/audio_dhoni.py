@@ -50,18 +50,20 @@ def guitar(freq, d):
     """distorted power chord"""
     t = tv(d)
     s = sum(np.sin(2 * np.pi * fr * t + 0.3 * np.sin(2 * np.pi * 3 * t)) for fr in (freq, freq * 1.5, freq * 2))
-    return np.tanh(s * 4) * np.exp(-t * 2.5) * 0.6
+    return np.tanh(s * 1.5) * np.exp(-t * 3.0) * 0.5
 
 
 def roar(d, pitch=140):
+    """Short, warm growl (no longer a long distorted buzz): ~0.8s burst that fades out."""
+    d = min(d, 0.85)
     t = tv(d)
-    f0 = pitch * (1 + 0.15 * np.sin(2 * np.pi * 6 * t) + 0.3 * np.exp(-t * 4))
+    f0 = pitch * 0.8 * (1 + 0.06 * np.sin(2 * np.pi * 5 * t) + 0.2 * np.exp(-t * 5))
     saw = 2 * ((np.cumsum(f0) / SR) % 1) - 1
-    rough = smooth(noise(d), 3) * 0.6
-    body = np.tanh((saw + rough) * 3)
-    formant = smooth(body, 6) - smooth(body, 40)
-    env = np.minimum(1, t / 0.05) * np.clip((d - t) / 0.3, 0, 1)
-    return formant * env * 2.2
+    rough = smooth(noise(d), 8) * 0.25
+    body = np.tanh((saw + rough) * 1.2)
+    warm = smooth(body, 14) - smooth(body, 70)
+    env = np.minimum(1, t / 0.04) * np.exp(-t * 2.2)
+    return warm * env * 2.0
 
 
 def crowd(d):
@@ -131,10 +133,10 @@ def rage(start, end, pitch, gain=1.0):
         add(kick(), t0, .9 * gain)
         add(hat(), t0 + .125, .3 * gain)
         if i % 2: add(snare(), t0, .5 * gain)
-        if i % 4 == 0: add(guitar(82.4 if (i // 4) % 2 == 0 else 98.0, 1.0), t0, .35 * gain)
+        if i % 4 == 0: add(guitar(82.4 if (i // 4) % 2 == 0 else 98.0, 1.0), t0, .2 * gain)
         i += 1; t0 += 0.25
-    add(roar(end - start - 0.1, pitch), start, 0.9 * gain)
-    add(crowd(end - start), start, 0.25 * gain)
+    add(roar(end - start - 0.1, pitch), start, 0.45 * gain)
+    add(crowd(end - start), start, 0.5 * gain)
 
 
 
