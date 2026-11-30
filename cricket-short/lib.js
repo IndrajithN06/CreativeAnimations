@@ -272,6 +272,46 @@ function rohitHead(p, s, skin) {
   return o;
 }
 
+
+/* ---------- hands (palm + fingers + thumb) and shoes ---------- */
+// type: relax | open | fist | grip.  Drawn with the palm centre at (x,y), fingers along angle `ang` (deg, 0 = pointing down).
+function handSvg(x, y, ang, type, fill, k, glove, keeper, accent, thumbSide) {
+  const ts = thumbSide || 1;
+  const fw = glove ? 12 : 10, sw = 5;
+  const ol = `stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"`;
+  let o = '';
+  if (keeper) k *= 1.3;
+  if (type === 'fist' || type === 'grip') {
+    o += `<rect x="-24" y="-22" width="48" height="46" rx="17" fill="${fill}" ${ol}/>`;
+    o += `<path d="M-20,20 Q-14,30 -8,20 Q-2,30 4,20 Q10,30 16,20 Q22,28 24,14" fill="${fill}" ${ol}/>`;
+    o += `<path d="M-10,4 L-10,20 M2,4 L2,20 M14,4 L14,20" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
+    o += type === 'grip'
+      ? `<rect x="${ts > 0 ? -30 : 6}" y="-14" width="24" height="14" rx="7" fill="${fill}" ${ol} transform="rotate(${ts * 25} ${ts > 0 ? -18 : 18} -7)"/>`
+      : `<rect x="-22" y="-2" width="30" height="13" rx="6.5" fill="${fill}" ${ol} transform="${ts < 0 ? 'scale(-1,1)' : ''}"/>`;
+  } else {
+    const open = type === 'open';
+    const len = open ? 40 : 26;
+    [-16, -6, 4, 14].forEach((fx, i) => {
+      const rot = open ? (i - 1.5) * 9 : 0, l = len - (i === 3 ? 8 : i === 0 ? 4 : 0);
+      o += `<rect x="${fx - fw / 2}" y="8" width="${fw}" height="${l}" rx="${fw / 2}" fill="${fill}" ${ol} transform="rotate(${rot} ${fx} 10)"/>`;
+      if (glove) o += `<path d="M${fx - fw / 2 + 2},${18 + l / 3} L${fx + fw / 2 - 2},${18 + l / 3}" stroke="#c9c9c9" stroke-width="3" transform="rotate(${rot} ${fx} 10)"/>`;
+    });
+    o += `<rect x="-24" y="-22" width="48" height="40" rx="16" fill="${fill}" ${ol}/>`;
+    o += `<rect x="${ts > 0 ? -34 : 22}" y="-10" width="12" height="${open ? 34 : 26}" rx="6" fill="${fill}" ${ol} transform="rotate(${ts * (open ? -48 : -28)} ${ts > 0 ? -26 : 26} -8)"/>`;
+    if (keeper) o += `<path d="M${ts > 0 ? -28 : 28},4 Q${ts > 0 ? -20 : 20},12 -16,10" fill="none" stroke="#c0392b" stroke-width="6"/>`;
+  }
+  if (glove) o += `<rect x="-26" y="-30" width="52" height="14" rx="6" fill="${accent || '#c0392b'}" ${ol}/>`;
+  return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(ang)}) scale(${f(k * 100) / 100})">${o}</g>`;
+}
+function shoeSvg(cx, side, accent) {   // side: -1 = toe points left, 1 = right
+  return `<g transform="translate(${cx},-12) scale(${side * 1.12},1.12)">
+    <path d="M-38,0 L62,0 Q68,8 58,13 L-34,13 Q-42,6 -38,0 Z" fill="#d4d4d8" ${OL}/>
+    <path d="M-36,-2 Q-42,-38 -16,-44 L12,-42 Q40,-38 58,-20 Q68,-10 62,0 L-36,0 Z" fill="#f7f7f7" ${OL}/>
+    <path d="M38,-34 Q58,-24 62,-4" fill="none" stroke="#e2e2e6" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-28,-14 L44,-14" stroke="${accent}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-10,-40 L0,-30 M2,-41 L12,-31 M14,-39 L22,-30" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>`;
+}
+
 /* ---------- character rig ---------- */
 function headPath(w, chin) {
   const x = v => f(v * w);
@@ -376,7 +416,6 @@ function player(p, s) {
   if (s.kneel) {
     o += `<path d="M-84,-140 L84,-140 L96,-16 Q60,0 4,-16 Q-60,0 -96,-16 Z" fill="${p.trousers}" ${OL}/><ellipse cx="-50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/><ellipse cx="50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/>`;
   } else {
-  o += `<ellipse cx="-40" cy="-16" rx="42" ry="19" fill="#f6f6f6" ${OL}/><ellipse cx="40" cy="-16" rx="42" ry="19" fill="#f6f6f6" ${OL}/>`;
   if (p.pads) {
     [-68, 12].forEach(px => {
       o += `<rect x="${px}" y="-252" width="56" height="232" rx="22" fill="#fbfbfb" ${OL}/>`;
@@ -385,18 +424,24 @@ function player(p, s) {
   } else {
     o += `<path d="M-72,-300 L-6,-300 L-10,-28 L-70,-28 Z" fill="${p.trousers}" ${OL}/><path d="M72,-300 L6,-300 L10,-28 L70,-28 Z" fill="${p.trousers}" ${OL}/>`;
   }
+  o += shoeSvg(-40, -1, j2) + shoeSvg(40, 1, j2);
   }
   o += `<g transform="translate(0,${f(bob + (s.kneel ? 250 : 0))})">`;
   o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
   const sh = { l: [-90, -548], r: [90, -548] };
-  const hand = (x, y, r = 28) => p.keeper
-    ? `<circle cx="${f(x)}" cy="${f(y)}" r="${r + 10}" fill="#f4f4f4" ${OL}/><path d="M${f(x - r * .7)},${f(y - r * .3)} L${f(x + r * .7)},${f(y - r * .3)} M${f(x - r * .7)},${f(y + r * .2)} L${f(x + r * .7)},${f(y + r * .2)}" stroke="#c0392b" stroke-width="7"/>`
-    : p.pads
-    ? `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#fbfbfb" ${OL}/>`
-    : `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${skin}" ${OL}/><path d="M${f(x - r * .5)},${f(y - r * .2)} L${f(x + r * .3)},${f(y - r * .2)}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  const POSE_HAND = { flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
+                      wave: 'open', face: 'open', scratch: 'open', keeper: 'open', stump: 'open', rest: 'relax', chai: 'relax', thumb: 'relax', paddle: 'relax', hammer: 'relax' };
+  let lastArm = null;
+  const hand = (x, y, r = 28, type) => {
+    let ang = 0;
+    if (lastArm) { const [b, c] = lastArm; if (Math.hypot(x - c[0], y - c[1]) < 70) ang = Math.atan2(c[1] - b[1], c[0] - b[0]) * 180 / Math.PI - 90; }
+    const ty = type || (pose === 'rest' && s.bat && x > 0 ? 'grip' : POSE_HAND[pose] || 'relax');
+    const glove = !!(p.pads || p.keeper);
+    return handSvg(x, y, ang, ty, glove ? '#fbfbfb' : skin, r / 28 * 1.3, glove, p.keeper, j2, x < 0 ? 1 : -1);
+  };
   const tattoo = (b, c) => `<path d="M${f(b[0])},${f(b[1])} L${f(c[0])},${f(c[1])}" stroke="#2c2a3a" stroke-width="20" stroke-dasharray="14 7 5 7" opacity=".7" stroke-linecap="butt"/>
      <path d="M${f(lerp(b[0], c[0], .15))},${f(lerp(b[1], c[1], .15))} L${f(lerp(b[0], c[0], .85))},${f(lerp(b[1], c[1], .85))}" stroke="#2c2a3a" stroke-width="5" opacity=".6"/>`;
-  const arm = (a, b, c) => limb([a, b], p.kohli || p.dhoni || p.rohit ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.kohli && a === sh.r ? tattoo(b, c) : '');
+  const arm = (a, b, c) => (lastArm = [b, c], '') + limb([a, b], p.kohli || p.dhoni || p.rohit ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.kohli && a === sh.r ? tattoo(b, c) : '');
   let front = '', props = '';
   if (pose === 'rest') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332) + arm(sh.r, [122, -452], [124, -350]) + hand(124, -332);
@@ -414,7 +459,7 @@ function player(p, s) {
     const cx = 62, cy = -540;
     front += `<path d="M${cx - 30},${cy - 34} L${cx + 30},${cy - 34} L${cx + 22},${cy + 30} L${cx - 22},${cy + 30} Z" fill="#fff" ${OL}/>
       <path d="M${cx - 28},${cy - 26} L${cx + 28},${cy - 26}" stroke="#c98a4b" stroke-width="8"/>
-      <path d="M${cx + 28},${cy - 16} Q${cx + 50},${cy} ${cx + 24},${cy + 14}" fill="none" stroke="${INK}" stroke-width="6"/>` + hand(70, -506, 26);
+      <path d="M${cx + 28},${cy - 16} Q${cx + 50},${cy} ${cx + 24},${cy + 14}" fill="none" stroke="${INK}" stroke-width="6"/>` + hand(70, -506, 26, 'grip');
     const st = (s.t || 0);
     for (let i = 0; i < 3; i++) { const ph = (st * .8 + i / 3) % 1;
       props += `<path d="M${f(cx - 14 + i * 14 + Math.sin(ph * 9 + i) * 8)},${f(cy - 44 - ph * 90)} q8,-14 0,-28" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="${f((1 - ph) * 80) / 100}"/>`; }
@@ -461,12 +506,12 @@ function player(p, s) {
     const hx = lerp(150, 170, lift) + k, hy = lerp(-420, -800, lift);
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
     props += paddle(hx, hy + 30, lerp(30, 8, lift), s.paddleColor || '#c8102e', s.paddleNum == null ? p.num : s.paddleNum, s.paddleGlow || 0);
-    props += arm(sh.r, [lerp(170, 200, lift), lerp(-460, -650, lift)], [hx, hy]) + hand(hx, hy, 30);
+    props += arm(sh.r, [lerp(170, 200, lift), lerp(-460, -650, lift)], [hx, hy]) + hand(hx, hy, 30, 'grip');
   } else if (pose === 'hammer') {        // auctioneer with gavel (s.hit: 0 raised -> 1 struck)
     const u = s.hit || 0, hx = 170, hy = lerp(-820, -560, u);
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
     props += `<g transform="translate(${hx},${f(hy)}) rotate(${f(lerp(-30, 10, u))})"><rect x="-8" y="-10" width="16" height="120" rx="6" fill="#7a4a24" ${OL}/><rect x="-60" y="-50" width="120" height="50" rx="14" fill="#9b5f2e" ${OL}/></g>`;
-    props += arm(sh.r, [200, -640], [hx, hy]) + hand(hx, hy, 30);
+    props += arm(sh.r, [200, -640], [hx, hy]) + hand(hx, hy, 30, 'grip');
   } else if (pose === 'scratch') {       // scratching head, confused
     const k = Math.sin((s.t || 0) * 18) * 6;
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);

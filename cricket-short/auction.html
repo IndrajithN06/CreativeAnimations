@@ -144,7 +144,7 @@ function legsUp(x, baseY, trousers, t, k = 1) {   // classic anime face-fault: o
   [-1, 1].forEach(side => {
     const lx = x + side * 34 * k, top = baseY - 300 * k + (side > 0 ? tw : -tw);
     o += `<path d="M${f(lx - 26 * k)},${baseY} L${f(lx - 22 * k)},${f(top)} L${f(lx + 22 * k)},${f(top)} L${f(lx + 26 * k)},${baseY} Z" fill="${trousers}" stroke="${INK}" stroke-width="6"/>`;
-    o += `<ellipse cx="${f(lx + side * 10 * k)}" cy="${f(top - 10 * k)}" rx="${f(40 * k)}" ry="${f(20 * k)}" fill="#f6f6f6" stroke="${INK}" stroke-width="6" transform="rotate(${side * 20} ${f(lx)} ${f(top)})"/>`;
+    o += `<g transform="translate(${f(lx)},${f(top + 6 * k)}) rotate(${180 + side * 12}) scale(${f(k * 100) / 100})">${shoeSvg(0, side, '#ffcc33')}</g>`;
   });
   return o;
 }
