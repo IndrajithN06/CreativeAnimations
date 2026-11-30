@@ -1,0 +1,303 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Travis Headache</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg>
+<script src="lib.js"></script>
+<script>
+/* =====================================================================
+   EPISODE 6: "TRAVIS HEADACHE" (parody, v2 visual style)
+   Real timeline: Head 163 (WTC final 2023), 137 (WC final 2023);
+   Rohit 92 off 41 (T20 WC 2024, India won by 24); Head 140 & 152 (BGT 2024-25);
+   Head out for 39 (CT 2025 semi, India won by 4 wkts) and India won the CT.
+   ===================================================================== */
+FX.shade = FX.rim = FX.blink = true;
+const CONFIG = { channel: '@CricAnimeBuzz' };
+const DURATION = 34.5;
+const T = { open: 0, clinic: 3.2, xray: 6.4, sym1: 9.8, sym2: 12.0, dose: 14.6, relapse: 19.0, cure: 22.0, twist: 26.2, end: 31.2 };
+const RO = ROHIT_IND, RO_BAT = { ...ROHIT_IND, pads: true };
+const TH = TRAV, TH_BAT = { ...TRAV, pads: true }, TH_TEST = { ...TRAV_TEST, helmet: '#0f5132' };
+
+function shake(t, a) { return `translate(${f(Math.sin(t * 87) * a)},${f(Math.cos(t * 71) * a)})`; }
+function flashbackFx(svg, t) {   // sepia + film lines
+  const r = rng(Math.floor(t * 18));
+  let lines = '';
+  for (let i = 0; i < 6; i++) lines += `<rect x="${f(r() * 1080)}" y="0" width="${f(1 + r() * 3)}" height="1920" fill="#fff" opacity="${f(.08 + r() * .15)}"/>`;
+  return `<g filter="url(#sepia)">${svg}</g>${lines}<rect width="1080" height="1920" fill="#3a2410" opacity=".12"/>`;
+}
+function board(x, y, w, l1, l2, c2 = '#ffd21f') {
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="-80" width="${w}" height="160" rx="18" fill="#10182b" stroke="${INK}" stroke-width="7"/>
+    <text x="0" y="-18" font-family="Inter" font-weight="900" font-size="42" text-anchor="middle" fill="#9fb3d9">${l1}</text>
+    <text x="0" y="54" font-family="Inter" font-weight="900" font-size="66" text-anchor="middle" fill="${c2}">${l2}</text></g>`;
+}
+
+/* ---- backgrounds ---- */
+function bedroom(t, flash) {
+  let o = `<rect width="1080" height="1920" fill="#141a3a"/>`;
+  o += `<rect x="0" y="0" width="1080" height="1320" fill="url(#wallNight)"/>`;
+  // window with the moon from episode 1
+  o += `<rect x="70" y="200" width="360" height="440" rx="14" fill="${flash ? '#cfe3ff' : '#0b1030'}" stroke="#3a2a1a" stroke-width="22"/>`;
+  o += `<g transform="translate(250,360) scale(.42)"><circle r="270" fill="#f6efd0" ${OL}/><path d="M-120,-20 Q-80,-6 -40,-20 M40,-20 Q80,-6 120,-20" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><ellipse cx="0" cy="90" rx="30" ry="36" fill="#5a1a1a" ${OL}/></g>`;
+  o += `<path d="M250,200 L250,640 M70,420 L430,420" stroke="#3a2a1a" stroke-width="14"/>`;
+  o += `<rect x="0" y="1320" width="1080" height="600" fill="#2a1c3e"/>`;
+  return o;
+}
+function bed(front) {
+  return front
+    ? `<path d="M40,1420 Q60,1360 200,1350 L1000,1350 Q1060,1360 1060,1440 L1060,1700 L40,1700 Z" fill="#3b6fd6" stroke="${INK}" stroke-width="8"/><path d="M60,1440 Q400,1400 1040,1450" fill="none" stroke="#6b97ec" stroke-width="10"/>
+       <rect x="20" y="1690" width="1060" height="70" rx="12" fill="#6b4a2e" stroke="${INK}" stroke-width="8"/>`
+    : `<rect x="40" y="1060" width="200" height="420" rx="20" fill="#6b4a2e" stroke="${INK}" stroke-width="8"/><rect x="70" y="1240" width="300" height="130" rx="40" fill="#f2f2f8" stroke="${INK}" stroke-width="8"/>`;
+}
+function clinic(t) {
+  let o = `<rect width="1080" height="1920" fill="url(#clinicWall)"/>`;
+  o += `<rect x="0" y="1300" width="1080" height="620" fill="#cfe6e2"/><path d="M0,1300 L1080,1300" stroke="#9cc8c0" stroke-width="10"/>`;
+  for (let i = 0; i < 12; i++) o += `<line x1="${i * 96}" y1="1300" x2="${i * 96 - 200}" y2="1920" stroke="#b5d8d2" stroke-width="4"/>`;
+  // eye chart
+  o += `<rect x="90" y="260" width="300" height="420" rx="10" fill="#fff" stroke="${INK}" stroke-width="7"/>`;
+  [['H', 110], ['E A', 80], ['D A C', 56], ['H E', 40], ['! ! !', 30]].forEach(([l, sz], i) => o += `<text x="240" y="${360 + i * 72}" font-family="Inter" font-weight="900" font-size="${sz}" text-anchor="middle" fill="#141414">${l}</text>`);
+  // cross sign
+  o += `<g transform="translate(880,330)"><circle r="80" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M-20,-55 L20,-55 L20,-20 L55,-20 L55,20 L20,20 L20,55 L-20,55 L-20,20 L-55,20 L-55,-20 L-20,-20 Z" fill="#e0202e"/></g>`;
+  // door
+  o += `<rect x="760" y="560" width="260" height="740" rx="10" fill="#9b6a3c" stroke="${INK}" stroke-width="8"/><circle cx="790" cy="950" r="14" fill="#ffd84a" stroke="${INK}" stroke-width="5"/>`;
+  return o;
+}
+function xrayPanel(t, reveal) {
+  let o = `<rect x="140" y="300" width="800" height="1000" rx="24" fill="#0a1830" stroke="#d9e2ee" stroke-width="18"/>`;
+  o += `<rect x="160" y="320" width="760" height="960" rx="14" fill="url(#xrayGlow)"/>`;
+  // skull outline
+  o += `<g transform="translate(540,830)" fill="none" stroke="#bfe6ff" stroke-width="10" opacity=".9">
+    <path d="M-250,40 Q-270,-300 0,-320 Q270,-300 250,40 Q240,150 160,190 L150,300 L-150,300 L-160,190 Q-240,150 -250,40 Z"/>
+    <ellipse cx="-95" cy="40" rx="62" ry="54"/><ellipse cx="95" cy="40" rx="62" ry="54"/><path d="M0,90 L-24,150 L24,150 Z"/>
+    <path d="M-110,230 L110,230 M-80,230 L-80,290 M-40,230 L-40,290 M0,230 L0,290 M40,230 L40,290 M80,230 L80,290"/></g>`;
+  // Head's grinning face where the brain should be
+  if (reveal > 0) o += `<g opacity="${reveal}" filter="url(#xray)" clip-path="url(#skullClip)"><g transform="translate(540,${f(790 + 738 * 1.1)}) scale(1.1)">${player(TH, { x: 0, y: 0, pose: 'rest', expr: 'smug', mouth: 'grin', noBlink: true, t })}</g></g>`;
+  return o;
+}
+
+/* ---- 0: the nightmare ---- */
+function sOpen(t) {
+  const flash = Math.floor(t * 7) % 9 === 0;
+  let o = `<g transform="${shake(t, t < .5 ? 14 * (1 - t / .5) : 2)}">` + bedroom(t, flash) + bed(false);
+  o += player(RO, { x: 360, y: 1900, scale: 1.05, pose: 'face', expr: 'sad', mouth: 'roar', open: .8, noBlink: true, t });
+  o += bed(true);
+  o += sweatDrop(200, 900, 1.2) + sweatDrop(520, 840, 1) + sweatDrop(560, 980, .8);
+  // dream cloud with Head grinning
+  o += `<g transform="translate(760,380)"><ellipse rx="240" ry="190" fill="#fff" ${OL}/><circle cx="-170" cy="240" r="30" fill="#fff" ${OL}/><circle cx="-220" cy="320" r="18" fill="#fff" ${OL}/></g>`;
+  o += `<g clip-path="url(#cloudClip)"><g transform="translate(760,${f(400 + 738 * 1.15)}) scale(1.15)">${player(TH, { x: 0, y: 0, pose: 'rest', expr: 'smug', mouth: 'grin', noBlink: true, t })}</g></g>`;
+  o += `<text x="${f(900 + Math.sin(t * 9) * 6)}" y="230" font-family="Inter" font-weight="900" font-size="56" fill="#ffd21f" stroke="${INK}" stroke-width="9" paint-order="stroke">HAHA</text>`;
+  o += `</g>`;
+  o += `<g transform="translate(540,1590) scale(${f((.8 + .2 * backOut(prog(t, 0, .3))) * 100) / 100})">${txt(0, 0, 'ROHIT, EVERY NIGHT', 80, '#fff')}${txt(0, 92, 'SINCE 2023...', 80, '#ffd21f')}</g>`;
+  return o + vignette();
+}
+/* ---- 1: the clinic ---- */
+function sClinic(t) {
+  const lt = t - T.clinic;
+  let o = bgLayer(clinic(t));
+  o += player(RO, { x: 330, y: 1840, scale: 1.0, pose: 'face', expr: 'sad', mouth: lt < 1.6 ? 'o' : 'frown', talk: lt < 1.6, t });
+  o += player(DOCTOR, { x: 800, y: 1840, scale: .95, pose: 'rest', expr: 'normal', mouth: 'smile', talk: lt > 1.7 && lt < 2.9, look: -1, t });
+  if (lt < 1.7) o += bubble(380, 640, 640, 170, 'Doctor... I keep seeing', 46, -60, 190, backOut(prog(lt, .1, .3)));
+  if (lt > .5 && lt < 1.7) o += txt(380, 700, 'a MOUSTACHE...', 48, '#c0392b', { sw: 0 });
+  if (lt > 1.7) o += bubble(760, 640, 560, 140, 'Hmm. Let’s do an X-ray.', 42, 40, 170, backOut(prog(lt, 1.7, 1.9)));
+  return o + vignette();
+}
+/* ---- 2: X-ray diagnosis ---- */
+function sXray(t) {
+  const lt = t - T.xray, STAMP = 1.3;
+  let o = `<g transform="${shake(t, lt > STAMP && lt < STAMP + .4 ? 16 : 0)}">` + bgLayer(clinic(t), true) + xrayPanel(t, easeOut(prog(lt, .2, .9)));
+  o += `</g>`;
+  if (lt > STAMP) {
+    const s = lerp(1.8, 1, easeOut(prog(lt, STAMP, STAMP + .15)));
+    o += `<g transform="translate(540,1520) rotate(-8) scale(${f(s * 100) / 100})"><rect x="-470" y="-130" width="940" height="260" rx="22" fill="#fff" stroke="#e0202e" stroke-width="16"/>
+      <text x="0" y="-40" font-family="Inter" font-weight="900" font-size="54" text-anchor="middle" fill="#e0202e" letter-spacing="6">DIAGNOSIS:</text>
+      <text x="0" y="70" font-family="Inter" font-weight="900" font-size="104" text-anchor="middle" fill="#e0202e">TRAVIS HEADACHE</text></g>`;
+  }
+  return o + vignette();
+}
+/* ---- 3/4: symptoms (sepia flashbacks) ---- */
+function sSym1(t) {
+  const lt = t - T.sym1;
+  let s = pitchBg(t);
+  s += player(TH_TEST, { x: 540, y: 1840, scale: 1.1, pose: lt < .9 ? 'swing' : 'celebrate', swing: easeInOut(prog(lt, .2, .7)), expr: 'smug', mouth: 'grin', t });
+  s += board(540, 520, 760, 'WTC FINAL 2023', 'HEAD 163');
+  let o = flashbackFx(s, t);
+  o += caption(['SYMPTOM #1'], t, T.sym1 + .05, T.sym2, { y: 250, size: 96 });
+  return o + vignette();
+}
+function sSym2(t) {
+  const lt = t - T.sym2;
+  let s = nightBg(t, 0);
+  s += player(TH_BAT, { x: 400, y: 1840, scale: 1.05, pose: 'celebrate', expr: 'happy', mouth: 'roar', open: .6, t });
+  s += player(RO, { x: 870, y: 1880, scale: .7, pose: 'rest', expr: 'sad', mouth: 'frown', t });
+  s += `<path d="M846,${f(1350 + (lt * 120) % 80)} q12,22 0,32 q-12,-10 0,-32 Z" fill="#8fd8ff" stroke="${INK}" stroke-width="4"/>`;
+  s += board(540, 520, 820, 'WORLD CUP FINAL 2023', 'HEAD 137');
+  let o = flashbackFx(s, t);
+  o += caption(['SYMPTOM #2'], t, T.sym2 + .05, T.sym2 + 1.3, { y: 250, size: 96 });
+  o += caption(['1 LAKH FANS.', 'TOTAL SILENCE.'], t, T.sym2 + 1.3, T.dose, { y: 250, size: 80 });
+  return o + vignette();
+}
+/* ---- 5: the prescription: REVENGE (92 off 41) ---- */
+function sDose(t) {
+  const lt = t - T.dose;
+  if (lt < 1.1) {
+    let o = bgLayer(clinic(t), true);
+    const s = backOut(prog(lt, .05, .35));
+    o += `<g transform="translate(540,960) rotate(-4) scale(${f(s * 100) / 100})"><rect x="-380" y="-420" width="760" height="840" rx="16" fill="#fffdf4" stroke="${INK}" stroke-width="9"/>
+      <text x="-320" y="-300" font-family="Inter" font-weight="900" font-size="110" fill="#1f6fff">℞</text>
+      <text x="-320" y="-170" font-family="Inter" font-weight="700" font-size="40" fill="#6b7280">PATIENT: R. SHARMA</text>
+      <line x1="-320" y1="-130" x2="320" y2="-130" stroke="#c9ced6" stroke-width="5"/>
+      <text x="0" y="60" font-family="Inter" font-weight="900" font-size="128" text-anchor="middle" fill="#e0202e">REVENGE</text>
+      <text x="0" y="170" font-family="Inter" font-weight="700" font-size="44" text-anchor="middle" fill="#141414">Take with a pull shot.</text>
+      <text x="0" y="230" font-family="Inter" font-weight="700" font-size="44" text-anchor="middle" fill="#141414">Repeat as needed.</text></g>`;
+    return o + vignette();
+  }
+  const ll = lt - 1.1, HIT1 = .55, HIT2 = 1.75;
+  const hitShake = (ll > HIT1 && ll < HIT1 + .3) || (ll > HIT2 && ll < HIT2 + .3);
+  let o = `<g transform="${shake(t, hitShake ? 16 : 3)}">` + nightBg(t, ll > HIT1 ? 1 : 0);
+  o += player(TH, { x: 900, y: 1340, scale: .5, pose: 'rest', expr: ll > HIT1 ? 'shocked' : 'smug', mouth: ll > HIT1 ? 'o' : 'grin', look: -1, t });
+  o += aura(520, 1880, 1.15, t, '#1f6fff', '#8fd8ff');
+  const sw = ll < HIT2 - .4 ? easeInOut(prog(ll, .2, HIT1 + .15)) : easeInOut(prog(ll, HIT2 - .35, HIT2 + .15));
+  o += player(RO_BAT, { x: 520, y: 1880, scale: 1.15, pose: 'swing', swing: sw, expr: 'angry', mouth: 'tight', t });
+  [[HIT1, -1], [HIT2, 1]].forEach(([h, dir]) => {
+    if (ll > h && ll < h + 1.1) { const k = prog(ll, h, h + 1.0); const bx = lerp(520, 540 + dir * 600, k), by = lerp(1380, -100, easeOut(k));
+      o += `<line x1="520" y1="1380" x2="${f(bx)}" y2="${f(by)}" stroke="#fff" stroke-width="10" opacity="${f((1 - k) * 60) / 100}" stroke-linecap="round"/>` + ball(bx, by, lerp(30, 10, k), ll * 1400);
+      if (ll < h + .12) o += burst(520, 1380, 140, 10, '#fff7b0'); }
+  });
+  o += `</g>`;
+  if (ll > HIT1 + .1) o += `<g transform="translate(300,820) rotate(-8) scale(${f(backOut(prog(ll, HIT1 + .1, HIT1 + .35)) * 100) / 100})">${txt(0, 0, 'SIX!', 140, '#fff')}</g>`;
+  const runs = Math.round(lerp(0, 92, easeInOut(prog(ll, 0, 3.0)))), balls = Math.round(lerp(0, 41, easeInOut(prog(ll, 0, 3.0))));
+  o += board(540, 520, 820, 'T20 WORLD CUP 2024', `ROHIT ${runs} (${balls})`, '#7fc8ff');
+  o += caption(['HITMAN MODE: ON'], t, T.dose + 1.1, T.dose + 2.3, { y: 250, size: 90, accent: '#7fc8ff' });
+  if (ll > 1.3) o += caption(['INDIA WIN BY 24 RUNS'], t, T.dose + 2.4, T.relapse, { y: 250, size: 80 });
+  return o + vignette();
+}
+/* ---- 6: relapse (BGT 2024-25) ---- */
+function sRelapse(t) {
+  const lt = t - T.relapse;
+  let o = `<g transform="${shake(t, 4)}">` + bgLayer(pitchBg(t));
+  o += player(TH_TEST, { x: 330, y: 1860, scale: 1.0, pose: 'celebrate', expr: 'happy', mouth: 'roar', open: .6, t });
+  o += player(RO, { x: 800, y: 1860, scale: 1.0, pose: 'face', expr: 'sad', mouth: 'frown', t });
+  for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.1; o += burst(800 + Math.cos(a) * 120, 920 + Math.sin(a) * 30, 18, 5, '#ffd21f'); }
+  o += `</g>`;
+  o += board(540, 520, 820, 'DEC 2024: ADELAIDE / BRISBANE', lt < 1.0 ? 'HEAD 140' : 'HEAD 152', '#ff6b6b');
+  o += caption(['RELAPSE!'], t, T.relapse + .05, T.relapse + 1.5, { y: 250, size: 110, accent: '#ff6b6b' });
+  if (lt > 1.5) o += bubble(540, 300, 600, 130, 'DOCTOR: "Chronic, I’m afraid."', 40, 0, 120, backOut(prog(lt, 1.5, 1.7)));
+  return o + vignette();
+}
+/* ---- 7: the cure (Champions Trophy 2025) ---- */
+function sCure(t) {
+  const lt = t - T.cure, OUT = .6, WIN = 2.1;
+  if (lt < WIN) {
+    let o = `<g transform="${shake(t, lt > OUT && lt < OUT + .3 ? 14 : 0)}">` + nightBg(t, lt > OUT ? 1 : 0);
+    o += player(TH_BAT, { x: 380, y: 1860, scale: 1.05, pose: 'rest', bat: true, expr: lt > OUT ? 'sad' : 'smug', mouth: lt > OUT ? 'frown' : 'grin', t });
+    o += player(RO, { x: 820, y: 1860, scale: .95, pose: lt > OUT ? 'flex' : 'rest', expr: lt > OUT ? 'happy' : 'normal', mouth: lt > OUT ? 'roar' : 'tight', open: .8, t });
+    o += `</g>`;
+    if (lt > OUT) o += `<g transform="translate(540,840) rotate(-6) scale(${f(backOut(prog(lt, OUT, OUT + .25)) * 100) / 100})">${burst(0, 0, 260, 12, '#ff3b30', t)}${txt(0, 40, 'OUT!', 130, '#fff')}</g>`;
+    o += board(540, 520, 860, 'CHAMPIONS TROPHY 2025 SEMI', lt > OUT ? 'HEAD OUT FOR 39' : 'HEAD 39*', lt > OUT ? '#7ee36f' : '#ffd21f');
+    return o + vignette();
+  }
+  let o = rays(540, 1000, t * .5, '#0f3d93', '#1a56c4', 18);
+  o += player(RO, { x: 540, y: 1880, scale: 1.05, pose: 'trophy', expr: 'happy', mouth: 'roar', open: .7, t });
+  o += confetti(lt, 80);
+  o += caption(['INDIA WIN THE', 'CHAMPIONS TROPHY!'], t, T.cure + WIN, T.twist, { y: 250, size: 80 });
+  if (lt > WIN + .9) o += bubble(540, 560, 520, 130, 'DOCTOR: "CURED!"', 54, 0, 140, backOut(prog(lt, WIN + .9, WIN + 1.1)));
+  return o + vignette();
+}
+function confetti(t, n = 80, seed = 77) {
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) { const x = r() * 1080 + Math.sin(t * 3 + i) * 40, y = -40 + ((t * (300 + r() * 300) + r() * 1900) % 1960);
+    o += `<rect x="${f(x)}" y="${f(y)}" width="18" height="30" fill="${['#ff8c1a', '#fff', '#1fa855', '#ffd21f', '#1a56c4'][i % 5]}" transform="rotate(${f(t * 300 + i * 40)} ${f(x + 9)} ${f(y + 15)})"/>`; }
+  return o;
+}
+/* ---- 8: the twist ---- */
+function legsUp(x, baseY, trousers, t, k = 1) {
+  if (k <= 0) return '';
+  const tw = Math.sin(t * 26) * 8; let o = '';
+  [-1, 1].forEach(side => {
+    const lx = x + side * 34 * k, top = baseY - 300 * k + (side > 0 ? tw : -tw);
+    o += `<path d="M${f(lx - 26 * k)},${baseY} L${f(lx - 22 * k)},${f(top)} L${f(lx + 22 * k)},${f(top)} L${f(lx + 26 * k)},${baseY} Z" fill="${trousers}" stroke="${INK}" stroke-width="6"/>`;
+    o += `<g transform="translate(${f(lx)},${f(top + 6 * k)}) rotate(${180 + side * 12}) scale(${f(k * 100) / 100})">${shoeSvg(0, side, '#00843d')}</g>`;
+  });
+  return o;
+}
+function sTwist(t) {
+  const lt = t - T.twist, FALL = 4.0;
+  let o = bgLayer(clinic(t));
+  const enter = easeOut(prog(lt, .2, 1.0));
+  o += player(RO, { x: 300, y: 1840, scale: 1.0, pose: lt < 2.4 ? 'wave' : 'scratch', expr: lt < 2.4 ? 'happy' : 'confused', mouth: lt < 2.4 ? 'grin' : 'side', talk: lt > 2.6 && lt < 3.8, t });
+  if (lt < FALL) o += player(TH, { x: lerp(1250, 820, enter), y: 1840, scale: 1.0, pose: 'face', expr: lt > 3.8 ? 'shocked' : 'sad', mouth: lt > 3.8 ? 'o' : 'frown', talk: lt > 1.0 && lt < 2.4, look: -1, t });
+  else {
+    o += legsUp(820, 1840, TH.trousers, t, easeOut(prog(lt, FALL, FALL + .2)));
+    o += `<g transform="translate(820,1300) rotate(-6) scale(${f(backOut(prog(lt, FALL + .1, FALL + .3)) * 100) / 100})">${txt(0, 0, '*THUD*', 110, '#fff')}</g>`;
+  }
+  if (lt > 1.0 && lt < 2.4) o += bubble(700, 600, 700, 190, 'Doc... I’ve got a', 46, 80, 200, backOut(prog(lt, 1.0, 1.2)));
+  if (lt > 1.3 && lt < 2.4) o += txt(700, 670, 'terrible ROHIT-ACHE.', 50, '#e0202e', { sw: 0 });
+  if (lt > 2.6 && lt < 4.4) o += bubble(380, 640, 600, 150, '...sorry, who are you?', 46, -100, 170, backOut(prog(lt, 2.6, 2.8)));
+  if (lt > 3.8 && lt < FALL) o += txt(820, 560, '!!', 120, '#ffd21f');
+  return o + vignette();
+}
+/* ---- 9: end card ---- */
+function sEnd(t) {
+  const lt = t - T.end;
+  let o = rays(540, 1100, lt * .5, '#ffb300', '#ffcf3a');
+  o += `<ellipse cx="540" cy="1790" rx="640" ry="120" fill="#e08900"/>`;
+  o += player(RO, { x: 300, y: 1840, scale: .9, pose: 'wave', expr: 'happy', mouth: 'grin', t });
+  o += player(TH, { x: 790, y: 1840, scale: .9, pose: 'thumb', expr: 'smug', mouth: 'grin', look: -1, t });
+  o += txt(540, 230, 'LIKE IF HEAD GAVE', 74, '#fff') + txt(540, 320, 'YOU A HEADACHE TOO', 70, '#e0202e');
+  o += bubble(790, 820, 460, 110, 'No hard feelings, mate!', 38, -40, 130, backOut(prog(lt, .8, 1.0)));
+  const bs = backOut(prog(lt, .3, .6)) * (1 + .05 * Math.sin(lt * 8));
+  o += `<g transform="translate(540,500) scale(${f(bs * 100) / 100})"><rect x="-330" y="-66" width="660" height="132" rx="66" fill="#ff1e2d" stroke="${INK}" stroke-width="8"/>${txt(0, 20, CONFIG.channel, 58, '#fff', { sw: 0 })}</g>`;
+  return o;
+}
+
+const DEFS = () => `<defs>${fxDefs()}
+  <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7de0"/><stop offset=".5" stop-color="#bfe6ff"/></linearGradient>
+  <linearGradient id="grassDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd36a"/><stop offset="1" stop-color="#1c8a33"/></linearGradient>
+  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1f"/><stop offset=".55" stop-color="#1b3570"/></linearGradient>
+  <linearGradient id="grassNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8c45"/><stop offset="1" stop-color="#0f4d22"/></linearGradient>
+  <radialGradient id="lightGlow"><stop offset="0" stop-color="#fffbe0" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="wallNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2050"/><stop offset="1" stop-color="#2a2a60"/></linearGradient>
+  <linearGradient id="clinicWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f6f3"/><stop offset="1" stop-color="#bfe3dc"/></linearGradient>
+  <radialGradient id="xrayGlow" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#2a5a8a"/><stop offset="1" stop-color="#0a1830"/></radialGradient>
+  <clipPath id="skullClip"><path d="M290,870 Q270,530 540,510 Q810,530 790,870 Q780,980 700,1020 L380,1020 Q300,980 290,870 Z"/></clipPath>
+  <clipPath id="cloudClip"><ellipse cx="760" cy="380" rx="236" ry="186"/></clipPath>
+  <filter id="sepia"><feColorMatrix type="matrix" values=".39 .77 .19 0 0  .35 .69 .17 0 0  .27 .53 .13 0 0  0 0 0 1 0"/></filter>
+  <filter id="xray"><feColorMatrix type="matrix" values="-.25 -.5 -.1 0 .95  -.25 -.5 -.1 0 1.05  -.2 -.4 -.08 0 1.25  0 0 0 .85 0"/></filter>
+</defs>`;
+function overlay(t) {
+  let a = 0;
+  [T.clinic, T.xray, T.sym1, T.sym2, T.dose, T.dose + 1.1, T.relapse, T.cure, T.cure + 2.1, T.twist, T.end].forEach(c => { if (t >= c && t < c + .16) a = Math.max(a, 1 - prog(t, c, c + .16)); });
+  let o = a > 0 ? `<rect width="1080" height="1920" fill="#fff" opacity="${f(a * 100) / 100}"/>` : '';
+  if (t > DURATION - .3) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .3, DURATION) * 100) / 100}"/>`;
+  if (t < T.end) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;
+  return o;
+}
+function renderFrame(t) {
+  let b;
+  if (t < T.clinic) b = sOpen(t);
+  else if (t < T.xray) b = sClinic(t);
+  else if (t < T.sym1) b = sXray(t);
+  else if (t < T.sym2) b = sSym1(t);
+  else if (t < T.dose) b = sSym2(t);
+  else if (t < T.relapse) b = sDose(t);
+  else if (t < T.cure) b = sRelapse(t);
+  else if (t < T.twist) b = sCure(t);
+  else if (t < T.end) b = sTwist(t);
+  else b = sEnd(t);
+  const impact = (t >= T.xray + 1.3 && t < T.xray + 1.37) || (t >= T.cure + .6 && t < T.cure + .67);
+  if (impact) b = `<g filter="url(#invert)">${b}</g>`;
+  const body = b + overlay(t);
+  document.getElementById('stage').innerHTML = DEFS() + body;
+}
+window.renderFrame = renderFrame;
+window.DURATION = DURATION;
+renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '0.6'));
+</script>
+</body>
+</html>

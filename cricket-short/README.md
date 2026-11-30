@@ -135,3 +135,25 @@ Regenerate with `node branding/render_brand.js` (design in `branding/brand.html`
 ```bash
 ./build_auction.sh   # -> out/auction_battle_arc_short.mp4 (~5 min render: the v2 filters are heavier)
 ```
+
+---
+
+# Episode 6: "Travis Headache" (v2 visual style)
+
+34.5s. Rohit visits a doctor about his recurring Travis Head nightmare. Every score shown is a real innings.
+
+| Time | Beat |
+|---|---|
+| 0–3.2s | **Hook:** Rohit bolts up in bed screaming, Head grinning in the dream bubble, thunder: "ROHIT, EVERY NIGHT SINCE 2023..." |
+| 3.2–6.4s | Clinic: "Doctor... I keep seeing a MOUSTACHE." "Let's do an X-ray." |
+| 6.4–9.8s | X-ray shows Head's face in the skull: DIAGNOSIS: TRAVIS HEADACHE |
+| 9.8–14.6s | Sepia flashbacks: Symptom #1 WTC final 2023, HEAD 163; Symptom #2 WC final 2023, HEAD 137: "1 lakh fans. Total silence." |
+| 14.6–19s | Prescription: REVENGE. Hitman mode, T20 WC 2024: ROHIT 92 (41), India win by 24 runs |
+| 19–22s | Relapse: Dec 2024, HEAD 140 / 152: "Chronic, I'm afraid." |
+| 22–26.2s | Champions Trophy 2025 semi: HEAD OUT FOR 39, India win the trophy: "CURED!" |
+| 26.2–31.2s | Head walks in: "Doc... I've got a terrible ROHIT-ACHE." Rohit: "...sorry, who are you?" Head falls over |
+| 31.2–34.5s | "Like if Head gave you a headache too", "No hard feelings, mate!" |
+
+```bash
+./build_headache.sh   # -> out/travis_headache_short.mp4
+```

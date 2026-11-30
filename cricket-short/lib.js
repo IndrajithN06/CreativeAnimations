@@ -253,6 +253,9 @@ function rohitHead(p, s, skin) {
     if (e === 'happy' || e === 'calm') {
       o += `<path d="M${ex - 18},-734 Q${ex},-752 ${ex + 18},-734" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
       o += `<path d="M${ex - side * 26},-774 Q${ex},-786 ${ex + side * 24},-776" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
+    } else if (e === 'sad') {
+      o += `<path d="M${ex - 18},-738 Q${ex},-752 ${ex + 18},-738 Q${ex},-726 ${ex - 18},-738 Z" fill="#fff" ${OL}/><circle cx="${ex}" cy="-738" r="7" fill="#2a170c"/>`;
+      o += `<path d="M${ex + side * 26},-768 L${ex - side * 20},-788" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
     } else if (e === 'confused') {
       const up = side < 0;
       o += `<ellipse cx="${ex}" cy="-738" rx="18" ry="${up ? 18 : 9}" fill="#fff" ${OL}/><circle cx="${ex - 5}" cy="${up ? -744 : -739}" r="${up ? 7.5 : 5}" fill="#2a170c"/>`;
@@ -272,6 +275,68 @@ function rohitHead(p, s, skin) {
   return o;
 }
 
+
+
+/* ---------- Travis Head caricature ----------
+   ginger-blond mullet, the famous thick moustache, sunburnt freckled
+   cheeks, narrow cheeky blue eyes, big grin. */
+function travBackHair(p, s) {
+  const hc = p.hairColor;
+  return `<path d="M-102,-800 Q-116,-906 0,-914 Q116,-906 102,-800 L100,-690 Q104,-632 124,-590 Q100,-598 90,-580 Q80,-600 66,-598 L-66,-598 Q-80,-600 -90,-580 Q-100,-598 -124,-590 Q-104,-632 -100,-690 Z" fill="${hc}" ${OL}/>
+    <path d="M-104,-640 Q-110,-614 -118,-596 M104,-640 Q110,-614 118,-596" fill="none" stroke="#e8b070" stroke-width="6" stroke-linecap="round"/>`;
+}
+function travHead(p, s, skin) {
+  const hc = p.hairColor, e = s.expr || 'smug', m = s.mouth || 'grin';
+  const open = m === 'roar' ? (s.open == null ? 1 : s.open) : 0, ch = open * 50;
+  let o = '';
+  o += `<ellipse cx="-102" cy="-716" rx="17" ry="28" fill="${skin}" ${OL}/><ellipse cx="102" cy="-716" rx="17" ry="28" fill="${skin}" ${OL}/>`;
+  o += `<path d="M-98,-772 Q-104,-680 -82,-628 Q-50,${-588 + ch} 0,${-580 + ch} Q50,${-588 + ch} 82,-628 Q104,-680 98,-772 Q94,-880 0,-886 Q-94,-880 -98,-772 Z" fill="${skin}" ${OL}/>`;
+  // light stubble + sunburn + freckles
+  o += `<path d="M-90,-700 Q-84,-630 -48,${-600 + ch} Q0,${-584 + ch} 48,${-600 + ch} Q84,-630 90,-700 L80,-690 Q72,-650 40,-640 Q0,-648 -40,-640 Q-72,-650 -80,-690 Z" fill="${hc}" opacity=".28"/>`;
+  o += `<ellipse cx="-58" cy="-690" rx="26" ry="15" fill="#ff6b5b" opacity=".45"/><ellipse cx="58" cy="-690" rx="26" ry="15" fill="#ff6b5b" opacity=".45"/><ellipse cx="0" cy="-702" rx="16" ry="10" fill="#ff6b5b" opacity=".3"/>`;
+  [[-66, -700], [-52, -688], [-70, -684], [60, -700], [50, -686], [68, -682], [-8, -716], [8, -714]].forEach(([x, y]) => o += `<circle cx="${x}" cy="${y}" r="2.6" fill="#b5653a" opacity=".7"/>`);
+  // mouth
+  if (open > 0) {
+    const bot = -640 + 90 * open;
+    o += `<path d="M-46,-650 Q0,-662 46,-650 Q54,${f(bot - 22)} 0,${f(bot)} Q-54,${f(bot - 22)} -46,-650 Z" fill="#5a0f12" ${OL}/><path d="M-40,-650 Q0,-660 40,-650 L37,-638 Q0,-648 -37,-638 Z" fill="#fff"/>`;
+  } else if (m === 'grin' || m === 'smile') {
+    o += `<path d="M-52,-646 Q0,${m === 'grin' ? -594 : -610} 52,-646 Q0,-632 -52,-646 Z" fill="#fff" ${OL}/>`;
+  } else if (m === 'o') {
+    o += `<ellipse cx="0" cy="-628" rx="14" ry="18" fill="#5a0f12" ${OL}/>`;
+  } else if (m === 'frown') {
+    o += `<path d="M-28,-626 Q0,-644 28,-626" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  } else {
+    o += `<path d="M-26,-636 L26,-636" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  // THE moustache
+  o += `<path d="M-64,-650 Q-34,-688 0,-670 Q34,-688 64,-650 Q70,-630 58,-622 Q34,-652 0,-648 Q-34,-652 -58,-622 Q-70,-630 -64,-650 Z" fill="${mixHex(hc, '#5a2a10', .35)}" ${OL}/>`;
+  // nose
+  o += `<path d="M-4,-746 L-14,-696 Q-10,-682 2,-684 Q14,-682 16,-694" fill="${skin}" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // eyes + brows (light ginger)
+  const bc = mixHex(hc, '#5a2a10', .2);
+  [-1, 1].forEach(side => {
+    const ex = side * 38, lk = clamp(s.look || 0, -1, 1) * 6;
+    if (e === 'calm' || e === 'happy') {
+      o += `<path d="M${ex - 18},-734 Q${ex},-750 ${ex + 18},-734" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+    } else if (e === 'shocked') {
+      o += `<ellipse cx="${ex}" cy="-740" rx="22" ry="26" fill="#fff" ${OL}/><circle cx="${ex}" cy="-740" r="7" fill="#3d7fd6"/><circle cx="${ex}" cy="-740" r="3.5" fill="${INK}"/>`;
+      o += `<path d="M${ex - side * 24},-790 Q${ex},-806 ${ex + side * 24},-792" fill="none" stroke="${bc}" stroke-width="9" stroke-linecap="round"/>`;
+      return;
+    } else if (e === 'sad') {
+      o += `<path d="M${ex - 20},-738 Q${ex},-752 ${ex + 20},-738 Q${ex},-728 ${ex - 20},-738 Z" fill="#fff" ${OL}/><circle cx="${ex}" cy="-738" r="7" fill="#3d7fd6"/>`;
+      o += `<path d="M${ex + side * 26},-764 L${ex - side * 20},-782" stroke="${bc}" stroke-width="9" stroke-linecap="round"/>`;
+      return;
+    } else {   // smug: narrow cheeky eyes, one brow cocked
+      o += `<path d="M${ex - 20},-738 Q${ex},-752 ${ex + 20},-738 Q${ex},-730 ${ex - 20},-738 Z" fill="#fff" ${OL}/><circle cx="${ex + lk}" cy="-739" r="6.5" fill="#3d7fd6"/><circle cx="${ex + lk}" cy="-739" r="3" fill="${INK}"/>`;
+    }
+    const cock = e === 'smug' && side > 0 ? -12 : 0;
+    o += `<path d="M${ex - side * 24},${-768 + cock} Q${ex},${-778 + cock} ${ex + side * 24},${-770 + cock}" fill="none" stroke="${bc}" stroke-width="9" stroke-linecap="round"/>`;
+  });
+  // front hair: short textured top, brushed up and back
+  o += `<path d="M-100,-786 Q-110,-892 -18,-908 Q72,-918 102,-862 Q110,-830 100,-786 Q90,-832 52,-846 Q12,-838 -28,-852 Q-72,-838 -100,-786 Z" fill="${hc}" ${OL}/>`;
+  o += `<path d="M-60,-880 Q-20,-904 30,-900 M-30,-860 Q10,-884 70,-874" fill="none" stroke="#f0c48a" stroke-width="5" stroke-linecap="round"/>`;
+  return o;
+}
 
 /* ---------- hands (palm + fingers + thumb) and shoes ---------- */
 // type: relax | open | fist | grip.  Drawn with the palm centre at (x,y), fingers along angle `ang` (deg, 0 = pointing down).
@@ -478,7 +543,7 @@ function player(p, s) {
     front += arm(sh.r, [176, -650], [182 + w, -780]) + hand(182 + w, -800, 32);
     front += arm(sh.l, [-176, -650], [-182 - w, -780]);
     const hx = -182 - w, hy = -850;
-    front += `<path d="M${f(hx - 70)},${hy + 30} Q${f(hx - 74)},${hy - 80} ${f(hx)},${hy - 86} Q${f(hx + 74)},${hy - 80} ${f(hx + 70)},${hy + 30} Z" fill="#14336e" ${OL}/>
+    front += `<path d="M${f(hx - 70)},${hy + 30} Q${f(hx - 74)},${hy - 80} ${f(hx)},${hy - 86} Q${f(hx + 74)},${hy - 80} ${f(hx + 70)},${hy + 30} Z" fill="${p.helmet || '#14336e'}" ${OL}/>
       <path d="M${f(hx - 64)},${hy + 30} L${f(hx + 64)},${hy + 30} M${f(hx - 56)},${hy + 54} L${f(hx + 56)},${hy + 54} M${f(hx - 30)},${hy + 30} L${f(hx - 30)},${hy + 70} M${f(hx + 30)},${hy + 30} L${f(hx + 30)},${hy + 70}" stroke="#9aa3ad" stroke-width="7" stroke-linecap="round"/>` + hand(hx, -800, 32);
   } else if (pose === 'keeper') {
     front += arm(sh.l, [-140, -450], [-44, -392]) + arm(sh.r, [140, -450], [44, -392]) + hand(-40, -384) + hand(40, -384);
@@ -535,6 +600,7 @@ function player(p, s) {
   }
   // torso
   if (p.dhoni) o += `<g transform="translate(${f(s.headX || 0)},0)">${dhoniBackHair(p, s)}</g>`;
+  if (p.trav) o += `<g transform="translate(${f(s.headX || 0)},0)">${travBackHair(p, s)}</g>`;
   o += `<rect x="-26" y="-616" width="52" height="60" fill="${skin}" ${OL}/>`;
   if (p.kohli) {
     o += `<path d="M-108,-560 Q-110,-470 -72,-372 L72,-372 Q110,-470 108,-560 Q0,-596 -108,-560 Z" fill="${j}" ${OL}/>`;
@@ -549,6 +615,7 @@ function player(p, s) {
   if (!p.noStripes) o += `<path d="M-100,-520 Q-106,-470 -96,-440" fill="none" stroke="#ffffff" stroke-width="8"/><path d="M100,-520 Q106,-470 96,-440" fill="none" stroke="#21a038" stroke-width="8"/>`;
   o += `<path d="M-38,-574 L0,-528 L38,-574 Z" fill="${j2}" ${OL}/>`;
   o += `<text x="0" y="-418" font-family="Inter" font-weight="900" font-size="66" text-anchor="middle" fill="${j2}" stroke="${INK}" stroke-width="5" paint-order="stroke">${p.num}</text>`;
+  if (p.stetho) o += `<path d="M-44,-572 Q-70,-470 -20,-440 M44,-572 Q70,-470 20,-440" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linecap="round"/><path d="M-20,-440 Q0,-420 20,-440" fill="none" stroke="#3a3f4a" stroke-width="9"/><circle cx="0" cy="-410" r="20" fill="#c9ced6" ${OL}/>`;
   o += front;
   // head
   const w = p.headW || 1, chin = (p.chin || 0) + (s.mouth === 'roar' ? 55 * (s.open == null ? 1 : s.open) : 0);
@@ -556,6 +623,7 @@ function player(p, s) {
   if (p.kohli) o += kohliHead(p, s, skin);
   else if (p.dhoni) o += dhoniHead(p, s, skin);
   else if (p.rohit) o += rohitHead(p, s, skin);
+  else if (p.trav) o += travHead(p, s, skin);
   else {
   o += `<ellipse cx="${f(-104 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(104 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/>`;
   o += `<path d="${headPath(w, chin)}" fill="${skin}" ${OL}/>`;
@@ -597,6 +665,10 @@ const DHONI_BAT = { ...DHONI, pads: true };
 const UMPIRE = { skin: '#e8b88a', hairStyle: 'umphat', hairColor: '#555555', jersey: '#f7f7f7', jersey2: '#d9d9d9', trousers: '#2b2b2b', num: '', headW: 1.0, chin: 8, moustache: true, noStripes: true };
 const ROHIT = { rohit: true, skin: '#d29a6c', hairStyle: 'short', hairColor: '#1a1210', jersey: '#004ba0', jersey2: '#d1ab3e', trousers: '#0b2e63', num: 45, headW: 1.08, chin: 6, noStripes: true };
 const AUCTIONEER = { skin: '#e9b98f', hairStyle: 'baldsides', hairColor: '#b9b9c2', jersey: '#2b2b3a', jersey2: '#c9a227', trousers: '#1d1d28', num: '', headW: 1.06, chin: 8, moustache: true, glasses: true, noStripes: true };
+const TRAV = { helmet: '#0f5132', trav: true, skin: '#f2c8a2', hairStyle: 'none', hairColor: '#c98a4a', jersey: '#ffcd00', jersey2: '#00843d', trousers: '#e3b500', num: '', headW: 1.0, chin: 6, noStripes: true };
+const TRAV_TEST = { ...TRAV, jersey: '#f6f6f2', jersey2: '#00843d', trousers: '#f0f0ea', pads: true };
+const ROHIT_IND = { ...ROHIT, jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f' };
+const DOCTOR = { ...AUCTIONEER, jersey: '#f4f6f8', jersey2: '#7fc8e8', trousers: '#3a4a6a', stetho: true };
 const BATTER = { skin: '#f0c08c', hairStyle: 'helmet', hairColor: '#2e7d32', jersey: '#2e7d32', jersey2: '#ffd400', trousers: '#f4f4f4', num: 11, headW: 1.0, chin: 4, pads: true };
 
 /* ---------- backgrounds ---------- */
