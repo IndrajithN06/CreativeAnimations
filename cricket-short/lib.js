@@ -289,6 +289,10 @@ function hair(p) {
     return `<path d="M${x(-112)},-690 L${x(-120)},-770 Q${x(-124)},-890 0,-900 Q${x(124)},-890 ${x(120)},-770 L${x(112)},-690 L${x(98)},-740 L${x(92)},-700 Q${x(92)},-790 ${x(40)},-812 Q${x(0)},-790 ${x(-50)},-818 Q${x(-92)},-790 ${x(-92)},-700 L${x(-98)},-740 Z" fill="${c}" ${OL}/>
       <path d="M${x(-40)},-880 Q${x(0)},-900 ${x(50)},-878" fill="none" stroke="#ffffff40" stroke-width="7" stroke-linecap="round"/>`;
   }
+  if (p.hairStyle === 'baldsides') {   // auctioneer: shiny top, grey side tufts
+    return `<path d="M${x(-108)},-700 Q${x(-122)},-770 ${x(-96)},-806 Q${x(-84)},-760 ${x(-94)},-700 Z" fill="${c}" ${OL}/><path d="M${x(108)},-700 Q${x(122)},-770 ${x(96)},-806 Q${x(84)},-760 ${x(94)},-700 Z" fill="${c}" ${OL}/>
+      <ellipse cx="${x(-36)}" cy="-842" rx="30" ry="12" fill="#ffffff" opacity=".55" transform="rotate(-18 ${x(-36)} -842)"/>`;
+  }
   if (p.hairStyle === 'umphat') {
     return `<path d="M${x(-96)},-800 Q${x(-100)},-900 0,-904 Q${x(100)},-900 ${x(96)},-800 Z" fill="#f4f4f4" ${OL}/>
       <ellipse cx="0" cy="-800" rx="${x(158)}" ry="28" fill="#f4f4f4" ${OL}/><path d="M${x(-96)},-818 Q0,-834 ${x(96)},-818" stroke="#222" stroke-width="10" fill="none"/>`;
@@ -452,6 +456,17 @@ function player(p, s) {
     const w = Math.sin((s.t || 0) * 10) * 8;
     front += arm(sh.l, [-170, -680], [-70, -830 + w]) + arm(sh.r, [170, -680], [70, -830 + w]);
     props += cup(0, -840 + w, 1.0) + hand(-70, -830 + w, 30) + hand(70, -830 + w, 30);
+  } else if (pose === 'paddle') {        // raising a bid paddle
+    const lift = s.lift == null ? 1 : s.lift, k = Math.sin((s.t || 0) * 30) * 4 * (s.rage || 0);
+    const hx = lerp(150, 170, lift) + k, hy = lerp(-420, -800, lift);
+    front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
+    props += paddle(hx, hy + 30, lerp(30, 8, lift), s.paddleColor || '#c8102e', s.paddleNum == null ? p.num : s.paddleNum, s.paddleGlow || 0);
+    props += arm(sh.r, [lerp(170, 200, lift), lerp(-460, -650, lift)], [hx, hy]) + hand(hx, hy, 30);
+  } else if (pose === 'hammer') {        // auctioneer with gavel (s.hit: 0 raised -> 1 struck)
+    const u = s.hit || 0, hx = 170, hy = lerp(-820, -560, u);
+    front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
+    props += `<g transform="translate(${hx},${f(hy)}) rotate(${f(lerp(-30, 10, u))})"><rect x="-8" y="-10" width="16" height="120" rx="6" fill="#7a4a24" ${OL}/><rect x="-60" y="-50" width="120" height="50" rx="14" fill="#9b5f2e" ${OL}/></g>`;
+    props += arm(sh.r, [200, -640], [hx, hy]) + hand(hx, hy, 30);
   } else if (pose === 'scratch') {       // scratching head, confused
     const k = Math.sin((s.t || 0) * 18) * 6;
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
@@ -511,6 +526,13 @@ function player(p, s) {
     for (let i = 0; i < 6; i++) { const ph = ((s.t || 0) * 2.4 + i / 6) % 1, side = i % 2 ? 1 : -1;
       o += `<circle cx="${f(side * (124 + ph * 90))}" cy="${f(-730 - ph * 160)}" r="${f(16 + ph * 34)}" fill="#fff" opacity="${f((1 - ph) * 85) / 100}"/>`; }
   }
+  if (p.glasses) o += `<g transform="translate(${f(s.headX || 0)},0)"><circle cx="${f(-40 * (p.headW || 1))}" cy="-736" r="34" fill="#cfe9ff" fill-opacity=".25" stroke="${INK}" stroke-width="7"/><circle cx="${f(40 * (p.headW || 1))}" cy="-736" r="34" fill="#cfe9ff" fill-opacity=".25" stroke="${INK}" stroke-width="7"/><path d="M-6,-740 L6,-740" stroke="${INK}" stroke-width="7"/></g>`;
+  if (s.soot) {                            // after an explosion
+    o += `<g opacity="${s.soot}"><ellipse cx="-50" cy="-690" rx="26" ry="16" fill="#2a2420" opacity=".7"/><ellipse cx="56" cy="-770" rx="22" ry="14" fill="#2a2420" opacity=".6"/><ellipse cx="20" cy="-620" rx="18" ry="10" fill="#2a2420" opacity=".55"/>
+      <ellipse cx="-70" cy="-470" rx="34" ry="20" fill="#2a2420" opacity=".5"/><ellipse cx="60" cy="-420" rx="30" ry="16" fill="#2a2420" opacity=".45"/></g>`;
+    for (let i = 0; i < 4; i++) { const ph = ((s.t || 0) * .9 + i / 4) % 1;
+      o += `<circle cx="${f(-40 + i * 30 + Math.sin(ph * 8 + i) * 20)}" cy="${f(-930 - ph * 220)}" r="${f(18 + ph * 40)}" fill="#5a5a66" opacity="${f((1 - ph) * .7 * s.soot * 100) / 100}"/>`; }
+  }
   if (s.halo) o += `<ellipse cx="0" cy="${f(-990 + Math.sin((s.t || 0) * 3) * 8)}" rx="86" ry="22" fill="none" stroke="#ffe066" stroke-width="16" opacity="${s.halo}"/>`;
   o += props + `</g>`;
   if (FX.shade) {                          // per-shape light-to-shadow gradients
@@ -529,6 +551,7 @@ const DHONI_KEEPER = { ...DHONI, keeper: true, pads: true };
 const DHONI_BAT = { ...DHONI, pads: true };
 const UMPIRE = { skin: '#e8b88a', hairStyle: 'umphat', hairColor: '#555555', jersey: '#f7f7f7', jersey2: '#d9d9d9', trousers: '#2b2b2b', num: '', headW: 1.0, chin: 8, moustache: true, noStripes: true };
 const ROHIT = { rohit: true, skin: '#d29a6c', hairStyle: 'short', hairColor: '#1a1210', jersey: '#004ba0', jersey2: '#d1ab3e', trousers: '#0b2e63', num: 45, headW: 1.08, chin: 6, noStripes: true };
+const AUCTIONEER = { skin: '#e9b98f', hairStyle: 'baldsides', hairColor: '#b9b9c2', jersey: '#2b2b3a', jersey2: '#c9a227', trousers: '#1d1d28', num: '', headW: 1.06, chin: 8, moustache: true, glasses: true, noStripes: true };
 const BATTER = { skin: '#f0c08c', hairStyle: 'helmet', hairColor: '#2e7d32', jersey: '#2e7d32', jersey2: '#ffd400', trousers: '#f4f4f4', num: 11, headW: 1.0, chin: 4, pads: true };
 
 /* ---------- backgrounds ---------- */
@@ -772,3 +795,19 @@ function paddle(x, y, rot, color, num, glow = 0) {
 }
 const AUCTION_DEFS = `<linearGradient id="hallGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0820"/><stop offset=".55" stop-color="#2a1458"/><stop offset="1" stop-color="#3a1a6e"/></linearGradient>
   <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2580"/><stop offset="1" stop-color="#140b33"/></linearGradient>`;
+
+function scanner(x, y, w, h, lt, label, value, color = '#3dff8a') {   // anime power-scanner HUD
+  let o = `<g transform="translate(${x},${y})" font-family="JetBrains Mono, monospace" font-weight="800">`;
+  o += `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="${color}" fill-opacity=".1" stroke="${color}" stroke-width="4"/>`;
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => o += `<path d="M${a * w / 2},${b * (h / 2 - 40)} L${a * w / 2},${b * h / 2} L${a * (w / 2 - 40)},${b * h / 2}" fill="none" stroke="${color}" stroke-width="12"/>`);
+  const sy = -h / 2 + ((lt * 400) % h);
+  o += `<line x1="${-w / 2}" y1="${f(sy)}" x2="${w / 2}" y2="${f(sy)}" stroke="${color}" stroke-width="5" opacity=".7"/>`;
+  o += `<text x="${-w / 2 + 24}" y="${-h / 2 + 52}" font-size="38" fill="${color}">${label}</text>`;
+  o += `<text x="0" y="${h / 2 - 40}" font-size="${value.length > 14 ? 70 : 80}" text-anchor="middle" fill="${color}" stroke="#03120a" stroke-width="8" paint-order="stroke">${value}</text>`;
+  return o + `</g>`;
+}
+function shockwave(x, y, u, color = '#fff') {
+  if (u <= 0 || u >= 1) return '';
+  return `<circle cx="${x}" cy="${y}" r="${f(60 + u * 900)}" fill="none" stroke="${color}" stroke-width="${f(40 * (1 - u))}" opacity="${f((1 - u) * 90) / 100}"/>`;
+}
+function letterbox(u) { const h = 150 * u; return u > 0 ? `<rect width="1080" height="${f(h)}" fill="#000"/><rect y="${f(1920 - h)}" width="1080" height="${f(h)}" fill="#000"/>` : ''; }

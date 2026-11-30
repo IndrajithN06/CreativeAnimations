@@ -1,0 +1,265 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Auction Battle Arc</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="lib.js"></script>
+<script>
+/* =====================================================================
+   EPISODE 5: "IPL AUCTION: ANIME BATTLE ARC" (parody, v2 visual style)
+   Kohli powers up, Rohit bids with the wrong paddle, Dhoni's slow-mo
+   entrance, a paddle beam clash over "MS DHONI (uncapped)", and Dhoni
+   retains himself. Generic kits / city names only, no team or league logos.
+   ===================================================================== */
+FX.shade = FX.rim = FX.blink = true;
+const CONFIG = { channel: '@CricAnimeBuzz' };
+const DURATION = 36.0;
+const T = { open: 0, slam: 1.3, lot1: 3.0, kohli: 5.0, rohit: 10.0, dhoni: 14.5, fall: 19.5, final: 21.5, clash: 24.0, reveal: 28.5, tbc: 32.0 };
+const RCB = { ...KOHLI, jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', noStripes: true };
+const CSK = { ...DHONI, jersey: '#fcd116', jersey2: '#1f4ea0', trousers: '#1f4ea0', noStripes: true };
+const MI = ROHIT;
+const PAD = { rcb: ['#c8102e', 18], csk: ['#e8b800', 7], mi: ['#0b4fa8', 45] };
+
+function shake(t, amt) { return `translate(${f(Math.sin(t * 87) * amt)},${f(Math.cos(t * 71) * amt)})`; }
+function podium(x, y) {
+  return `<g transform="translate(${x},${y})"><path d="M-150,0 L150,0 L130,230 L-130,230 Z" fill="url(#woodGrad)" stroke="${INK}" stroke-width="7"/>
+    <rect x="-170" y="-24" width="340" height="30" rx="8" fill="#7a4a24" stroke="${INK}" stroke-width="6"/>
+    <circle cx="0" cy="110" r="46" fill="#ffd84a" stroke="${INK}" stroke-width="6"/><text x="0" y="128" font-family="Inter" font-weight="900" font-size="46" text-anchor="middle" fill="#7a4a24">₹</text></g>`;
+}
+function hallWide(t, scr, sub, o2 = {}) {
+  let o = bgLayer(auctionBg(t, scr, sub)) + lightBeams(t, [[180, 8, 150], [540, 0, 190], [900, -8, 150]]);
+  o += player(AUCTIONEER, { x: 540, y: 1270, scale: .55, pose: 'hammer', hit: o2.hit || 0, expr: o2.aExpr || 'normal', mouth: o2.aMouth || 'smile', talk: o2.aTalk, t });
+  o += podium(540, 1060);
+  return o;
+}
+function bidders(t, k = {}, d = {}, r = {}) {
+  let o = '';
+  o += player(RCB, { x: 200, y: 1810, scale: .8, pose: 'rest', expr: 'normal', mouth: 'smile', t, ...k });
+  o += player(CSK, { x: 540, y: 1800, scale: .76, pose: 'chai', expr: 'sleepy', mouth: 'smile', t, ...d });
+  o += player(MI, { x: 880, y: 1810, scale: .8, pose: 'rest', expr: 'normal', mouth: 'smile', t, ...r });
+  o += bidTable(200, 1540, 330, '#c8102e', 'BENGALURU') + bidTable(540, 1555, 300, '#e8b800', 'CHENNAI') + bidTable(880, 1540, 330, '#0b4fa8', 'MUMBAI');
+  return o;
+}
+function speedBg(t, c1, c2) {
+  let o = rays(540, 900, t * 1.5, c1, c2, 22);
+  const r = rng(Math.floor(t * 20));
+  for (let i = 0; i < 34; i++) { const a = r() * Math.PI * 2, r0 = 380 + r() * 200, r1 = r0 + 400 + r() * 600;
+    o += `<line x1="${f(540 + Math.cos(a) * r0)}" y1="${f(900 + Math.sin(a) * r0 * 1.6)}" x2="${f(540 + Math.cos(a) * r1)}" y2="${f(900 + Math.sin(a) * r1 * 1.6)}" stroke="#fff" stroke-width="${f(3 + r() * 7)}" opacity=".5" stroke-linecap="round"/>`; }
+  return o;
+}
+
+/* ---- 0: cold open: Kohli's eyes, hammer slam ---- */
+function sOpen(t) {
+  if (t < T.slam) {
+    const z = 3.4 + .25 * easeOut(prog(t, 0, T.slam));
+    let o = speedBg(t, '#2a0008', '#5c0014');
+    o += `<g transform="translate(540,${f(900 + 738 * z)}) scale(${f(z * 1000) / 1000})">`;
+    o += player(RCB, { x: 0, y: 0, pose: 'rest', expr: 'angry', mouth: 'tight', rage: .4, noBlink: true, t });
+    o += `</g>`;
+    const g = prog(t, .45, .8);   // lightning glint across the eyes
+    if (g > 0 && g < 1) o += `<path d="M${f(-200 + g * 1500)},760 l120,0 l-60,60 l140,-10 l-260,150 l80,-90 l-120,0 Z" fill="#fff" opacity=".95" filter="url(#glowFx)"/>`;
+    o += `<g transform="translate(540,1560) scale(${f((.8 + .2 * backOut(prog(t, .1, .4))) * 100) / 100})">${txt(0, 0, 'THE AUCTION...', 96, '#fff')}</g>`;
+    return o + vignette();
+  }
+  const lt = t - T.slam, HIT = .25;
+  const hit = easeOut(prog(lt, 0, HIT));
+  let o = `<g transform="${shake(t, lt > HIT && lt < HIT + .5 ? 22 * (1 - prog(lt, HIT, HIT + .5)) : 0)}">`;
+  o += hallWide(t, 'AUCTION 2027', 'GOING LIVE', { hit, aExpr: 'angry', aMouth: 'roar' }) + bidders(t, { expr: 'angry', mouth: 'tight' }, {}, { expr: 'normal' });
+  o += shockwave(540, 1060, prog(lt, HIT, HIT + .7), '#ffd84a') + shockwave(540, 1060, prog(lt, HIT + .1, HIT + .9));
+  o += crack(540, 1040, lt > HIT ? .8 : 0);
+  o += dust(t, 30) + `</g>`;
+  o += caption(['...HAS BEGUN.'], t, T.slam + HIT, T.lot1, { y: 300, size: 104 });
+  return o + vignette();
+}
+/* ---- 1: lot 1 ---- */
+function sLot1(t) {
+  const lt = t - T.lot1;
+  let o = hallWide(t, 'LOT 1', 'UNCAPPED YOUNGSTER', { aTalk: lt < 1.6, aMouth: 'smile' }) + bidders(t, { expr: 'focus' }, {}, {});
+  o += bubble(540, 420, 640, 140, 'Base price: ₹30 lakh!', 54, -20, 160, backOut(prog(lt, .1, .35)));
+  return o + dust(t, 30) + vignette();
+}
+/* ---- 2: Kohli powers up ---- */
+function sKohli(t) {
+  const lt = t - T.kohli;
+  const p = easeOut(prog(lt, 0, 1.2));
+  let o = `<g transform="${shake(t, 4 + 10 * p)}">`;
+  o += speedBg(t, '#3a0008', '#7a0010');
+  // floating debris
+  const r = rng(12);
+  for (let i = 0; i < 16; i++) { const x = r() * 1080, y0 = 1500 + r() * 400, y = y0 - ((lt * (80 + r() * 120)) % 900);
+    o += `<path transform="translate(${f(x)},${f(y)}) rotate(${f(lt * 90 + i * 40)})" d="M-20,-14 L18,-18 L24,10 L-6,20 L-24,6 Z" fill="#4a3a5e" stroke="${INK}" stroke-width="4"/>`; }
+  o += aura(540, 1880, 1.25 * (.6 + .4 * p), t);
+  o += player(RCB, { x: 540, y: 1880, scale: 1.2, pose: 'paddle', paddleColor: PAD.rcb[0], paddleNum: PAD.rcb[1], paddleGlow: p, lift: easeOut(prog(lt, .6, .9)), rage: .9, expr: 'angry', mouth: 'roar', open: .9, steam: true, t });
+  o += crack(540, 1880, .6 * p);
+  o += `</g>`;
+  if (lt > 1.0 && lt < 2.2) o += `<g transform="translate(540,330) scale(${f(backOut(prog(lt, 1.0, 1.25)) * 100) / 100})">${wobbleText('50 CRORE!!!', 540 - 540, 0, 140, t, 16, '#ffd21f')}</g>`;
+  if (lt > 2.2) {
+    const v = lt < 3.3 ? Math.floor(lerp(30, 9000, easeInOut(prog(lt, 2.2, 3.3)))) + ' CR' : 'OVER 9000 CRORE!';
+    if (lt < 4.6) o += scanner(540, 320, 960, 300, lt, 'POWER SCANNER', v, lt < 3.3 ? '#3dff8a' : '#ff4040');
+  }
+  if (lt > 4.2 && lt < 4.6) o += burst(540, 300, 380 * prog(lt, 4.2, 4.5), 14, '#fff7b0');
+  return o + vignette();
+}
+/* ---- 3: Rohit and the wrong paddle ---- */
+function sRohit(t) {
+  const lt = t - T.rohit;
+  let o = bgLayer(auctionBg(t, 'LOT 1', 'CURRENT BID: ₹50 CR'), true) + lightBeams(t, [[300, 6, 150], [800, -6, 150]]);
+  const raised = lt > .6;
+  o += player(RCB, { x: 300, y: 1880, scale: 1.0, pose: 'rest', expr: lt > 1.4 ? 'angry' : 'normal', mouth: lt > 1.4 ? 'tight' : 'o', rage: lt > 1.4 ? .6 : 0, steam: lt > 2.4, look: 1, t });
+  o += player(MI, { x: 800, y: 1880, scale: 1.0, pose: 'paddle', lift: easeOut(prog(lt, .3, .6)), paddleColor: PAD.rcb[0], paddleNum: PAD.rcb[1], expr: lt > 2.6 ? 'confused' : 'happy', mouth: lt > 2.6 ? 'side' : 'grin', t });
+  if (raised && lt < 2.6) o += bubble(780, 540, 380, 130, '51 crore!', 60, -40, 150, backOut(prog(lt, .6, .85)));
+  if (lt > 1.4) o += `<g transform="translate(300,${f(560)}) scale(${f(backOut(prog(lt, 1.4, 1.6)) * 100) / 100})">${txt(0, 0, 'MY PADDLE?!', 76, '#ffd21f')}</g>`;
+  if (lt > 2.0) o += bubble(540, 300, 960, 130, 'AUCTIONEER: "Sir, that’s BENGALURU’s paddle!"', 36, 0, 120, backOut(prog(lt, 2.0, 2.2)));
+  if (lt > 2.9) o += bubble(780, 720, 520, 120, '...whose paddle is this?', 40, -60, 140, backOut(prog(lt, 2.9, 3.1)));
+  return o + dust(t, 25) + vignette();
+}
+/* ---- 4: Dhoni's slow-motion entrance ---- */
+function sDhoni(t) {
+  const lt = t - T.dhoni;
+  const walk = prog(lt, 0, 3.2);
+  let o = bgLayer(auctionBg(t, 'LOT 2', 'VETERAN ALL-ROUNDER, 38'), true) + lightBeams(t, [[540, 0, 260]]);
+  o += `<ellipse cx="540" cy="1820" rx="420" ry="80" fill="url(#bloom)"/>`;
+  o += petals(t * .5, 30);
+  const sc = lerp(.78, 1.15, easeInOut(walk));
+  const raise = lt > 3.5;
+  o += player(CSK, { x: 540, y: lerp(1640, 1900, easeInOut(walk)), scale: sc, pose: raise ? 'paddle' : 'chai', lift: easeOut(prog(lt, 3.5, 3.8)), paddleColor: PAD.csk[0], paddleNum: PAD.csk[1], expr: 'sleepy', mouth: 'smile', t: t * .5 });
+  if (lt > 1.6 && lt < 3.4) o += scanner(540, 330, 860, 240, lt, 'POWER SCANNER', lt < 2.5 ? 'SCANNING...' : 'POWER LEVEL: CALM', '#3dd6ff');
+  if (raise) o += bubble(540, 360, 680, 140, '"Only players above 38."', 50, 0, 160, backOut(prog(lt, 3.6, 3.85)));
+  o += letterbox(easeOut(prog(lt, 0, .4)) * (1 - prog(lt, 4.6, 5.0)));
+  if (lt < 1.4) o += `<text x="60" y="230" font-family="Inter" font-weight="900" font-size="44" fill="#fff" opacity=".85">SLOW-MO ▸▸</text>`;
+  return o + vignette();
+}
+/* ---- 5: everyone falls over ---- */
+function legsUp(x, baseY, trousers, t, k = 1) {   // classic anime face-fault: only legs poke up
+  if (k <= 0) return '';
+  const tw = Math.sin(t * 26) * 8;
+  let o = '';
+  [-1, 1].forEach(side => {
+    const lx = x + side * 34 * k, top = baseY - 300 * k + (side > 0 ? tw : -tw);
+    o += `<path d="M${f(lx - 26 * k)},${baseY} L${f(lx - 22 * k)},${f(top)} L${f(lx + 22 * k)},${f(top)} L${f(lx + 26 * k)},${baseY} Z" fill="${trousers}" stroke="${INK}" stroke-width="6"/>`;
+    o += `<ellipse cx="${f(lx + side * 10 * k)}" cy="${f(top - 10 * k)}" rx="${f(40 * k)}" ry="${f(20 * k)}" fill="#f6f6f6" stroke="${INK}" stroke-width="6" transform="rotate(${side * 20} ${f(lx)} ${f(top)})"/>`;
+  });
+  return o;
+}
+function sFall(t) {
+  const lt = t - T.fall;
+  const up = easeOut(prog(lt, .12, .35));
+  if (lt < .12) return hallWide(t, 'LOT 2', 'SOLD TO CHENNAI', { aExpr: 'confused', aMouth: 'o' }) + bidders(t, { expr: 'normal', mouth: 'o' }, {}, { expr: 'confused', mouth: 'o' }) + vignette();
+  let o = bgLayer(auctionBg(t, 'LOT 2', 'SOLD TO CHENNAI'));
+  o += legsUp(540, 1060, AUCTIONEER.trousers, t, .6 * up) + podium(540, 1060);
+  o += legsUp(200, 1545, RCB.trousers, t, up) + legsUp(880, 1545, MI.trousers, t, up);
+  o += player(CSK, { x: 540, y: 1800, scale: .76, pose: 'chai', expr: 'sleepy', mouth: 'smile', t });
+  o += bidTable(200, 1540, 330, '#c8102e', 'BENGALURU') + bidTable(540, 1555, 300, '#e8b800', 'CHENNAI') + bidTable(880, 1540, 330, '#0b4fa8', 'MUMBAI');
+  if (lt > .3) {
+    o += `<g transform="translate(540,420) rotate(-6) scale(${f(backOut(prog(lt, .3, .5)) * 100) / 100})">${txt(0, 0, '*THUD*', 130, '#fff')}</g>`;
+    o += sweatDrop(330, 1230, 1.1) + sweatDrop(1010, 1230, 1.1) + sweatDrop(470, 1050, .8);
+  }
+  if (lt > .9) o += bubble(560, 1130, 230, 100, '...', 56, -40, 110, backOut(prog(lt, .9, 1.1)));
+  return o + dust(t, 20) + vignette();
+}
+/* ---- 6: final lot ---- */
+function sFinal(t) {
+  const lt = t - T.final;
+  let o = `<g transform="${shake(t, lt > .2 ? 6 : 0)}">` + hallWide(t, 'FINAL LOT', 'MS DHONI (UNCAPPED)', { aTalk: lt < 1.0 });
+  o += bidders(t, { pose: 'paddle', lift: easeOut(prog(lt, .6, .9)), paddleColor: PAD.rcb[0], paddleNum: PAD.rcb[1], expr: 'angry', mouth: 'roar', open: .8, rage: .6 },
+    { expr: 'sleepy' }, { pose: 'paddle', lift: easeOut(prog(lt, .7, 1.0)), paddleColor: PAD.mi[0], paddleNum: PAD.mi[1], expr: 'angry', mouth: 'roar', open: .7 });
+  o += `</g>`;
+  if (lt > 1.2) o += wobbleText('HE’S MINE!!!', 280, 1000, 64, t, 8, '#ffd21f') + wobbleText('NO, MINE!!!', 820, 1000, 64, t, 8, '#7fc8ff');
+  return o + vignette();
+}
+/* ---- 7: paddle beam clash ---- */
+function sClash(t) {
+  const lt = t - T.clash, BOOM = 3.6;
+  const push = Math.sin(lt * 3.2) * 90 + Math.sin(lt * 7.7) * 30;
+  const cx = 635 + push, cy = 990;
+  let o = `<g transform="${shake(t, 10 + 10 * prog(lt, 0, BOOM))}">`;
+  o += speedBg(t, '#14082e', '#24104a');
+  o += aura(170, 1900, 1.0, t) + aura(760, 1900, 1.0, t, '#1f6fff', '#8fd8ff');
+  o += player(RCB, { x: 170, y: 1900, scale: 1.0, pose: 'paddle', lift: 1, paddleColor: PAD.rcb[0], paddleNum: PAD.rcb[1], paddleGlow: 1, rage: 1, expr: 'angry', mouth: 'roar', open: .9, t });
+  o += player(MI, { x: 760, y: 1900, scale: 1.0, pose: 'paddle', lift: 1, paddleColor: PAD.mi[0], paddleNum: PAD.mi[1], paddleGlow: 1, expr: 'angry', mouth: 'roar', open: .8, t });
+  // beams from paddle discs (local hand at ~(170,-800), disc 110 above)
+  const kx = 170 + 170, ky = 1900 - 910, rx = 760 + 170, ry = 1900 - 910;
+  const wob = 1 + .15 * Math.sin(t * 40);
+  o += `<g filter="url(#glowFx)">
+    <path d="M${kx},${ky - 40 * wob} L${f(cx)},${cy - 70 * wob} L${f(cx)},${cy + 70 * wob} L${kx},${ky + 40 * wob} Z" fill="#ff3b1f"/><path d="M${kx},${ky - 16} L${f(cx)},${cy - 30} L${f(cx)},${cy + 30} L${kx},${ky + 16} Z" fill="#fff1c4"/>
+    <path d="M${rx},${ry - 40 * wob} L${f(cx)},${cy - 70 * wob} L${f(cx)},${cy + 70 * wob} L${rx},${ry + 40 * wob} Z" fill="#1f6fff"/><path d="M${rx},${ry - 16} L${f(cx)},${cy - 30} L${f(cx)},${cy + 30} L${rx},${ry + 16} Z" fill="#dff4ff"/>
+    <circle cx="${f(cx)}" cy="${cy}" r="${f(120 + 30 * Math.sin(t * 30))}" fill="#fff6d8"/></g>`;
+  const r = rng(Math.floor(t * 24));
+  for (let i = 0; i < 6; i++) { let d = `M${f(cx)},${cy}`, x = cx, y = cy; const a = r() * Math.PI * 2;
+    for (let k = 0; k < 5; k++) { x += Math.cos(a + (r() - .5)) * 50; y += Math.sin(a + (r() - .5)) * 50; d += ` L${f(x)},${f(y)}`; }
+    o += `<path d="${d}" fill="none" stroke="#fff" stroke-width="6" opacity=".9"/>`; }
+  o += `</g>`;
+  o += caption(['FINAL BID:', '₹9999 CRORE!!!'], t, T.clash + .1, T.clash + BOOM, { y: 250, size: 84 });
+  if (lt > BOOM) { const u = prog(lt, BOOM, BOOM + .9); o += `<circle cx="540" cy="1000" r="${f(200 + u * 1600)}" fill="#fff"/>`; }
+  return o + vignette();
+}
+/* ---- 8: reveal ---- */
+function sReveal(t) {
+  const lt = t - T.reveal;
+  let o = hallWide(t, 'SOLD', 'TO... HIMSELF?', { hit: lt > 1.7 ? easeOut(prog(lt, 1.7, 1.85)) : 0, aExpr: 'confused', aMouth: 'o' });
+  o += bidders(t, { pose: 'rest', soot: 1, expr: 'normal', mouth: 'o', rage: 0 }, { pose: 'chai', expr: 'sleepy', mouth: 'smile' }, { pose: 'rest', soot: 1, expr: 'confused', mouth: 'o' });
+  // smoke clearing
+  const sm = 1 - prog(lt, 0, 1.2);
+  if (sm > 0) { const r = rng(3); for (let i = 0; i < 22; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(600 + r() * 1300)}" r="${f(120 + r() * 160)}" fill="#d9d4e8" opacity="${f(sm * .85 * 100) / 100}"/>`; }
+  if (lt > 1.0) o += bubble(540, 1040, 560, 140, '"Retained. Definitely."', 46, 0, 160, backOut(prog(lt, 1.0, 1.25)));
+  if (lt > 1.0) o += `<rect width="1080" height="1920" fill="#fff" opacity="${f((1 - prog(lt, 1.0, 1.3)) * 0)}"/>`;
+  o += caption(['DHONI RETAINED', 'BY... DHONI'], t, T.reveal + 1.3, T.tbc, { y: 250, size: 86, accent: '#ffd21f' });
+  return o + dust(t, 25) + vignette();
+}
+/* ---- 9: to be continued ---- */
+function sTbc(t) {
+  const lt = t - T.tbc;
+  let o = `<g filter="url(#sepia)">` + sReveal(T.tbc - .01) + `</g>`;
+  const s = easeOut(prog(lt, .2, .6));
+  o += `<rect y="1440" width="1080" height="480" fill="#120a04" opacity="${f(s * 70) / 100}"/>`;
+  o += `<g transform="translate(${f(lerp(-700, 60, s))},1560)"><path d="M0,0 L80,-70 L80,-36 L560,-36 L560,36 L80,36 L80,70 Z" fill="#6b4a1f" stroke="#f3d38a" stroke-width="8"/>
+    <text x="320" y="16" font-family="Inter" font-weight="900" font-size="40" text-anchor="middle" fill="#f3d38a" font-style="italic">TO BE CONTINUED</text></g>`;
+  if (lt > .9) o += `<g transform="translate(540,1740) scale(${f(backOut(prog(lt, .9, 1.2)) * 100) / 100})">${txt(0, 0, 'COMMENT YOUR TEAM 👇', 62, '#fff')}${txt(0, 76, 'to unlock Episode 2', 44, '#ffd21f')}</g>`;
+  if (lt > 1.6) o += txt(540, 150, CONFIG.channel, 54, '#fff');
+  return o;
+}
+
+const DEFS = () => `<defs>${AUCTION_DEFS}${fxDefs()}
+  <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8692f"/><stop offset="1" stop-color="#5e3517"/></linearGradient>
+  <filter id="sepia"><feColorMatrix type="matrix" values=".39 .77 .19 0 0  .35 .69 .17 0 0  .27 .53 .13 0 0  0 0 0 1 0"/></filter>
+</defs>`;
+function overlay(t) {
+  let a = 0;
+  [T.lot1, T.kohli, T.rohit, T.dhoni, T.fall, T.final, T.clash].forEach(c => { if (t >= c && t < c + .16) a = Math.max(a, 1 - prog(t, c, c + .16)); });
+  if (t >= T.reveal && t < T.reveal + .5) a = 1 - prog(t, T.reveal, T.reveal + .5);
+  let o = a > 0 ? `<rect width="1080" height="1920" fill="#fff" opacity="${f(a * 100) / 100}"/>` : '';
+  if (t > DURATION - .3) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .3, DURATION) * 100) / 100}"/>`;
+  if (t < T.tbc) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;
+  return o;
+}
+function renderFrame(t) {
+  let b;
+  if (t < T.lot1) b = sOpen(t);
+  else if (t < T.kohli) b = sLot1(t);
+  else if (t < T.rohit) b = sKohli(t);
+  else if (t < T.dhoni) b = sRohit(t);
+  else if (t < T.fall) b = sDhoni(t);
+  else if (t < T.final) b = sFall(t);
+  else if (t < T.clash) b = sFinal(t);
+  else if (t < T.reveal) b = sClash(t);
+  else if (t < T.tbc) b = sReveal(t);
+  else b = sTbc(t);
+  // impact frame: one inverted flash on the hammer slam and the explosion
+  const impact = (t >= T.slam + .25 && t < T.slam + .32) || (t >= T.clash + 3.6 && t < T.clash + 3.67);
+  if (impact) b = `<g filter="url(#invert)">${b}</g>`;
+  const body = b + overlay(t);
+  document.getElementById('stage').innerHTML = DEFS() + body;   // defs built after body so shade gradients exist
+}
+window.renderFrame = renderFrame;
+window.DURATION = DURATION;
+renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '0.6'));
+</script>
+</body>
+</html>

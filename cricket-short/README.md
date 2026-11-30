@@ -111,3 +111,27 @@ Generic red/black and yellow kits and a generic gold cup: no team or league logo
 | `branding/out/banner_safe_area_preview.png` | What phones show (1546×423 safe area) | preview only |
 
 Regenerate with `node branding/render_brand.js` (design in `branding/brand.html`).
+
+---
+
+# Episode 5: "IPL Auction: Anime Battle Arc" (v2 visual style)
+
+36s. The first episode with the v2 look: shading, rim light, depth of field, light beams, auras and impact frames.
+
+| Time | Beat |
+|---|---|
+| 0–1.3s | **Hook:** extreme close-up of Kohli's eyes, lightning glint: "THE AUCTION..." |
+| 1.3–3s | Gavel slam, impact frame, shockwave, screen crack: "...HAS BEGUN." |
+| 3–5s | Lot 1: uncapped youngster, base ₹30 lakh |
+| 5–10s | Kohli powers up (aura, floating debris): "50 CRORE!!!", power scanner: "OVER 9000 CRORE!" |
+| 10–14.5s | Rohit bids "51 crore!" with Kohli's paddle. "Sir, that's BENGALURU's paddle!" "...whose paddle is this?" |
+| 14.5–19.5s | Dhoni's slow-mo entrance (letterbox, petals), scanner: "POWER LEVEL: CALM", "Only players above 38." |
+| 19.5–21.5s | Everyone else falls over: legs up behind the tables, *THUD* |
+| 21.5–24s | Final lot: MS DHONI (UNCAPPED). "HE'S MINE!!!" / "NO, MINE!!!" |
+| 24–28.5s | Paddle beam clash, ₹9999 CRORE, white-out explosion |
+| 28.5–32s | Smoke clears, Kohli and Rohit sooty: "Retained. Definitely." SOLD... TO HIMSELF? |
+| 32–36s | Sepia freeze, TO BE CONTINUED: "Comment your team to unlock Episode 2" |
+
+```bash
+./build_auction.sh   # -> out/auction_battle_arc_short.mp4 (~5 min render: the v2 filters are heavier)
+```
