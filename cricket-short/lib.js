@@ -356,6 +356,13 @@ function face(p, s, skin) {
   return o;
 }
 function player(p, s) {
+  s = { ...s };
+  if (FX.blink && !s.noBlink) {           // natural blinking (v2 style)
+    const ph = ((s.t || 0) + (p.num || 0) * .37) % 3.4;
+    const open = ['normal', 'sleepy', 'focus', undefined].includes(s.expr);
+    if (open && ph < .11) s.expr = p.dhoni ? 'happy' : 'calm';
+  }
+  if (s.talk) s.mouth = Math.floor((s.t || 0) * 9) % 2 ? 'o' : (s.mouth || 'smile');
   const pose = s.pose || 'rest';
   const rage = s.rage || 0;
   const skin = mixHex(p.skin, '#e2402c', rage * .55);
@@ -506,7 +513,13 @@ function player(p, s) {
   }
   if (s.halo) o += `<ellipse cx="0" cy="${f(-990 + Math.sin((s.t || 0) * 3) * 8)}" rx="86" ry="22" fill="none" stroke="#ffe066" stroke-width="16" opacity="${s.halo}"/>`;
   o += props + `</g>`;
-  return `<g transform="translate(${f(s.x)},${f(s.y)}) scale(${s.scale || 1})">${o}</g>`;
+  if (FX.shade) {                          // per-shape light-to-shadow gradients
+    const tg = new Set([skin, p.skin, p.jersey, p.trousers, p.hairColor, '#fbfbfb', '#f6f6f6'].map(c => (c || '').toLowerCase()));
+    o = o.replace(/fill="(#[0-9a-fA-F]{6})"/g, (m, c) => tg.has(c.toLowerCase()) ? `fill="${shadeFill(c)}"` : m);
+  }
+  const fx = FX.rim && !s.ghost ? ' filter="url(#charFx)"' : '';
+  const sq = s.squash || 0;
+  return `<g transform="translate(${f(s.x)},${f(s.y)}) scale(${f((s.scale || 1) * (1 + sq) * 1000) / 1000},${f((s.scale || 1) * (1 - sq) * 1000) / 1000})"${fx}>${o}</g>`;
 }
 
 /* ---------- cast ---------- */
@@ -650,3 +663,112 @@ function cup(x, y, sc) {      // generic gold trophy; origin at base
     <path d="M-70,-320 Q-66,-240 -30,-210" fill="none" stroke="#fff6c0" stroke-width="12" stroke-linecap="round" opacity=".8"/>
     <path d="M0,-300 l12,26 28,3 -21,19 6,28 -25,-14 -25,14 6,-28 -21,-19 28,-3 Z" fill="#fff6c0" opacity=".8"/></g>`;
 }
+
+/* =====================================================================
+   v2 VISUAL STYLE: shading, rim light, depth of field, anime FX
+   Episodes opt in with FX.shade / FX.rim / FX.blink = true and add
+   fxDefs() to their <defs>.  Older episodes are unaffected.
+   ===================================================================== */
+const FX = { shade: false, rim: false, blink: false };
+const SHADE_IDS = new Map();
+function shadeFill(hex) {
+  hex = hex.toLowerCase();
+  if (!SHADE_IDS.has(hex)) SHADE_IDS.set(hex, 'sh' + hex.slice(1));
+  return `url(#${SHADE_IDS.get(hex)})`;
+}
+function fxDefs(rimColor = '#fff1c4', coreColor = '#1a0b2e') {
+  let d = '';
+  SHADE_IDS.forEach((id, hex) => {
+    d += `<linearGradient id="${id}" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="${mixHex(hex, '#ffffff', .3)}"/><stop offset=".45" stop-color="${hex}"/><stop offset="1" stop-color="${mixHex(hex, '#10061f', .42)}"/></linearGradient>`;
+  });
+  d += `<filter id="charFx" x="-15%" y="-8%" width="130%" height="116%" color-interpolation-filters="sRGB">
+    <feOffset in="SourceAlpha" dx="8" dy="8" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="b1"/>
+    <feGaussianBlur in="b1" stdDeviation="2.5" result="b1b"/><feFlood flood-color="${rimColor}" flood-opacity=".95"/><feComposite in2="b1b" operator="in" result="rim"/>
+    <feOffset in="SourceAlpha" dx="-12" dy="-10" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="b2"/>
+    <feGaussianBlur in="b2" stdDeviation="7" result="b2b"/><feFlood flood-color="${coreColor}" flood-opacity=".5"/><feComposite in2="b2b" operator="in" result="core"/>
+    <feComposite in="core" in2="SourceAlpha" operator="in" result="coreIn"/><feComposite in="rim" in2="SourceAlpha" operator="in" result="rimIn"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="coreIn"/><feMergeNode in="rimIn"/></feMerge></filter>
+  <filter id="dof" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  <filter id="dofStrong" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="glowFx" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="invert"><feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0"/></filter>
+  <radialGradient id="vignette" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#05010d" stop-opacity=".62"/></radialGradient>
+  <radialGradient id="bloom"><stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>`;
+  return d;
+}
+const bgLayer = (svg, strong) => `<g filter="url(#${strong ? 'dofStrong' : 'dof'})">${svg}</g>`;
+function vignette() { return `<rect width="1080" height="1920" fill="url(#vignette)"/>`; }
+function lightBeams(t, beams) {   // beams: [[x, angleDeg, width]]
+  return beams.map(([x, a, w], i) => `<path d="M${x - 30},-40 L${x + 30},-40 L${f(x + Math.tan(a * Math.PI / 180) * 1900 + w)},1900 L${f(x + Math.tan(a * Math.PI / 180) * 1900 - w)},1900 Z" fill="url(#beamGrad)" opacity="${f((.3 + .12 * Math.sin(t * 1.3 + i)) * 100) / 100}" filter="url(#dofStrong)" style="mix-blend-mode:screen"/>`).join('');
+}
+function dust(t, n = 40, seed = 5) {     // floating light motes
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) { const x = (r() * 1080 + t * (10 + r() * 30)) % 1080, y = (r() * 1920 - t * (20 + r() * 40) + 1920 * 4) % 1920;
+    o += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 5)}" fill="#fff6d8" opacity="${f((.25 + .35 * Math.abs(Math.sin(t * 2 + i))) * 100) / 100}"/>`; }
+  return o;
+}
+function aura(x, y, sc, t, c1 = '#ff3b1f', c2 = '#ffd21f') {   // anime power-up flame aura behind a character
+  let o = '';
+  [[1.0, c1, .85], [.8, c2, .9]].forEach(([k, c, op], layer) => {
+    let d = '';
+    const N = 26;
+    for (let i = 0; i <= N; i++) {
+      const a = Math.PI * (i / N) + Math.PI;        // upper half
+      const flick = 1 + .18 * Math.sin(t * 22 + i * 2.1 + layer) + .1 * Math.sin(t * 13 + i * 5);
+      const rx = 330 * k * (i % 2 ? .82 : flick), ry = 620 * k * (i % 2 ? .86 : flick * 1.08);
+      d += (i ? 'L' : 'M') + f(Math.cos(a) * rx) + ',' + f(-560 + Math.sin(a) * ry * .75);
+    }
+    d += ` Q${f(260 * k)},-300 0,-260 Q${f(-260 * k)},-300 ${f(-330 * k)},-560 Z`;
+    o += `<path d="${d}" fill="${c}" opacity="${op}"/>`;
+  });
+  return `<g transform="translate(${f(x)},${f(y)}) scale(${sc})" filter="url(#glowFx)">${o}</g>`;
+}
+function petals(t, n = 26, seed = 8) {
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) { const x = (r() * 1300 - 100 + t * 90 + Math.sin(t + i) * 40) % 1180 - 50, y = (r() * 1920 + t * (120 + r() * 80)) % 1980 - 40;
+    o += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="16" ry="9" fill="#ffb7d5" stroke="#e0709e" stroke-width="2" transform="rotate(${f(t * 120 + i * 50)} ${f(x)} ${f(y)})"/>`; }
+  return o;
+}
+function sweatDrop(x, y, s = 1) {
+  return `<path transform="translate(${f(x)},${f(y)}) scale(${s})" d="M0,-40 Q26,0 0,22 Q-26,0 0,-40 Z" fill="#8fd8ff" stroke="${INK}" stroke-width="5"/>`;
+}
+
+/* ---- auction hall (episode 5) ---- */
+function auctionBg(t, screenText = 'AUCTION 2027', sub = 'LOT 1') {
+  let o = `<rect width="1080" height="1920" fill="url(#hallGrad)"/>`;
+  // LED wall
+  o += `<rect x="90" y="260" width="900" height="520" rx="18" fill="#0a0f2e" stroke="#2b3a8a" stroke-width="10"/>`;
+  for (let i = 0; i < 18; i++) o += `<line x1="${110 + i * 48}" y1="275" x2="${110 + i * 48}" y2="765" stroke="#16205a" stroke-width="3"/>`;
+  o += `<text x="540" y="470" font-family="Inter" font-weight="900" font-size="104" text-anchor="middle" fill="#ffd84a" opacity="${f((.85 + .15 * Math.sin(t * 3)) * 100) / 100}">${screenText}</text>`;
+  o += `<text x="540" y="580" font-family="Inter" font-weight="900" font-size="58" text-anchor="middle" fill="#7fd6ff" letter-spacing="8">${sub}</text>`;
+  // stage spotlights rig
+  o += `<rect x="0" y="120" width="1080" height="34" fill="#141833"/>`;
+  [140, 380, 700, 940].forEach((x, i) => o += `<path d="M${x - 30},150 L${x + 30},150 L${x + 22},200 L${x - 22},200 Z" fill="#2b3150" stroke="${INK}" stroke-width="5"/><ellipse cx="${x}" cy="202" rx="20" ry="7" fill="#fff6d8"/>`);
+  // stage floor with reflection
+  o += `<path d="M0,1060 L1080,1060 L1080,1920 L0,1920 Z" fill="url(#floorGrad)"/>`;
+  o += `<path d="M0,1060 L1080,1060" stroke="#6a4cc9" stroke-width="6"/>`;
+  for (let i = 1; i < 9; i++) o += `<line x1="${540 + (i - 4.5) * 90}" y1="1060" x2="${540 + (i - 4.5) * 400}" y2="1920" stroke="#ffffff" stroke-opacity=".05" stroke-width="4"/>`;
+  // crowd of bidders silhouettes in the back
+  const r = rng(4);
+  for (let i = 0; i < 14; i++) { const x = 40 + i * 78 + r() * 20, y = 1000 + r() * 20;
+    o += `<ellipse cx="${f(x)}" cy="${f(y - 70)}" rx="26" ry="30" fill="#1c1640"/><path d="M${f(x - 46)},${f(y + 60)} Q${f(x - 44)},${f(y - 40)} ${f(x)},${f(y - 40)} Q${f(x + 44)},${f(y - 40)} ${f(x + 46)},${f(y + 60)} Z" fill="#1c1640"/>`; }
+  return o;
+}
+function bidTable(x, y, w, cloth, label) {
+  return `<g transform="translate(${x},${y})">
+    <rect x="${-w / 2}" y="0" width="${w}" height="40" rx="8" fill="${mixHex(cloth, '#ffffff', .25)}" stroke="${INK}" stroke-width="6"/>
+    <path d="M${-w / 2 + 6},40 L${w / 2 - 6},40 L${w / 2 - 20},300 L${-w / 2 + 20},300 Z" fill="${cloth}" stroke="${INK}" stroke-width="6"/>
+    <path d="M${-w / 2 + 30},60 L${-w / 2 + 44},290 M${w / 2 - 30},60 L${w / 2 - 44},290" stroke="${mixHex(cloth, '#000000', .3)}" stroke-width="8" opacity=".6"/>
+    <text x="0" y="170" font-family="Inter" font-weight="900" font-size="40" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="6" paint-order="stroke">${label}</text></g>`;
+}
+function paddle(x, y, rot, color, num, glow = 0) {
+  return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(rot)})">
+    ${glow ? `<circle cx="0" cy="-120" r="${f(110 + glow * 30)}" fill="${color}" opacity=".35" filter="url(#glowFx)"/>` : ''}
+    <rect x="-9" y="-40" width="18" height="120" rx="6" fill="#6b4a2e" stroke="${INK}" stroke-width="5"/>
+    <circle cx="0" cy="-110" r="78" fill="#fff" stroke="${INK}" stroke-width="7"/>
+    <circle cx="0" cy="-110" r="62" fill="${color}"/>
+    <text x="0" y="-88" font-family="Inter" font-weight="900" font-size="58" text-anchor="middle" fill="#fff">${num}</text></g>`;
+}
+const AUCTION_DEFS = `<linearGradient id="hallGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0820"/><stop offset=".55" stop-color="#2a1458"/><stop offset="1" stop-color="#3a1a6e"/></linearGradient>
+  <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2580"/><stop offset="1" stop-color="#140b33"/></linearGradient>`;
