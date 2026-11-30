@@ -90,10 +90,10 @@ function kohliHead(p, s, skin) {
   o += `<path d="M-90,-790 Q-96,-720 -88,-672 Q-80,-630 -50,${-596 + ch} Q0,${-574 + ch} 50,${-596 + ch} Q80,-630 88,-672 Q96,-720 90,-790 Q86,-892 0,-898 Q-86,-892 -90,-790 Z" fill="${skin}" ${OL}/>`;
   // skin-fade sides
   o += `<path d="M-91,-806 Q-92,-760 -88,-728 L-80,-728 Q-80,-770 -78,-812 Z" fill="${hc}" opacity=".45"/><path d="M91,-806 Q92,-760 88,-728 L80,-728 Q80,-770 78,-812 Z" fill="${hc}" opacity=".45"/>`;
-  // beard (dense, sharp cheek line from sideburn down to mouth corner)
-  o += `<path d="M-90,-736 L-82,-736 Q-74,-690 -48,-668 Q-20,-676 0,-672 Q20,-676 48,-668 Q74,-690 82,-736 L90,-736
+  // beard (dense, sharp cheek line from sideburn down to mouth corner); none for young Kohli
+  if (!p.young) o += `<path d="M-90,-736 L-82,-736 Q-74,-690 -48,-668 Q-20,-676 0,-672 Q20,-676 48,-668 Q74,-690 82,-736 L90,-736
           Q96,-680 84,-640 Q70,${-596 + ch} 30,${-574 + ch} Q0,${-560 + ch} -30,${-574 + ch} Q-70,${-596 + ch} -84,-640 Q-96,-680 -90,-736 Z" fill="${hc}" ${OL}/>`;
-  o += `<path d="M-60,-640 L-54,-620 M-30,${-604 + ch * .6} L-26,${-588 + ch * .6} M30,${-604 + ch * .6} L26,${-588 + ch * .6} M60,-640 L54,-620 M0,${-596 + ch * .7} L0,${-580 + ch * .7}" stroke="#4a3a30" stroke-width="4" stroke-linecap="round"/>`;
+  if (!p.young) o += `<path d="M-60,-640 L-54,-620 M-30,${-604 + ch * .6} L-26,${-588 + ch * .6} M30,${-604 + ch * .6} L26,${-588 + ch * .6} M60,-640 L54,-620 M0,${-596 + ch * .7} L0,${-580 + ch * .7}" stroke="#4a3a30" stroke-width="4" stroke-linecap="round"/>`;
   // mouth
   if (open > 0) {
     const bot = -640 + 100 * open;
@@ -111,7 +111,7 @@ function kohliHead(p, s, skin) {
     o += `<path d="M-26,-640 Q0,${s.mouth === 'tight' ? -646 : -636} 26,-640" fill="none" stroke="#7a2a22" stroke-width="7" stroke-linecap="round"/>`;
   }
   // moustache (joined to beard)
-  o += `<path d="M-50,-660 Q-24,-684 0,-670 Q24,-684 50,-660 L46,-650 Q22,-664 0,-656 Q-22,-664 -46,-650 Z" fill="${hc}" ${OL}/>`;
+  if (!p.young) o += `<path d="M-50,-660 Q-24,-684 0,-670 Q24,-684 50,-660 L46,-650 Q22,-664 0,-656 Q-22,-664 -46,-650 Z" fill="${hc}" ${OL}/>`;
   // nose: long, straight
   o += `<path d="M-6,-748 L-16,-694 Q-14,-680 0,-682 Q12,-680 16,-692" fill="${skin}" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
   o += `<path d="M-10,-690 Q-6,-686 -2,-690 M4,-690 Q8,-686 12,-690" stroke="${INK}" stroke-width="3" fill="none"/>`;
@@ -494,7 +494,7 @@ function player(p, s) {
   o += `<g transform="translate(0,${f(bob + (s.kneel ? 250 : 0))})">`;
   o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
   const sh = { l: [-90, -548], r: [90, -548] };
-  const POSE_HAND = { flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
+  const POSE_HAND = { clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
                       wave: 'open', face: 'open', scratch: 'open', keeper: 'open', stump: 'open', rest: 'relax', chai: 'relax', thumb: 'relax', paddle: 'relax', hammer: 'relax' };
   let lastArm = null;
   const hand = (x, y, r = 28, type) => {
@@ -577,6 +577,20 @@ function player(p, s) {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
     props += `<g transform="translate(${hx},${f(hy)}) rotate(${f(lerp(-30, 10, u))})"><rect x="-8" y="-10" width="16" height="120" rx="6" fill="#7a4a24" ${OL}/><rect x="-60" y="-50" width="120" height="50" rx="14" fill="#9b5f2e" ${OL}/></g>`;
     props += arm(sh.r, [200, -640], [hx, hy]) + hand(hx, hy, 30, 'grip');
+  } else if (pose === 'clap') {          // applauding
+    const g = 14 + 16 * Math.abs(Math.sin((s.t || 0) * 9 + (p.num || 0)));
+    front += arm(sh.l, [-150, -430], [-g, -480]) + hand(-g, -480, 26, 'open') + arm(sh.r, [150, -430], [g, -480]) + hand(g, -480, 26, 'open');
+  } else if (pose === 'touch') {         // kneeling: hand on heart, other hand touching the pitch
+    front += arm(sh.l, [-130, -470], [-40, -500]) + hand(-36, -500, 28, 'open');
+    front += arm(sh.r, [170, -420], [150, -290]) + hand(150, -270, 28, 'open');
+  } else if (pose === 'stickchai') {     // walking stick + chai
+    front += `<path d="M-150,-380 L-160,-4" stroke="#6b4a2e" stroke-width="16" stroke-linecap="round"/><path d="M-150,-380 Q-150,-420 -120,-420" fill="none" stroke="#6b4a2e" stroke-width="16" stroke-linecap="round"/>`;
+    front += arm(sh.l, [-150, -460], [-150, -370]) + hand(-150, -360, 28, 'grip');
+    front += arm(sh.r, [140, -440], [70, -500]);
+    const cx = 62, cy = -540;
+    front += `<path d="M${cx - 30},${cy - 34} L${cx + 30},${cy - 34} L${cx + 22},${cy + 30} L${cx - 22},${cy + 30} Z" fill="#fff" ${OL}/><path d="M${cx - 28},${cy - 26} L${cx + 28},${cy - 26}" stroke="#c98a4b" stroke-width="8"/>` + hand(70, -506, 26, 'grip');
+    for (let i = 0; i < 3; i++) { const ph = ((s.t || 0) * .8 + i / 3) % 1;
+      props += `<path d="M${f(cx - 14 + i * 14 + Math.sin(ph * 9 + i) * 8)},${f(cy - 44 - ph * 90)} q8,-14 0,-28" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="${f((1 - ph) * 80) / 100}"/>`; }
   } else if (pose === 'scratch') {       // scratching head, confused
     const k = Math.sin((s.t || 0) * 18) * 6;
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);

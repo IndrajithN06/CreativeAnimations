@@ -157,3 +157,25 @@ Regenerate with `node branding/render_brand.js` (design in `branding/brand.html`
 ```bash
 ./build_headache.sh   # -> out/travis_headache_short.mp4
 ```
+
+---
+
+# Episode 7: "The Last Walk" (imagined-future fan tribute, v2 style)
+
+42s, emotional. An imagined day when Kohli plays his last match for RCB, labelled on screen as **IMAGINED FUTURE · FAN TRIBUTE**, then a Dhoni twist.
+
+| Time | Beat |
+|---|---|
+| 0–3.2s | **Hook:** empty dark stadium, spotlight on the hanging KOHLI 18 shirt, a tear lands: "ONE DAY... THIS DAY WILL COME." |
+| 3.2–9.4s | Slow-mo last walk-out of an older Kohli (grey beard) through a guard of honour; phone torches and "18" placards: "HIS LAST MATCH FOR RCB." |
+| 9.4–19.4s | Polaroid memories: 2008 young Kohli, 2016: 973 runs, 2025: 18 years finally, 2026: again |
+| 19.4–24.4s | The last cover drive: FOUR!, bat raised |
+| 24.4–31.6s | Kneels with hand on heart, touches the pitch, tears: "ONE TEAM. EVERY SEASON." "THE KING TAKES A BOW." |
+| 31.6–38.6s | Tape stop. "MEANWHILE..." white-haired Dhoni with a walking stick and chai: "One more season." "MAHI BHAI?!" "Definitely not retiring." "LEGENDS RETIRE. THALA IS ETERNAL." |
+| 38.6–42s | "Comment 'KING' for Virat Kohli" |
+
+Soundtrack: synthesized piano (Am–F–C–G) with string swells and a stadium chant rhythm, then a tape stop into Dhoni's flute theme.
+
+```bash
+./build_lastwalk.sh   # -> out/the_last_walk_short.mp4
+```
