@@ -615,18 +615,19 @@ function player(p, s) {
   const bob = Math.sin((s.t || 0) * 4) * 4 + (rage ? Math.sin((s.t || 0) * 60) * 5 * rage : 0);
   let o = `<ellipse cx="0" cy="-4" rx="120" ry="18" fill="#000" opacity=".18"/>`;
   if (s.stance) {                        // side-on batting stance: knees bent, wide base, pads on
-    const pad = p.pads !== false, sc = s.scoopKneel || 0;
+    const pad = p.pads !== false, sc = s.scoopKneel || 0, M = p.lefty ? 1 : -1;
     const legs = sc > 0
       ? [[[-40, lerp(-300, -170, sc)], [lerp(-110, -150, sc), lerp(-175, -150, sc)], [lerp(-130, -170, sc), -14]],
          [[40, lerp(-300, -170, sc)], [lerp(80, 60, sc), lerp(-165, -28, sc)], [lerp(100, 210, sc), -14]]]
       : (s.step ? (k => [[[-40, -300], [lerp(-112, -200, k), lerp(-172, -150, k)], [lerp(-132, -262, k), -14]],
                           [[40, -300], [lerp(84, 120, k), lerp(-166, -112, k)], [lerp(102, 196, k), lerp(-14, -6, k)]]])(easeOut(s.step))
-                  : [[[-40, -300], [-112, -172], [-132, -14]], [[40, -300], [84, -166], [102, -14]]]);
+                  : [[[-40, -300], [-122, -158], [-152, -14]], [[40, -300], [100, -150], [126, -14]]]);
+    legs.forEach(L => L.forEach(pt => pt[0] *= M));
     legs.forEach(([hip, knee, foot], i) => {
       o += limb([hip, knee], 60, p.trousers);
       o += limb([[lerp(hip[0], knee[0], .82), lerp(hip[1], knee[1], .82)], knee, [foot[0], foot[1] - 26]], pad ? 58 : 46, pad ? '#fbfbfb' : p.trousers);
       if (pad) o += `<path d="M${f(knee[0] - 16)},${f(knee[1] + 10)} L${f(foot[0] - 16)},${f(foot[1] - 40)} M${f(knee[0] + 4)},${f(knee[1] + 12)} L${f(foot[0] + 4)},${f(foot[1] - 40)}" stroke="#d6d6d6" stroke-width="4"/>`;
-      o += `<g transform="translate(${f(foot[0])},${f(foot[1] + 2)}) scale(.95)">${shoeSvg(0, i ? 1 : -1, j2).replace('translate(0,-12)', 'translate(0,0)')}</g>`;
+      o += `<g transform="translate(${f(foot[0])},${f(foot[1] + 2)}) scale(.95)">${shoeSvg(0, (i ? 1 : -1) * M, j2).replace('translate(0,-12)', 'translate(0,0)')}</g>`;
     });
   } else if (s.kneel) {
     o += `<path d="M-84,-140 L84,-140 L96,-16 Q60,0 4,-16 Q-60,0 -96,-16 Z" fill="${p.trousers}" ${OL}/><ellipse cx="-50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/><ellipse cx="50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/>`;
@@ -648,7 +649,8 @@ function player(p, s) {
   }
   o += shoeSvg(-40, -1, j2) + shoeSvg(40, 1, j2);
   }
-  o += `<g transform="translate(${f(-70 * easeOut(s.step || 0))},${f(bob + (s.kneel ? 250 : 0) + (s.stance ? 44 + 130 * (s.scoopKneel || 0) + 80 * easeOut(s.step || 0) : 0))}) rotate(${f(-9 * easeOut(s.step || 0))} 0 -300)">`;
+  const MH = p.lefty ? 1 : -1;
+  o += `<g transform="translate(${f(-70 * MH * easeOut(s.step || 0))},${f(bob + (s.kneel ? 250 : 0) + (s.stance ? 64 + 130 * (s.scoopKneel || 0) + 80 * easeOut(s.step || 0) : 0))}) rotate(${f(-9 * MH * easeOut(s.step || 0))} 0 -300)">`;
   o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
   const sh = { l: [-90, -548], r: [90, -548] };
   const POSE_HAND = { bumrah: 'open', bat: 'grip', bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
@@ -767,12 +769,15 @@ function player(p, s) {
     } else {
       const u = easeInOut(s.lift || 0); hx = lerp(60, 120, u); hy = lerp(-420, -610, u); ang = lerp(-24, -152, u);
     }
+    if (!p.lefty) { hx = -hx; ang = -ang; }            // right-hander: mirror the whole bat path
     const dx = -Math.sin(ang * Math.PI / 180), dy = Math.cos(ang * Math.PI / 180);
     const h2x = hx + dx * 34, h2y = hy + dy * 34;
     const behind = s.scoop == null && Math.cos(ang * Math.PI / 180) < -0.2;
     const b = bat(hx, hy, ang);
-    const arms = limb([sh.l, [lerp(sh.l[0], hx, .5) - 30, lerp(sh.l[1], hy, .5) + 30]], 52, j) + limb([[lerp(sh.l[0], hx, .5) - 30, lerp(sh.l[1], hy, .5) + 30], [hx, hy]], 34, skin)
-               + limb([sh.r, [lerp(sh.r[0], h2x, .5) + 30, lerp(sh.r[1], h2y, .5) + 30]], 52, j) + limb([[lerp(sh.r[0], h2x, .5) + 30, lerp(sh.r[1], h2y, .5) + 30], [h2x, h2y]], 34, skin);
+    const topSh = p.lefty ? sh.l : sh.r, botSh = p.lefty ? sh.r : sh.l;   // top hand = front-shoulder arm
+    const elb = (shp, h) => [lerp(shp[0], h[0], .5) + (shp[0] < 0 ? -30 : 30), lerp(shp[1], h[1], .5) + 30];
+    const arms = limb([topSh, elb(topSh, [hx, hy])], 52, j) + limb([elb(topSh, [hx, hy]), [hx, hy]], 34, skin)
+               + limb([botSh, elb(botSh, [h2x, h2y])], 52, j) + limb([elb(botSh, [h2x, h2y]), [h2x, h2y]], 34, skin);
     front = (behind ? b : '') + arms + (behind ? '' : b) + hand(hx, hy, 28, 'grip') + hand(h2x, h2y, 28, 'grip');
     s._contact = [hx + dx * 210, hy + dy * 210];
   } else if (pose === 'lean') {          // leaning on the bat, both hands on the handle
@@ -900,7 +905,7 @@ const TRAV = { helmet: '#0f5132', trav: true, skin: '#f2c8a2', hairStyle: 'none'
 const TRAV_TEST = { ...TRAV, jersey: '#f6f6f2', jersey2: '#00843d', trousers: '#f0f0ea', pads: true };
 const ROHIT_IND = { ...ROHIT, jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f' };
 const DOCTOR = { ...AUCTIONEER, jersey: '#f4f6f8', jersey2: '#7fc8e8', trousers: '#3a4a6a', stetho: true };
-const GAYLE = { locs: true, gayle: true, chain: true, skin: '#6b4226', hairStyle: 'none', hairColor: '#1a1210', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 333, headW: 1.0, chin: 10, noStripes: true, helmet: '#1c1c1c' };
+const GAYLE = { lefty: true, locs: true, gayle: true, chain: true, skin: '#6b4226', hairStyle: 'none', hairColor: '#1a1210', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 333, headW: 1.0, chin: 10, noStripes: true, helmet: '#1c1c1c' };
 const ABD = { abd: true, skin: '#efc49c', hairStyle: 'none', hairColor: '#8a6038', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 17, headW: 1.0, chin: 6, noStripes: true, helmet: '#1c1c1c' };
 const BUMRAH = { bumrah: true, name: 'BUMRAH', skin: '#b07a52', hairStyle: 'none', hairColor: '#141010', jersey: '#004ba0', jersey2: '#d1ab3e', trousers: '#0b2e63', num: 93, headW: .96, chin: 4, noStripes: true };
 const BUNTY = { name: 'BUNTY', skin: '#e8b48a', hairStyle: 'shaggy', hairColor: '#2a1a10', jersey: '#6a3ab8', jersey2: '#3ee0b0', trousers: '#3a1f6e', num: 99, headW: .9, chin: 0, noStripes: true };
@@ -1193,15 +1198,15 @@ function drivePath(u) {
   const [u0, x0, y0, a0] = K[i], [u1, x1, y1, a1] = K[i + 1], q = clamp((u - u0) / (u1 - u0)), e = q * q * (3 - 2 * q);
   return { hx: lerp(x0, x1, e), hy: lerp(y0, y1, e), ang: lerp(a0, a1, e) };
 }
-function driveBatTip(u, sc, ox, oy, step) {   // screen position of the bat tip (for smear trails)
+function driveBatTip(u, sc, ox, oy, step, lefty) {   // screen position of the bat tip (for smear trails)
   const { hx, hy, ang } = drivePath(u), r = ang * Math.PI / 180, k = easeOut(step || 0);
   const lx = hx - Math.sin(r) * 324, ly = hy + Math.cos(r) * 324;
   const rot = -9 * k * Math.PI / 180, py = ly + 300, rx = lx * Math.cos(rot) - py * Math.sin(rot), ry = lx * Math.sin(rot) + py * Math.cos(rot) - 300;
-  return [ox + (rx - 70 * k) * sc, oy + (ry + 44 + 80 * k) * sc];
+  return [ox + (rx - 70 * k) * sc * (lefty ? 1 : -1), oy + (ry + 64 + 80 * k) * sc];
 }
-function driveContact(sc, ox, oy, step) {
+function driveContact(sc, ox, oy, step, lefty) {
   const { hx, hy, ang } = drivePath(.45), r = ang * Math.PI / 180, k = easeOut(step || 0);
   const lx = hx - Math.sin(r) * 210, ly = hy + Math.cos(r) * 210;
   const rot = -9 * k * Math.PI / 180, py = ly + 300, rx = lx * Math.cos(rot) - py * Math.sin(rot), ry = lx * Math.sin(rot) + py * Math.cos(rot) - 300;
-  return [ox + (rx - 70 * k) * sc, oy + (ry + 44 + 80 * k) * sc];
+  return [ox + (rx - 70 * k) * sc * (lefty ? 1 : -1), oy + (ry + 64 + 80 * k) * sc];
 }

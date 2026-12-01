@@ -78,13 +78,13 @@ function levelCard(t, start, lvl, title, who, stat, c1, c2) {
    pitch tracking the ball, arriving framed on the batter at contact. */
 const BAT_X = 560, BAT_Y = 1262, BAT_S = .42, CAM_Z = 2.3;
 const KEEPER = { skin: '#c68642', hairStyle: 'shaggy', hairColor: '#1b1b1b', jersey: '#6a3ab8', jersey2: '#3ee0b0', trousers: '#3a1f6e', num: 7, headW: 1.0, chin: 6, noStripes: true, keeper: true, pads: true };
-function batterLocal(st) {    // the same hand/bat maths as the 'bat' pose -> local contact point
+function batterLocal(st, p) {    // the same hand/bat maths as the 'bat' pose -> local contact point
   let hx, hy, ang;
   if (st.scoop != null) { const u = st.scoop; hx = lerp(-40, -20, u); hy = lerp(-470, -540, u); ang = lerp(-70, -150, easeInOut(u)); }
   else if (st.swing > 0) { const u = st.swing; hx = 110 - 220 * u; hy = -540 + 120 * Math.sin(Math.PI * u); ang = -160 + 290 * u; }
   else { const u = easeInOut(st.lift || 0); hx = lerp(60, 120, u); hy = lerp(-420, -610, u); ang = lerp(-24, -152, u); }
-  const r = ang * Math.PI / 180, off = 44 + 130 * (st.scoopKneel || 0);
-  return [hx - Math.sin(r) * 210, hy + Math.cos(r) * 210 + off];
+  const r = ang * Math.PI / 180, off = 64 + 130 * (st.scoopKneel || 0), M = p && p.lefty ? 1 : -1;
+  return [(hx - Math.sin(r) * 210) * M, hy + Math.cos(r) * 210 + off];
 }
 function camAt(t, D) { return easeInOut(prog(t, D.release, D.contact)); }
 function camWrap(u, svg) {
@@ -115,7 +115,7 @@ function delivery(t, D, extraFar = '') {
   // the ball
   if (t > D.release && t < D.contact) {
     const k = prog(t, D.release, D.contact);
-    const [cx, cy] = batterLocal(D.state(D.contact)), tx = BAT_X + cx * BAT_S, ty = BAT_Y + cy * BAT_S;
+    const [cx, cy] = batterLocal(D.state(D.contact), D.batter), tx = BAT_X + cx * BAT_S, ty = BAT_Y + cy * BAT_S;
     const rx = 870, ry = 1150;
     let x, y;
     if (D.fullToss) { x = lerp(rx, tx, k); y = lerp(ry, ty, k) - Math.sin(Math.PI * k) * 40; }
@@ -317,7 +317,7 @@ function driveAnime(t, t0) {
   const step = easeOut(prog(lt, 0, .3));
   const dv = d => d < HIT ? .45 * Math.pow(prog(d, 0, HIT), 1.6) : lerp(.45, 1, easeOut(prog(d, HIT, FREEZE)));
   const drive = dv(lt);
-  const ox = 600, oy = 1890, sc = 1.0, push = 1 + .06 * prog(lt, 0, 1.0);
+  const ox = 500, oy = 1880, sc = 1.18, push = 1 + .06 * prog(lt, 0, 1.0);
   const frozen = lt > FREEZE;
   let o = '';
   if (!frozen) {                              // red speed lines rushing to the batter
@@ -330,15 +330,17 @@ function driveAnime(t, t0) {
     o += `<circle cx="540" cy="900" r="${f(420 + 30 * Math.sin(t * 4))}" fill="url(#bloom)"/>`;
   }
   let w = '';
+  [-1, 0, 1].forEach(k => w += `<rect x="${88 + k * 34}" y="1470" width="20" height="420" rx="6" fill="#f1dfb8" ${OL}/>`);
+  w += `<rect x="44" y="1458" width="128" height="16" rx="6" fill="#f1dfb8" ${OL}/><path d="M0,1892 L1080,1892" stroke="#fff" stroke-width="8" opacity=".5"/>`;
   // bat smear trail (last few drive positions)
   if (lt > .05 && lt < FREEZE + .1) {
     const pts = []; for (let k = 0; k <= 8; k++) { const d = Math.max(0, lt - k * .03); pts.push(driveBatTip(dv(d), sc, ox, oy, easeOut(prog(d, 0, .3)))); }
     for (let k = 0; k < pts.length - 1; k++) w += `<line x1="${f(pts[k][0])}" y1="${f(pts[k][1])}" x2="${f(pts[k + 1][0])}" y2="${f(pts[k + 1][1])}" stroke="#fff" stroke-width="${f(46 - k * 5)}" stroke-linecap="round" opacity="${f((1 - k / 8) * 70) / 100}"/>`;
   }
-  w += player(K_BAT, { x: ox, y: oy, scale: sc, pose: 'bat', stance: 1, step, drive, expr: 'angry', mouth: frozen ? 'tight' : 'tight', noBlink: true, t });
+  w += player(K_BAT, { x: ox, y: oy, scale: sc, pose: 'bat', stance: 1, step, drive, expr: 'angry', mouth: 'tight', headX: 14, noBlink: true, t });
   const [cx, cy] = driveContact(sc, ox, oy, 1);
-  if (lt < HIT) { const k = prog(lt, 0, HIT); w += ball(lerp(1020, cx, k), lerp(1820, cy, k), lerp(56, 22, k), lt * 600); }
-  else if (lt < HIT + .35) { const k = prog(lt, HIT, HIT + .35); w += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(lerp(cx, -150, k))}" y2="${f(lerp(cy, 2050, k))}" stroke="#fff" stroke-width="20" opacity="${f((1 - k) * 80) / 100}" stroke-linecap="round"/>` + ball(lerp(cx, -150, k), lerp(cy, 2050, k), lerp(22, 60, k), lt * 2000); }
+  if (lt < HIT) { const k = prog(lt, 0, HIT); w += ball(lerp(1150, cx, k), lerp(cy - 140, cy, k) - Math.sin(Math.PI * k) * 60, lerp(26, 22, k), lt * 600); }
+  else if (lt < HIT + .35) { const k = prog(lt, HIT, HIT + .35); w += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(lerp(cx, 1250, k))}" y2="${f(lerp(cy, 2050, k))}" stroke="#fff" stroke-width="20" opacity="${f((1 - k) * 80) / 100}" stroke-linecap="round"/>` + ball(lerp(cx, 1250, k), lerp(cy, 2050, k), lerp(22, 60, k), lt * 2000); }
   if (lt > HIT && lt < HIT + .3) { const k = prog(lt, HIT, HIT + .3); w += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(40 + k * 700)}" fill="none" stroke="#fff" stroke-width="${f(30 * (1 - k))}" opacity="${f(1 - k)}"/>` + burst(cx, cy, 200 * (1 - k * .5), 14, '#fff7b0'); }
   o += `<g transform="translate(540,1500) scale(${f(push * 1000) / 1000}) translate(-540,-1500)">${w}</g>`;
   if (frozen) {
