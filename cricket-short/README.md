@@ -185,20 +185,25 @@ Soundtrack: synthesized piano (Am–F–C–G) with string swells and a stadium 
 # Episode 9: "Bowler's Nightmare" (video-game boss rush, v2 style)
 
 38s. Bunty, a fictional bowler, must bowl to the RCB-era trio. A confidence bar drains to GAME OVER.
+Every ball is shot like TV coverage: behind the bowler for the run-up, then a camera push down the pitch
+tracking the ball to a batter in a real side-on stance (guard, backlift, shot), then a cut that follows the ball.
 
 | Time | Beat |
 |---|---|
-| 0–3.2s | **Hook:** CHOOSE YOUR NIGHTMARE select screen (Gayle / AB / Kohli), trembling Bunty: "ALL THREE?!" |
-| 3.2–4.6s | LEVEL 1: UNIVERSE BOSS card (175* off 66 · 30-ball 100), FIGHT! |
-| 4.6–11.2s | Gayle yawns, leans on his bat, a meteor six hits the moon ("NOT AGAIN!!"): "UNIVERSE BOSS DOESN'T RUN." "Fetch it, man." (-40%) |
+| 0–3.2s | **Hook:** CHOOSE YOUR NIGHTMARE select screen: "ALL THREE?!" |
+| 3.2–4.6s | LEVEL 1: UNIVERSE BOSS card (175* off 66 · 30-ball 100) |
+| 4.6–11.2s | Gayle (long locks) yawns in his stance, then the slog: camera tilts up past the floodlights, SIX!!, it hits the moon ("NOT AGAIN!!"). "Universe Boss doesn't run." "Fetch it, man." |
 | 11.2–12.6s | LEVEL 2: MR. 360 card |
-| 12.6–19.6s | ABD spins 360° and hits behind his back, then lies down and scoops: "THAT'S NOT A REAL SHOT!" "It is now." (-40%) |
-| 19.6–21.2s | FINAL BOSS: THE CHASE MASTER card (973 runs, 2016), GOOD LUCK. |
-| 21.2–28.4s | Kohli's eyes, dolly zoom on Bunty, knees knocking, slow-mo full toss, FOUR!, aura. GAME OVER, CONTINUE? |
-| 28.4–34.6s | Clinic: DIAGNOSIS: RCB TOP-ORDER TRAUMA. "Next match... they bat TOGETHER." Door opens on the trio: "Nets?" Bunty faints |
+| 12.6–19.6s | ABD drops to one knee and scoops; reverse angle as it sails over the keeper. "THAT'S NOT A REAL SHOT!" "It is now." |
+| 19.6–21.2s | FINAL BOSS: THE CHASE MASTER card (973 runs, 2016) |
+| 21.2–29s | Kohli's eyes, dolly zoom on Bunty, slow-mo full toss, cover drive: a low tracking shot, the fielder dives and misses, FOUR!, aura roar, GAME OVER |
+| 29–34.6s | CONTINUE? YES. BONUS LEVEL: ALL THREE AT ONCE. All three at the crease, Bunty drops the ball and sprints off: "BUNTY HAS LEFT THE GAME." |
 | 34.6–38s | "Who would you hate bowling to? Comment 1, 2 or 3" |
 
-Score (`audio_nightmare.py`, stereo): a chiptune menu theme, then a reggae one-drop with steel pan (Gayle), swung jazz-funk with FM e-piano (ABD), and an epic taiko/brass/choir finale with a shepard riser (Kohli). Game-over jingle, music-box clinic.
+Rig additions in `lib.js`: `stance` (side-on, knees bent), `pose: 'bat'` (lift / swing / scoop + `scoopKneel`),
+`back: true` (rear view with name on the shirt), `pose: 'bowl'`, Gayle `locs`.
+Score: menu chiptune, reggae (Gayle), jazz-funk (ABD), epic taiko/brass/choir (Kohli), plus run-up footsteps,
+pitch bounce, bat/scoop contact, rolling ball and bonus-level chip stings.
 
 ```bash
 ./build_nightmare.sh   # -> out/bowlers_nightmare_short.mp4

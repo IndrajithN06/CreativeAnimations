@@ -17,12 +17,12 @@
    Bunty, a fictional bowler, must bowl to the RCB-era trio:
    Level 1 Gayle (175* off 66, 30-ball hundred, 2013), Level 2 ABD "Mr 360",
    Final Boss Kohli (973 runs, 2016). Confidence bar drains to GAME OVER,
-   then the clinic from episode 6, then the trio at the door.
+   then CONTINUE? -> BONUS LEVEL: all three at once, and Bunty leaves the game.
    ===================================================================== */
 FX.shade = FX.rim = FX.blink = true;
 const CONFIG = { channel: '@CricAnimeBuzz' };
 const DURATION = 38.0;
-const T = { open: 0, c1: 3.2, gayle: 4.6, c2: 11.2, abd: 12.6, c3: 19.6, kohli: 21.2, clinic: 28.4, end: 34.6 };
+const T = { open: 0, c1: 3.2, gayle: 4.6, c2: 11.2, abd: 12.6, c3: 19.6, kohli: 21.2, bonus: 29.0, end: 34.6 };
 const RCBK = { ...KOHLI, jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', noStripes: true, helmet: '#1c1c1c' };
 const G_BAT = { ...GAYLE, pads: true }, A_BAT = { ...ABD, pads: true }, K_BAT = { ...RCBK, pads: true };
 const MONO = 'JetBrains Mono, monospace';
@@ -36,15 +36,15 @@ function portrait(p, s, x, y, w, h, bg) {   // head-and-shoulders crop of any ch
 }
 /* ---- HUD: Bunty's confidence bar ---- */
 function confidence(t) {
-  const steps = [[0, 100], [T.gayle + 3.6, 100], [T.gayle + 4.0, 60], [T.abd + 4.8, 60], [T.abd + 5.2, 20], [T.kohli + 4.9, 20], [T.kohli + 5.4, 0]];
+  const steps = [[0, 100], [T.gayle + 3.8, 100], [T.gayle + 4.2, 60], [T.abd + 3.4, 60], [T.abd + 3.8, 20], [T.kohli + 5.4, 20], [T.kohli + 5.9, 0]];
   let v = 100;
   for (let i = 1; i < steps.length; i++) if (t >= steps[i - 1][0]) v = t >= steps[i][0] ? steps[i][1] : lerp(steps[i - 1][1], steps[i][1], prog(t, steps[i - 1][0], steps[i][0]));
   return v;
 }
 function hud(t) {
-  if (t < T.gayle || t >= T.clinic) return '';
+  if (t < T.gayle || t >= T.bonus) return '';
   const v = confidence(t), c = v > 55 ? '#3ee08a' : v > 25 ? '#ffc23e' : '#ff3b3b';
-  const hurt = [T.gayle + 3.6, T.abd + 4.8, T.kohli + 4.9].some(h => t > h && t < h + .5);
+  const hurt = [T.gayle + 3.8, T.abd + 3.4, T.kohli + 5.4].some(h => t > h && t < h + .5);
   let o = `<g transform="translate(40,${hurt ? f(60 + Math.sin(t * 90) * 8) : 60})">`;
   o += portrait(BUNTY, { expr: v > 50 ? 'normal' : 'scared', mouth: v > 50 ? 'flat' : 'wobble', t }, 70, 70, 130, 130, '#2a1a4a');
   o += `<text x="150" y="44" font-family="${MONO}" font-weight="800" font-size="30" fill="#3ee0b0" stroke="${INK}" stroke-width="6" paint-order="stroke">BUNTY</text>`;
@@ -52,7 +52,7 @@ function hud(t) {
   o += `<rect x="158" y="70" width="${f(624 * v / 100)}" height="40" rx="6" fill="${c}"/>`;
   o += `<rect x="158" y="70" width="${f(624 * v / 100)}" height="14" rx="6" fill="#ffffff" opacity=".35"/>`;
   o += `<text x="790" y="44" font-family="${MONO}" font-weight="800" font-size="30" text-anchor="end" fill="#fff" stroke="${INK}" stroke-width="5" paint-order="stroke">CONFIDENCE ${Math.round(v)}%</text>`;
-  [[T.gayle + 3.6, '-40%'], [T.abd + 4.8, '-40%'], [T.kohli + 4.9, '-20%']].forEach(([h, d]) => {
+  [[T.gayle + 3.8, '-40%'], [T.abd + 3.4, '-40%'], [T.kohli + 5.4, '-20%']].forEach(([h, d]) => {
     if (t > h && t < h + 1.0) { const u = prog(t, h, h + 1.0); o += `<text x="${f(560 + u * 60)}" y="${f(190 - u * 40)}" font-family="${MONO}" font-weight="800" font-size="60" fill="#ff3b3b" stroke="${INK}" stroke-width="8" paint-order="stroke" opacity="${f((1 - u) * 100) / 100}">${d}</text>`; }
   });
   return o + `</g>`;
@@ -72,32 +72,77 @@ function levelCard(t, start, lvl, title, who, stat, c1, c2) {
   if (lt > .45 && lt < 1.2) o += `<g transform="translate(540,1500) scale(${f(backOut(prog(lt, .45, .7)) * 100) / 100})">${txt(0, 0, lvl.startsWith('FINAL') ? 'GOOD LUCK.' : 'FIGHT!', 150, '#fff')}</g>`;
   return o;
 }
-/* ---- shared batting composition ---- */
-function deliveryScene(t, batter, s, bowl, flash, extra = '') {
-  // bowl: {start, release, arrive, x}: bowler runs in far away, releases, ball travels to the batter
+/* ---- broadcast-camera delivery engine ----
+   World: far end batter (feet 560,1262, scale .42) with keeper + stumps behind;
+   Bunty (back view) runs in from the bottom. After release the camera pushes down the
+   pitch tracking the ball, arriving framed on the batter at contact. */
+const BAT_X = 560, BAT_Y = 1262, BAT_S = .42, CAM_Z = 2.3;
+const KEEPER = { skin: '#c68642', hairStyle: 'shaggy', hairColor: '#1b1b1b', jersey: '#6a3ab8', jersey2: '#3ee0b0', trousers: '#3a1f6e', num: 7, headW: 1.0, chin: 6, noStripes: true, keeper: true, pads: true };
+function batterLocal(st) {    // the same hand/bat maths as the 'bat' pose -> local contact point
+  let hx, hy, ang;
+  if (st.scoop != null) { const u = st.scoop; hx = lerp(-40, -20, u); hy = lerp(-470, -540, u); ang = lerp(-70, -150, easeInOut(u)); }
+  else if (st.swing > 0) { const u = st.swing; hx = 110 - 220 * u; hy = -540 + 120 * Math.sin(Math.PI * u); ang = -160 + 290 * u; }
+  else { const u = easeInOut(st.lift || 0); hx = lerp(60, 120, u); hy = lerp(-420, -610, u); ang = lerp(-24, -152, u); }
+  const r = ang * Math.PI / 180, off = 44 + 130 * (st.scoopKneel || 0);
+  return [hx - Math.sin(r) * 210, hy + Math.cos(r) * 210 + off];
+}
+function camAt(t, D) { return easeInOut(prog(t, D.release, D.contact)); }
+function camWrap(u, svg) {
+  const z = lerp(1, CAM_Z, u), sx = 540, sy = lerp(960, 1250, u), fx = lerp(540, 550, u), fy = lerp(960, 1150, u);
+  return `<g transform="translate(${sx},${f(sy)}) scale(${f(z * 1000) / 1000}) translate(${f(-fx)},${f(-fy)})">${svg}</g>`;
+}
+function farEnd(t, flash) {
   let o = nightBg(t, flash);
-  const lt = t - bowl.start;
-  const run = clamp(lt / (bowl.release - bowl.start));
-  const by = lerp(1120, 1210, run), bs = lerp(.24, .3, run);
-  const bu = prog(t, bowl.release - .3, bowl.release + .2);
-  if (t < bowl.arrive + 1.5) o += player(BUNTY, { x: 790, y: by - Math.abs(Math.sin(lt * 10)) * 10 * (1 - bu), scale: bs, pose: bu > 0 ? 'bowl' : 'rest', bowl: bu, expr: 'scared', mouth: 'wobble', t });
-  o += extra;
-  o += batter(s);
-  if (t > bowl.release && t < bowl.arrive) {
-    const k = prog(t, bowl.release, bowl.arrive), tx = bowl.x || 600, ty = bowl.y || 1610;
-    const y = k < .65 ? lerp(960, 1330, k / .65) : lerp(1330, ty, (k - .65) / .35);
-    o += ball(lerp(800, tx, k), y, lerp(8, 30, k), t * 900);
-  }
+  o += player(KEEPER, { x: 540, y: 1222, scale: .27, pose: 'keeper', stance: 1, expr: 'focus', mouth: 'flat', t, noBlink: true });
+  [-1, 0, 1].forEach(k => o += `<rect x="${f(540 + k * 9 - 2.5)}" y="1156" width="5" height="70" rx="2" fill="#f1dfb8" stroke="${INK}" stroke-width="2"/>`);
+  o += `<path d="M500,1262 L620,1262" stroke="#fff" stroke-width="3" opacity=".8"/><path d="M380,1840 L720,1840" stroke="#fff" stroke-width="6" opacity=".7"/>`;
   return o;
 }
-function hitTrail(t, h, x0, y0, x1, y1, dur, r0 = 30, r1 = 10, fire = false) {
-  if (t < h || t > h + dur + .1) return '';
-  const k = prog(t, h, h + dur), x = lerp(x0, x1, easeOut(k)), y = lerp(y0, y1, easeOut(k));
-  let o = `<line x1="${x0}" y1="${y0}" x2="${f(x)}" y2="${f(y)}" stroke="${fire ? '#ff9a2a' : '#fff'}" stroke-width="${fire ? 34 : 10}" stroke-linecap="round" opacity="${f((1 - k) * 70) / 100}" ${fire ? 'filter="url(#glowFx)"' : ''}/>`;
-  if (t < h + .12) o += burst(x0, y0, 150, 10, '#fff7b0');
-  return o + ball(x, y, lerp(r0, r1, k), t * 1500);
+/* D: { start, release, contact, batter, state(t)->batter props, fullToss, scoop } */
+function delivery(t, D, extraFar = '') {
+  const u = camAt(t, D);
+  let w = farEnd(t, t > D.contact ? 1 : 0) + extraFar;
+  const st = D.state(t);
+  w += player(D.batter, { x: BAT_X, y: BAT_Y, scale: BAT_S, pose: 'bat', stance: 1, t, ...st });
+  // Bunty from behind: run-up, gather, deliver, follow through
+  const run = prog(t, D.start, D.release), bu = prog(t, D.release - .35, D.release + .3);
+  const by = lerp(2240, 1990, easeOut(run)) - Math.abs(Math.sin((t - D.start) * 9)) * 26 * (1 - bu);
+  const away = easeIn(prog(t, D.release + .05, D.release + .45));
+  if (away < 1) w += `<g opacity="${f((1 - away) * 100) / 100}">${player(BUNTY, { x: lerp(720, 1100, away), y: by + away * 120, scale: lerp(1.25, 1.05, run), pose: bu > 0 ? 'bowl' : 'rest', bowl: bu, back: true, t })}</g>`;
+  // the ball
+  if (t > D.release && t < D.contact) {
+    const k = prog(t, D.release, D.contact);
+    const [cx, cy] = batterLocal(D.state(D.contact)), tx = BAT_X + cx * BAT_S, ty = BAT_Y + cy * BAT_S;
+    const rx = 760, ry = 1110;
+    let x, y;
+    if (D.fullToss) { x = lerp(rx, tx, k); y = lerp(ry, ty, k) - Math.sin(Math.PI * k) * 40; }
+    else if (k < .72) { const q = k / .72; x = lerp(rx, 552, q); y = lerp(ry, 1255, q * q); }
+    else { const q = (k - .72) / .28; x = lerp(552, tx, q); y = lerp(1255, ty, q); }
+    w += `<ellipse cx="${f(x)}" cy="${f(Math.max(y, 1150) + 6)}" rx="${f(lerp(14, 5, k))}" ry="${f(lerp(4, 2, k))}" fill="#000" opacity=".25"/>`;
+    for (let i = 1; i <= 4; i++) { const kk = Math.max(0, k - i * .03); const xx = lerp(rx, x, kk / k || 0), yy = lerp(ry, y, kk / k || 0); }
+    w += ball(x, y, lerp(17, 6, k), t * 900);
+  }
+  let o = camWrap(u, w);
+  if (t > D.contact - .02 && t < D.contact + .08) o += burst(540, 1250, 220, 12, '#fff7b0');
+  return o + vignette();
 }
-
+function stateDrive(D, big) {
+  return t => {
+    const lt = t - D.start;
+    if (t < D.release - .55) return { lift: .08 * Math.max(0, Math.sin(lt * 7)), expr: D.expr0, mouth: D.mouth0 };
+    if (t < D.contact - .24) return { lift: prog(t, D.release - .55, D.release - .1), expr: D.expr1, mouth: 'tight' };
+    return { swing: easeOut(prog(t, D.contact - .24, D.contact + (big ? .45 : .35))) * (big ? 1 : .92) + .0001, expr: D.expr1, mouth: t > D.contact ? 'grin' : 'tight' };
+  };
+}
+function stateScoop(D) {
+  return t => {
+    const lt = t - D.start;
+    if (t < D.release - .5) return { lift: .08 * Math.max(0, Math.sin(lt * 7)), expr: 'normal', mouth: 'flat' };
+    if (t < D.release + .15) return { lift: prog(t, D.release - .5, D.release - .1), expr: 'normal', mouth: 'flat' };
+    const kn = easeOut(prog(t, D.release + .15, D.contact - .2));
+    return { scoopKneel: kn, scoop: easeOut(prog(t, D.contact - .12, D.contact + .3)), expr: t > D.contact ? 'happy' : 'normal', mouth: t > D.contact ? 'grin' : 'flat' };
+  };
+}
 /* ---- 0: boss select ---- */
 function sOpen(t) {
   let o = `<rect width="1080" height="1920" fill="url(#menuBg)"/>`;
@@ -122,156 +167,186 @@ function sOpen(t) {
   return o + vignette();
 }
 /* ---- level 1: Gayle ---- */
-function sGayle(t) {
-  const lt = t - T.gayle, HIT = 2.0;
-  const bowl = { start: T.gayle, release: T.gayle + 1.2, arrive: T.gayle + HIT };
-  if (lt > 2.3 && lt < 3.7) {           // space: the moon again
-    const ll = lt - 2.3;
-    let o = `<rect width="1080" height="1920" fill="url(#spaceBg)"/>`;
-    const r = rng(11);
-    for (let i = 0; i < 90; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(r() * 1920)}" r="${f(1 + r() * 3)}" fill="#fff" opacity="${f(.4 + .5 * Math.abs(Math.sin(ll * 3 + i)))}"/>`;
-    const hit = ll > .55;
-    o += `<g transform="translate(${f(620 + (hit ? Math.sin(ll * 40) * 16 * (1 - prog(ll, .55, 1.3)) : 0))},760)"><circle r="270" fill="#f6efd0" ${OL}/>`;
-    [[-120, -80, 40], [90, 110, 55], [140, -140, 28]].forEach(([x, y, rr]) => o += `<circle cx="${x}" cy="${y}" r="${rr}" fill="#cfcab4" stroke="#b5ae94" stroke-width="5"/>`);
-    o += hit ? `<path d="M-106,-46 L-54,6 M-54,-46 L-106,6 M54,-46 L106,6 M106,-46 L54,6" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><ellipse cx="0" cy="90" rx="34" ry="40" fill="#5a1a1a" ${OL}/>`
-             : `<path d="M-120,-20 Q-80,-6 -40,-20 M40,-20 Q80,-6 120,-20" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-30,80 Q0,96 30,80" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
-    o += `</g>`;
-    if (!hit) { const k = prog(ll, 0, .55); o += `<line x1="${f(lerp(-100, 400, k) - 300)}" y1="${f(lerp(1900, 700, k) + 600)}" x2="${f(lerp(-100, 400, k))}" y2="${f(lerp(1900, 700, k))}" stroke="#ff9a2a" stroke-width="40" stroke-linecap="round" opacity=".6" filter="url(#glowFx)"/>` + ball(lerp(-100, 400, k), lerp(1900, 700, k), 60, ll * 900); }
-    else { o += ball(lerp(400, 1250, prog(ll, .55, 1.4)), lerp(700, 1500, prog(ll, .55, 1.4)), 50, ll * 1200); o += `<g transform="translate(560,380) rotate(-8) scale(${f(backOut(prog(ll, .55, .8)) * 100) / 100})">${txt(0, 0, 'NOT AGAIN!!', 120, '#ffd84a')}</g>`; }
-    return o + vignette();
-  }
-  const sw = easeInOut(prog(lt, HIT - .35, HIT + .15));
-  const batting = lt > HIT - .45 && lt < 2.3;
-  const batter = s => player(G_BAT, s);
-  const s = batting ? { x: 540, y: 1840, scale: 1.1, pose: 'swing', swing: sw, expr: 'shades', mouth: lt > HIT ? 'grin' : 'flat', t }
-                    : { x: 540, y: 1840, scale: 1.1, pose: 'lean', expr: lt < 1.0 ? 'yawn' : 'shades', mouth: lt < 1.0 ? 'o' : 'grin', t };
-  let o = `<g transform="${shake(t, lt > HIT && lt < HIT + .3 ? 18 : 0)}">` + deliveryScene(t, batter, s, bowl, lt > HIT ? 1 : 0);
-  o += hitTrail(t, T.gayle + HIT, 600, 1610, 760, -200, .35, 30, 14, true);
+const DG = { start: T.gayle, release: T.gayle + 1.3, contact: T.gayle + 2.0, batter: G_BAT, expr0: 'shades', mouth0: 'o', expr1: 'shades' };
+DG.state = stateDrive(DG, true);
+function tiltUp(t, t0, dur, fire) {     // camera tilts up off the stands into the night sky following the ball
+  const u = easeInOut(prog(t, t0, t0 + dur));
+  let o = `<rect width="1080" height="1920" fill="url(#skyUp)"/>`;
+  const r = rng(5);
+  for (let i = 0; i < 80; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f((r() * 2400 + u * 1400) % 2400 - 300)}" r="${f(1 + r() * 2.5)}" fill="#fff" opacity=".7"/>`;
+  const sy = 1180 + u * 1500;
+  o += `<rect x="0" y="${f(sy)}" width="1080" height="900" fill="#1a1230"/>`;
+  for (let i = 0; i < 260; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(sy + 20 + r() * 700)}" r="11" fill="${['#ff5a5a', '#ffd21f', '#4da3ff', '#fff'][i % 4]}" opacity=".55"/>`;
+  const lx = 870, ly = sy - 260;   // a floodlight tower sweeps past
+  o += `<path d="M${lx - 10},${f(sy)} L${lx - 4},${f(ly)} L${lx + 4},${f(ly)} L${lx + 10},${f(sy)} Z" fill="#2b3350"/><rect x="${lx - 90}" y="${f(ly - 70)}" width="180" height="80" rx="8" fill="#38425f" ${OL}/>`;
+  for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) o += `<circle cx="${lx - 66 + a * 44}" cy="${f(ly - 50 + b * 36)}" r="14" fill="#fffbe0"/>`;
+  o += `<ellipse cx="${lx}" cy="${f(ly - 30)}" rx="300" ry="200" fill="url(#lightGlow)"/>`;
+  const bx = 540 + Math.sin(u * 3) * 40, by = lerp(1500, 700, u);
+  o += `<line x1="${f(bx + 40)}" y1="${f(by + 520)}" x2="${f(bx)}" y2="${f(by)}" stroke="${fire ? '#ff9a2a' : '#fff'}" stroke-width="${fire ? 40 : 14}" stroke-linecap="round" opacity=".6" ${fire ? 'filter="url(#glowFx)"' : ''}/>`;
+  return o + ball(bx, by, lerp(34, 18, u), t * 1400) + vignette();
+}
+function moonHit(t, t0) {
+  const ll = t - t0;
+  let o = `<rect width="1080" height="1920" fill="url(#spaceBg)"/>`;
+  const r = rng(11);
+  for (let i = 0; i < 90; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(r() * 1920)}" r="${f(1 + r() * 3)}" fill="#fff" opacity="${f(.4 + .5 * Math.abs(Math.sin(ll * 3 + i)))}"/>`;
+  const hit = ll > .45;
+  o += `<g transform="translate(${f(620 + (hit ? Math.sin(ll * 40) * 16 * (1 - prog(ll, .45, 1.2)) : 0))},760)"><circle r="270" fill="#f6efd0" ${OL}/>`;
+  [[-120, -80, 40], [90, 110, 55], [140, -140, 28]].forEach(([x, y, rr]) => o += `<circle cx="${x}" cy="${y}" r="${rr}" fill="#cfcab4" stroke="#b5ae94" stroke-width="5"/>`);
+  o += hit ? `<path d="M-106,-46 L-54,6 M-54,-46 L-106,6 M54,-46 L106,6 M106,-46 L54,6" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><ellipse cx="0" cy="90" rx="34" ry="40" fill="#5a1a1a" ${OL}/>`
+           : `<path d="M-120,-20 Q-80,-6 -40,-20 M40,-20 Q80,-6 120,-20" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-30,80 Q0,96 30,80" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
   o += `</g>`;
-  if (lt < 1.0) o += `<text x="720" y="1000" font-family="Inter" font-weight="900" font-size="56" fill="#fff" stroke="${INK}" stroke-width="8" paint-order="stroke">*yawn*</text>`;
-  if (lt > 3.7) {
-    o += caption(['UNIVERSE BOSS', 'DOESN’T RUN.'], t, T.gayle + 3.75, T.c2, { y: CAP_Y, size: 86, accent: '#ffd84a' });
-    o += bubble(800, 640, 380, 120, '"Fetch it, man."', 44, -100, 150, backOut(prog(lt, 4.3, 4.5)));
+  if (!hit) { const k = prog(ll, 0, .45); o += `<line x1="${f(lerp(-100, 400, k) - 300)}" y1="${f(lerp(1900, 700, k) + 600)}" x2="${f(lerp(-100, 400, k))}" y2="${f(lerp(1900, 700, k))}" stroke="#ff9a2a" stroke-width="40" stroke-linecap="round" opacity=".6" filter="url(#glowFx)"/>` + ball(lerp(-100, 400, k), lerp(1900, 700, k), 60, ll * 900); }
+  else { o += ball(lerp(400, 1250, prog(ll, .45, 1.2)), lerp(700, 1500, prog(ll, .45, 1.2)), 50, ll * 1200); o += `<g transform="translate(560,380) rotate(-8) scale(${f(backOut(prog(ll, .45, .7)) * 100) / 100})">${txt(0, 0, 'NOT AGAIN!!', 120, '#ffd84a')}</g>`; }
+  return o + vignette();
+}
+function sGayle(t) {
+  const lt = t - T.gayle;
+  if (t < DG.contact + .05) {
+    let o = delivery(t, DG);
+    if (lt < 1.1) o += `<text x="700" y="880" font-family="Inter" font-weight="900" font-size="56" fill="#fff" stroke="${INK}" stroke-width="8" paint-order="stroke">*yawn*</text>`;
+    return o;
   }
+  if (lt < 2.8) return tiltUp(t, DG.contact + .05, .75, true) + (lt > 2.15 ? `<g transform="translate(540,420) scale(${f(backOut(prog(lt, 2.15, 2.4)) * 100) / 100})">${txt(0, 0, 'SIX!!', 170, '#fff')}</g>` : '');
+  if (lt < 3.7) return moonHit(t, T.gayle + 2.8);
+  let o = bgLayer(nightBg(t, 0)) + player(G_BAT, { x: 540, y: 1860, scale: 1.1, pose: 'lean', expr: 'shades', mouth: 'grin', t });
+  o += caption(['UNIVERSE BOSS', 'DOESN’T RUN.'], t, T.gayle + 3.75, T.c2, { y: CAP_Y, size: 86, accent: '#ffd84a' });
+  o += bubble(800, 640, 380, 120, '"Fetch it, man."', 44, -100, 150, backOut(prog(lt, 4.3, 4.5)));
   return o + vignette();
 }
 /* ---- level 2: ABD ---- */
-function spinWrap(x, ang, svg) { const c = Math.cos(ang); return `<g transform="translate(${x},0) scale(${f((Math.abs(c) < .06 ? .06 * Math.sign(c || 1) : c) * 1000) / 1000},1) translate(${-x},0)">${svg}</g>`; }
+const DA = { start: T.abd, release: T.abd + 1.2, contact: T.abd + 1.95, batter: A_BAT };
+DA.state = stateScoop(DA);
+function overKeeper(t, t0) {          // reverse angle: behind the keeper, the scoop sails over him to the fine-leg stands
+  const u = prog(t, t0, t0 + 1.3);
+  let o = `<rect width="1080" height="1920" fill="url(#skyNight)"/>`;
+  o += `<rect x="0" y="560" width="1080" height="420" fill="#1a1230"/>`;
+  const r = rng(13);
+  for (let i = 0; i < 360; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(580 + r() * 380 + (u > .8 ? Math.sin(t * 20 + i) * 5 : 0))}" r="10" fill="${['#ff5a5a', '#ffd21f', '#4da3ff', '#fff'][i % 4]}" opacity=".6"/>`;
+  o += `<rect x="0" y="960" width="1080" height="960" fill="url(#grassNight)"/>`;
+  o += `<path d="M0,990 L1080,990" stroke="#fff" stroke-width="6" opacity=".8"/>`;   // boundary rope
+  o += player(KEEPER, { x: 540, y: 1960, scale: 1.0, pose: u > .15 ? 'face' : 'keeper', stance: 1, back: true, t });
+  const bx = lerp(520, 640, u), by = lerp(1600, 760, easeOut(u)) - Math.sin(Math.PI * u) * 260, br = lerp(34, 9, u);
+  o += `<path d="M520,1600 Q${f(lerp(520, bx, .5))},${f(Math.min(by, 1100) - 200)} ${f(bx)},${f(by)}" fill="none" stroke="#fff" stroke-width="8" opacity=".5" stroke-dasharray="20 14"/>`;
+  o += ball(bx, by, br, t * 1300);
+  if (u > .1) o += `<g transform="translate(540,330) rotate(-5) scale(${f(backOut(prog(u, .1, .3)) * 100) / 100})">${txt(0, 0, 'THE SCOOP!', 120, '#7fd6ff')}${txt(0, 110, 'OVER THE KEEPER!', 70, '#fff')}</g>`;
+  return o + vignette();
+}
 function sAbd(t) {
-  const lt = t - T.abd, H1 = 1.7, H2 = 3.6;
-  let o;
-  if (lt < 2.6) {
-    const bowl = { start: T.abd, release: T.abd + 1.0, arrive: T.abd + H1, x: 760, y: 1600 };
-    const spin = prog(lt, 1.0, 1.9) * Math.PI * 2;
-    const batter = s => spinWrap(540, spin, player(A_BAT, s));
-    const s = { x: 540, y: 1840, scale: 1.1, pose: 'swing', swing: easeInOut(prog(lt, 1.5, 1.85)), expr: lt > H1 ? 'happy' : 'normal', mouth: 'grin', t };
-    o = `<g transform="${shake(t, lt > H1 && lt < H1 + .3 ? 14 : 0)}">` + deliveryScene(t, batter, s, bowl, lt > H1 ? 1 : 0);
-    if (lt > 1.0 && lt < 1.9) for (let i = 0; i < 3; i++) o += `<ellipse cx="540" cy="${1500 - i * 220}" rx="${f(300 - i * 30)}" ry="40" fill="none" stroke="#fff" stroke-width="8" opacity="${f(.5 - i * .12)}" stroke-dasharray="80 40" transform="rotate(${f(lt * 400)} 540 ${1500 - i * 220})"/>`;
-    o += hitTrail(t, T.abd + H1, 620, 1600, -120, 1980, .5, 30, 40);
-    o += `</g>`;
-    if (lt > 1.0 && lt < 1.9) o += `<g transform="translate(540,700) scale(${f(backOut(prog(lt, 1.0, 1.2)) * 100) / 100})">${txt(0, 0, '360°', 160, '#7fd6ff')}</g>`;
-    if (lt > H1 + .1) o += `<g transform="translate(540,700) rotate(-6) scale(${f(backOut(prog(lt, H1 + .1, H1 + .3)) * 100) / 100})">${txt(0, 0, 'BEHIND HIS BACK?!', 84, '#ffd84a')}</g>`;
-  } else if (lt < 4.6) {
-    const ll = lt - 2.6;
-    const bowl = { start: T.abd + 2.6, release: T.abd + 3.0, arrive: T.abd + H2, x: 560, y: 1560 };
-    const lie = easeOut(prog(ll, .3, .7));
-    const batter = s => `<g transform="rotate(${f(-80 * lie)} 800 1720)">${player(A_BAT, s)}</g>`;
-    const s = { x: 800, y: 1720, scale: lerp(1.0, .72, lie), pose: 'swing', swing: easeInOut(prog(ll, .7, 1.1)), expr: 'happy', mouth: 'grin', t };
-    o = deliveryScene(t, batter, s, bowl, lt > H2 ? 1 : 0);
-    o += hitTrail(t, T.abd + H2, 560, 1560, 1250, -100, .6, 30, 12);
-    if (ll > .5) o += `<text x="540" y="760" font-family="Inter" font-weight="900" font-size="84" text-anchor="middle" fill="#ffd84a" stroke="${INK}" stroke-width="12" paint-order="stroke" transform="rotate(-6 540 760)">...LYING DOWN?!</text>`;
-  } else {
-    const ll = lt - 4.6;
-    o = bgLayer(nightBg(t, 0));
-    // 360° wagon wheel around ABD
-    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + ll * .4, r = 420 * easeOut(clamp(ll / .6));
-      o += `<line x1="540" y1="1420" x2="${f(540 + Math.cos(a) * r)}" y2="${f(1420 + Math.sin(a) * r * .8)}" stroke="${['#ffd84a', '#7fd6ff', '#ff6b6b', '#7ee36f'][i % 4]}" stroke-width="10" stroke-linecap="round" opacity=".75"/>`; }
-    o += player(A_BAT, { x: 540, y: 1860, scale: 1.05, pose: 'rest', bat: true, expr: 'happy', mouth: 'grin', t });
-    o += portrait(BUNTY, { expr: 'scared', mouth: 'roar', open: .7, t }, 230, 1060, 300, 300, '#3a2a6a');
-    o += bubble(540, 620, 940, 140, 'BUNTY: "THAT’S NOT A REAL SHOT!"', 40, -200, 160, backOut(prog(ll, .2, .4)));
-    if (ll > 1.4) o += bubble(780, 860, 400, 120, '"It is now." 😄', 46, -100, 140, backOut(prog(ll, 1.4, 1.6)));
-  }
+  const lt = t - T.abd;
+  if (t < DA.contact + .05) return delivery(t, DA);
+  if (lt < 3.3) return overKeeper(t, DA.contact + .05);
+  const ll = lt - 3.3;
+  let o = bgLayer(nightBg(t, 0));
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + ll * .4, r = 420 * easeOut(clamp(ll / .6));
+    o += `<line x1="540" y1="1420" x2="${f(540 + Math.cos(a) * r)}" y2="${f(1420 + Math.sin(a) * r * .8)}" stroke="${['#ffd84a', '#7fd6ff', '#ff6b6b', '#7ee36f'][i % 4]}" stroke-width="10" stroke-linecap="round" opacity=".75"/>`; }
+  o += txt(540, 1000, '360°', 110, '#7fd6ff');
+  o += player(A_BAT, { x: 540, y: 1860, scale: 1.05, pose: 'rest', bat: true, expr: 'happy', mouth: 'grin', t });
+  o += portrait(BUNTY, { expr: 'scared', mouth: 'roar', open: .7, t }, 230, 1150, 280, 280, '#3a2a6a');
+  o += bubble(540, 620, 940, 140, 'BUNTY: "THAT’S NOT A REAL SHOT!"', 40, -200, 160, backOut(prog(ll, .2, .4)));
+  if (ll > 1.4) o += bubble(780, 860, 400, 120, '"It is now." 😄', 46, -100, 140, backOut(prog(ll, 1.4, 1.6)));
   return o + vignette();
 }
 /* ---- final boss: Kohli ---- */
+const DK = { start: T.kohli + 2.4, release: T.kohli + 3.3, contact: T.kohli + 4.3, batter: K_BAT, expr0: 'angry', mouth0: 'tight', expr1: 'angry', fullToss: true };
+DK.state = stateDrive(DK, false);
+function coverDrive(t, t0) {           // low tracking shot: the ball races along the grass to the rope
+  const u = prog(t, t0, t0 + 1.05);
+  let o = `<rect width="1080" height="1920" fill="url(#skyNight)"/>`;
+  const pan = u * 900;
+  o += `<g transform="translate(${f(pan * .3)},0)"><rect x="-400" y="520" width="1900" height="420" fill="#1a1230"/>`;
+  const r = rng(17);
+  for (let i = 0; i < 420; i++) o += `<circle cx="${f(-400 + r() * 1900)}" cy="${f(540 + r() * 380 + (u > .85 ? Math.sin(t * 20 + i) * 6 : 0))}" r="10" fill="${['#ff5a5a', '#ffd21f', '#4da3ff', '#fff'][i % 4]}" opacity=".6"/>`;
+  o += `</g>`;
+  o += `<rect x="0" y="940" width="1080" height="980" fill="url(#grassNight)"/>`;
+  for (let i = 0; i < 18; i++) { const x = ((i * 140 + pan * 1.6) % 1300) - 110; o += `<line x1="${f(x)}" y1="${1100 + (i % 5) * 160}" x2="${f(x + 260)}" y2="${1100 + (i % 5) * 160}" stroke="#bff0c8" stroke-width="5" opacity=".35"/>`; }
+  // boundary boards + rope arrive from the left
+  const bx = lerp(-700, 60, easeOut(u));
+  o += `<rect x="${f(bx - 900)}" y="900" width="900" height="90" fill="#c8102e" stroke="${INK}" stroke-width="6"/><text x="${f(bx - 450)}" y="962" font-family="Inter" font-weight="900" font-size="54" text-anchor="middle" fill="#fff">FOUR!  FOUR!  FOUR!</text>`;
+  o += `<path d="M${f(bx)},1000 Q${f(bx + 40)},1400 ${f(bx - 10)},1920" fill="none" stroke="#fff" stroke-width="16"/>`;
+  // diving fielder misses
+  const dv = prog(u, .2, .6);
+  o += `<g transform="translate(${f(lerp(900, 520, dv))},${f(1500 - Math.sin(Math.PI * dv) * 160)}) rotate(${f(-70 * dv)})">${player(KEEPER, { x: 0, y: 0, scale: .55, pose: 'wave', expr: 'scared', mouth: 'o', t })}</g>`;
+  const ballX = lerp(1150, bx + 30, easeIn(u)), ballY = 1520 + Math.abs(Math.sin(u * 14)) * -14;
+  o += `<line x1="${f(ballX)}" y1="${f(ballY)}" x2="${f(ballX + 320)}" y2="${f(ballY)}" stroke="#fff" stroke-width="12" opacity=".4" stroke-linecap="round"/>`;
+  o += ball(ballX, ballY, 30, t * 2000);
+  if (u > .85) o += `<g transform="translate(540,420) scale(${f(backOut(prog(u, .85, 1)) * 100) / 100})">${txt(0, 0, 'FOUR!', 180, '#fff')}</g>`;
+  return o + vignette();
+}
+function easeIn(u) { return u * u; }
 function sKohli(t) {
-  const lt = t - T.kohli, BOWL = 2.6, HIT = 3.9;
-  if (lt < BOWL) {   // the stare-down: dolly zoom on Bunty
-    const z = 1 + 1.1 * easeInOut(prog(lt, .9, BOWL));
-    let o = `<g transform="translate(540,1050) scale(${f(z * 1000) / 1000}) translate(-540,-1050)">` + bgLayer(nightBg(t, 0), true) + `</g>`;
-    o += `<rect width="1080" height="1920" fill="#5a0010" opacity="${f(prog(lt, .9, BOWL) * 35) / 100}"/>`;
-    if (lt < .9) {   // Kohli's eyes
-      o = rays(540, 900, t, '#2a0008', '#4a0010', 20);
-      o += `<g transform="translate(540,${f(900 + 738 * 3.3)}) scale(3.3)">${player(K_BAT, { x: 0, y: 0, pose: 'rest', expr: 'angry', mouth: 'tight', noBlink: true, t })}</g>`;
-      o += txt(540, 1560, 'HE HASN’T EVEN HIT A BALL YET.', 54, '#fff');
-      return o + vignette();
-    }
-    const knock = Math.sin(t * 50) * 14;
-    o += `<g transform="translate(${f(Math.sin(t * 70) * 4)},0)">${player(BUNTY, { x: 540, y: 2600, scale: 2.4, pose: 'rest', expr: 'scared', mouth: 'wobble', t })}</g>`;
-    o += sweatDrop(260, 760 + (lt * 200) % 300, 1.4) + sweatDrop(820, 700 + (lt * 260) % 300, 1.2);
-    o += `<g transform="translate(540,1720)"><text x="0" y="0" font-family="Inter" font-weight="900" font-size="64" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="9" paint-order="stroke" transform="rotate(${f(knock * .3)})">*knees knocking*</text></g>`;
+  const lt = t - T.kohli, GO = 6.2;
+  if (lt < .9) {   // Kohli's eyes
+    let o = rays(540, 900, t, '#2a0008', '#4a0010', 20);
+    o += `<g transform="translate(540,${f(900 + 738 * 3.3)}) scale(3.3)">${player(K_BAT, { x: 0, y: 0, pose: 'rest', expr: 'angry', mouth: 'tight', noBlink: true, t })}</g>`;
+    o += txt(540, 1560, 'HE HASN’T EVEN FACED A BALL.', 54, '#fff');
     return o + vignette();
   }
-  const bowl = { start: T.kohli + BOWL, release: T.kohli + BOWL + .35, arrive: T.kohli + HIT, x: 600, y: 1520 };
-  const sw = easeInOut(prog(lt, HIT - .3, HIT + .15));
-  const roar = lt > HIT + .3;
-  const batter = s => (roar ? aura(540, 1840, 1.2, t) : '') + player(K_BAT, s);
-  const s = roar ? { x: 540, y: 1840, scale: 1.1, pose: 'flex', expr: 'angry', mouth: 'roar', open: .9, rage: .7, steam: true, t }
-                 : { x: 540, y: 1840, scale: 1.1, pose: 'swing', swing: sw, expr: 'angry', mouth: 'tight', t };
-  let o = `<g transform="${shake(t, lt > HIT && lt < HIT + .5 ? 20 : 0)}">`;
-  // the full toss floats in slowly (slow-mo)
-  const bowl2 = { ...bowl };
-  o += deliveryScene(t, batter, s, bowl2, lt > HIT ? 1 : 0);
-  o += hitTrail(t, T.kohli + HIT, 600, 1520, 1250, 980, .4, 30, 20);
-  o += `</g>`;
-  if (lt > BOWL + .4 && lt < HIT) o += `<g transform="translate(540,680) rotate(-5) scale(${f(backOut(prog(lt, BOWL + .4, BOWL + .6)) * 100) / 100})">${txt(0, 0, 'FULL TOSS?!', 110, '#ffd84a')}</g>`;
-  if (lt > HIT + .1 && lt < 5.4) o += `<g transform="translate(540,680) scale(${f(backOut(prog(lt, HIT + .1, HIT + .3)) * 100) / 100})">${txt(0, 0, 'FOUR!', 170, '#fff')}</g>`;
-  if (lt > 5.4) {   // GAME OVER
+  if (lt < 2.4) {  // dolly zoom on Bunty
+    const z = 1 + 1.1 * easeInOut(prog(lt, .9, 2.4));
+    let o = `<g transform="translate(540,1050) scale(${f(z * 1000) / 1000}) translate(-540,-1050)">` + bgLayer(nightBg(t, 0), true) + `</g>`;
+    o += `<rect width="1080" height="1920" fill="#5a0010" opacity="${f(prog(lt, .9, 2.4) * 35) / 100}"/>`;
+    o += `<g transform="translate(${f(Math.sin(t * 70) * 4)},0)">${player(BUNTY, { x: 540, y: 2600, scale: 2.4, pose: 'rest', expr: 'scared', mouth: 'wobble', t })}</g>`;
+    o += sweatDrop(260, 760 + (lt * 200) % 300, 1.4) + sweatDrop(820, 700 + (lt * 260) % 300, 1.2);
+    o += `<g transform="translate(540,1720)"><text x="0" y="0" font-family="Inter" font-weight="900" font-size="64" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="9" paint-order="stroke" transform="rotate(${f(Math.sin(t * 50) * 4)})">*knees knocking*</text></g>`;
+    return o + vignette();
+  }
+  if (t < DK.contact + .05) {
+    let o = delivery(t, DK);
+    if (t > DK.release + .2) o += `<g transform="translate(540,420) rotate(-5) scale(${f(backOut(prog(t, DK.release + .2, DK.release + .4)) * 100) / 100})">${txt(0, 0, 'FULL TOSS?!', 110, '#ffd84a')}</g>`;
+    if (t > DK.release) o += `<text x="60" y="300" font-family="${MONO}" font-weight="800" font-size="40" fill="#fff" opacity=".85">SLOW-MO ▸</text>`;
+    return o;
+  }
+  if (lt < 5.4) return coverDrive(t, DK.contact + .05);
+  let o = `<g transform="${shake(t, lt < 5.7 ? 14 : 4)}">` + nightBg(t, 1) + aura(540, 1840, 1.2, t) + player(K_BAT, { x: 540, y: 1840, scale: 1.1, pose: 'flex', expr: 'angry', mouth: 'roar', open: .9, rage: .7, steam: true, t }) + `</g>`;
+  if (lt > GO) {
     o = `<g filter="url(#gray)">${o}</g><rect width="1080" height="1920" fill="#000" opacity=".55"/>`;
     for (let i = 0; i < 40; i++) o += `<rect x="0" y="${i * 48}" width="1080" height="3" fill="#000" opacity=".35"/>`;
-    const s2 = backOut(prog(lt, 5.4, 5.7));
+    const s2 = backOut(prog(lt, GO, GO + .3));
     o += `<g transform="translate(540,900) scale(${f(s2 * 100) / 100})"><text x="0" y="0" font-family="${MONO}" font-weight="800" font-size="150" text-anchor="middle" fill="#ff3b3b" stroke="${INK}" stroke-width="14" paint-order="stroke">GAME</text><text x="0" y="160" font-family="${MONO}" font-weight="800" font-size="150" text-anchor="middle" fill="#ff3b3b" stroke="${INK}" stroke-width="14" paint-order="stroke">OVER</text></g>`;
-    if (lt > 6.0) o += `<text x="540" y="1250" font-family="${MONO}" font-weight="800" font-size="44" text-anchor="middle" fill="#fff" opacity="${Math.floor(t * 3) % 2 ? 1 : .3}">CONTINUE? 10... 9...</text>`;
   }
   return o + vignette();
 }
-/* ---- the clinic ---- */
-function clinic(t) {
-  let o = `<rect width="1080" height="1920" fill="url(#clinicWall)"/>`;
-  o += `<rect x="0" y="1300" width="1080" height="620" fill="#cfe6e2"/><path d="M0,1300 L1080,1300" stroke="#9cc8c0" stroke-width="10"/>`;
-  o += `<g transform="translate(880,330)"><circle r="80" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M-20,-55 L20,-55 L20,-20 L55,-20 L55,20 L20,20 L20,55 L-20,55 L-20,20 L-55,20 L-55,-20 L-20,-20 Z" fill="#e0202e"/></g>`;
-  return o;
-}
-function legsUp(x, baseY, trousers, t, k = 1) {
-  if (k <= 0) return '';
-  const tw = Math.sin(t * 26) * 8; let o = '';
-  [-1, 1].forEach(side => {
-    const lx = x + side * 34 * k, top = baseY - 300 * k + (side > 0 ? tw : -tw);
-    o += `<path d="M${f(lx - 26 * k)},${baseY} L${f(lx - 22 * k)},${f(top)} L${f(lx + 22 * k)},${f(top)} L${f(lx + 26 * k)},${baseY} Z" fill="${trousers}" stroke="${INK}" stroke-width="6"/>`;
-    o += `<g transform="translate(${f(lx)},${f(top + 6 * k)}) rotate(${180 + side * 12}) scale(${f(k * 100) / 100})">${shoeSvg(0, side, '#3ee0b0')}</g>`;
-  });
-  return o;
-}
-function sClinic(t) {
-  const lt = t - T.clinic, DOOR = 3.6, FAINT = 5.0;
-  let o = bgLayer(clinic(t));
-  // the door, opening onto the trio
-  const open = easeOut(prog(lt, DOOR, DOOR + .4));
-  o += `<rect x="640" y="560" width="380" height="740" fill="#1a1030"/>`;
-  if (open > 0) {
-    o += `<g clip-path="url(#doorClip)">${player(GAYLE, { x: 720, y: 1310, scale: .5, pose: 'lean', expr: 'shades', mouth: 'grin', t })}${player(RCBK, { x: 830, y: 1310, scale: .5, pose: 'rest', bat: true, expr: 'angry', mouth: 'tight', t })}${player(ABD, { x: 940, y: 1310, scale: .5, pose: 'wave', expr: 'happy', mouth: 'grin', t })}</g>`;
+/* ---- bonus level: all three at once ---- */
+function sBonus(t) {
+  const lt = t - T.bonus;
+  if (lt < .9) {      // CONTINUE? -> YES
+    let o = `<rect width="1080" height="1920" fill="#050208"/>`;
+    for (let i = 0; i < 40; i++) o += `<rect x="0" y="${i * 48}" width="1080" height="3" fill="#fff" opacity=".04"/>`;
+    o += `<text x="540" y="860" font-family="${MONO}" font-weight="800" font-size="96" text-anchor="middle" fill="#fff">CONTINUE?</text>`;
+    const yes = lt > .45;
+    o += `<text x="380" y="1040" font-family="${MONO}" font-weight="800" font-size="80" text-anchor="middle" fill="${yes ? '#3ee08a' : '#777'}">${yes ? '▶ ' : ''}YES</text><text x="720" y="1040" font-family="${MONO}" font-weight="800" font-size="80" text-anchor="middle" fill="#777">NO</text>`;
+    return o;
   }
-  o += `<g transform="translate(640,0) scale(${f((1 - open * .85) * 1000) / 1000},1) translate(-640,0)"><rect x="640" y="560" width="380" height="740" fill="#9b6a3c" stroke="${INK}" stroke-width="8"/><circle cx="990" cy="950" r="16" fill="#ffd84a" stroke="${INK}" stroke-width="5"/></g>`;
-  if (lt < FAINT) o += player(BUNTY, { x: 290, y: 1840, scale: 1.0, pose: lt > DOOR + .3 ? 'face' : 'rest', expr: lt > DOOR + .3 ? 'scared' : 'normal', mouth: lt > DOOR + .3 ? 'roar' : 'flat', open: .8, talk: lt > 1.6 && lt < 2.6, t });
-  else { o += legsUp(290, 1840, BUNTY.trousers, t, easeOut(prog(lt, FAINT, FAINT + .2))); o += `<g transform="translate(290,1300) rotate(-6) scale(${f(backOut(prog(lt, FAINT + .1, FAINT + .3)) * 100) / 100})">${txt(0, 0, '*THUD*', 110, '#fff')}</g>`; }
-  o += player(DOCTOR, { x: 560, y: 1840, scale: .85, pose: 'rest', expr: 'normal', mouth: 'smile', talk: (lt > .3 && lt < 1.3) || (lt > 2.7 && lt < 3.6), look: -1, t });
-  if (lt > .2 && lt < 1.6) {
-    const s = lerp(1.6, 1, easeOut(prog(lt, .2, .35)));
-    o += `<g transform="translate(540,600) rotate(-6) scale(${f(s * 100) / 100})"><rect x="-460" y="-120" width="920" height="240" rx="20" fill="#fff" stroke="#e0202e" stroke-width="14"/><text x="0" y="-30" font-family="Inter" font-weight="900" font-size="48" text-anchor="middle" fill="#e0202e" letter-spacing="6">DIAGNOSIS:</text><text x="0" y="70" font-family="Inter" font-weight="900" font-size="62" text-anchor="middle" fill="#e0202e">RCB TOP-ORDER TRAUMA</text></g>`;
+  if (lt < 2.1) {     // bonus card
+    const u = prog(lt, .9, 2.1);
+    let o = `<rect width="1080" height="1920" fill="#14082e"/>`;
+    for (let i = 0; i < 14; i++) o += `<path d="M${-400 + i * 140 + u * 300},0 l90,0 l-600,1920 l-90,0 Z" fill="#ffd84a" opacity=".25"/>`;
+    o += `<g transform="translate(540,820) scale(${f(backOut(clamp(u * 3)) * 100) / 100})"><text x="0" y="0" font-family="${MONO}" font-weight="800" font-size="72" text-anchor="middle" fill="#ffd84a">BONUS LEVEL</text><text x="0" y="130" font-family="Inter" font-weight="900" font-size="92" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="12" paint-order="stroke">ALL THREE</text><text x="0" y="240" font-family="Inter" font-weight="900" font-size="92" text-anchor="middle" fill="#ff3b3b" stroke="${INK}" stroke-width="12" paint-order="stroke">AT ONCE</text></g>`;
+    return o + vignette();
   }
-  if (lt > 1.6 && lt < 2.7) o += bubble(380, 620, 640, 140, '"At least it’s over, Doc..."', 42, -60, 160, backOut(prog(lt, 1.6, 1.8)));
-  if (lt > 2.7 && lt < 3.7) o += bubble(560, 620, 760, 140, '"Next match... they bat TOGETHER."', 40, 0, 160, backOut(prog(lt, 2.7, 2.9)));
-  if (lt > DOOR + .5) o += bubble(720, 420, 380, 120, 'KOHLI: "Nets?"', 44, 80, 140, backOut(prog(lt, DOOR + .5, DOOR + .7)));
+  // behind Bunty: the trio waits at the crease; he drops the ball and runs
+  const ll = lt - 2.1, DROP = 1.2, TURN = 1.5, RUN = 1.7;
+  const push = 1 + .25 * easeInOut(prog(ll, 0, DROP));
+  let w = nightBg(t, 0);
+  [[G_BAT, 440, { expr: 'shades', mouth: 'grin' }], [K_BAT, 560, { expr: 'angry', mouth: 'tight' }], [A_BAT, 680, { expr: 'happy', mouth: 'grin' }]].forEach(([p, x, ex]) =>
+    w += player(p, { x, y: 1262, scale: .4, pose: 'bat', stance: 1, lift: .1 * Math.max(0, Math.sin(t * 7 + x)), t, ...ex }));
+  let o = `<g transform="translate(540,1150) scale(${f(push * 1000) / 1000}) translate(-540,-1150)">${w}</g>`;
+  if (ll < TURN) {
+    o += player(BUNTY, { x: 600, y: 1990, scale: 1.05, pose: 'rest', back: true, t: t * 3 });
+    if (ll > DROP) { const k = prog(ll, DROP, DROP + .35); o += ball(700, lerp(1560, 1960, k * k) - (k > .9 ? Math.sin((k - .9) * 30) * 20 : 0), 18, 0); o += txt(820, 1500, '*clonk*', 50, '#fff'); }
+  } else {
+    const k = easeIn(prog(ll, RUN, RUN + .7));
+    if (k < 1) {
+      o += player(BUNTY, { x: lerp(600, 760, k), y: lerp(1990, 3400, k) - Math.abs(Math.sin(ll * 14)) * 40, scale: lerp(1.05, 3.2, k), pose: 'face', expr: 'scared', mouth: 'roar', open: .9, t });
+      for (let i = 0; i < 6; i++) o += `<circle cx="${f(600 + (i - 3) * 60)}" cy="${f(1990 - i * 10)}" r="${f(30 + k * 60)}" fill="#c9b79a" opacity="${f((1 - k) * 60) / 100}"/>`;
+    }
+    if (ll < RUN + .2) o += txt(600, 1000, '!!!', 140, '#ffd84a');
+  }
+  if (ll > RUN + .7) {
+    o += `<rect x="60" y="1460" width="960" height="150" rx="18" fill="#000" opacity=".7"/>`;
+    o += `<text x="540" y="1555" font-family="${MONO}" font-weight="800" font-size="50" text-anchor="middle" fill="#ffd84a">BUNTY HAS LEFT THE GAME.</text>`;
+  }
   return o + vignette();
 }
 /* ---- end card ---- */
@@ -299,12 +374,13 @@ const DEFS = () => `<defs>${fxDefs()}
   <linearGradient id="menuBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0b3a"/><stop offset="1" stop-color="#4a0f3a"/></linearGradient>
   <linearGradient id="spaceBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0628"/><stop offset=".6" stop-color="#3a1666"/><stop offset="1" stop-color="#ff7a59"/></linearGradient>
   <linearGradient id="clinicWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f6f3"/><stop offset="1" stop-color="#bfe3dc"/></linearGradient>
+  <linearGradient id="skyUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03030f"/><stop offset="1" stop-color="#22184a"/></linearGradient>
   <clipPath id="doorClip"><rect x="640" y="560" width="380" height="740"/></clipPath>
   <filter id="gray"><feColorMatrix type="saturate" values="0"/></filter>
 </defs>`;
 function overlay(t) {
   let a = 0;
-  [T.c1, T.gayle, T.gayle + 2.3, T.gayle + 3.7, T.c2, T.abd, T.abd + 2.6, T.abd + 4.6, T.c3, T.kohli + .9, T.kohli + 2.6, T.clinic, T.end].forEach(c => { if (t >= c && t < c + .14) a = Math.max(a, 1 - prog(t, c, c + .14)); });
+  [T.c1, T.gayle, T.gayle + 2.05, T.gayle + 2.8, T.gayle + 3.7, T.c2, T.abd, T.abd + 2.0, T.abd + 3.3, T.c3, T.kohli + .9, T.kohli + 2.4, T.kohli + 4.35, T.kohli + 5.4, T.bonus + 2.1, T.end].forEach(c => { if (t >= c && t < c + .14) a = Math.max(a, 1 - prog(t, c, c + .14)); });
   let o = a > 0 ? `<rect width="1080" height="1920" fill="#fff" opacity="${f(a * 100) / 100}"/>` : '';
   if (t > DURATION - .3) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .3, DURATION) * 100) / 100}"/>`;
   if (t < T.end) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;
@@ -318,10 +394,10 @@ function renderFrame(t) {
   else if (t < T.abd) b = levelCard(t, T.c2, 'LEVEL 2', 'MR. 360', ABD, 'SHOTS THAT DON’T EXIST (YET)', '#061a2e', '#2fb7ff');
   else if (t < T.c3) b = sAbd(t);
   else if (t < T.kohli) b = levelCard(t, T.c3, 'FINAL BOSS', 'THE CHASE MASTER', RCBK, '973 RUNS IN ONE SEASON (2016)', '#2a0008', '#ff3b3b');
-  else if (t < T.clinic) b = sKohli(t);
-  else if (t < T.end) b = sClinic(t);
+  else if (t < T.bonus) b = sKohli(t);
+  else if (t < T.end) b = sBonus(t);
   else b = sEnd(t);
-  const impact = [T.gayle + 2.0, T.abd + 1.7, T.kohli + 3.9].some(h => t >= h && t < h + .07);
+  const impact = [T.gayle + 2.0, T.abd + 1.95, T.kohli + 4.3].some(h => t >= h && t < h + .07);
   if (impact) b = `<g filter="url(#invert)">${b}</g>`;
   const body = b + hud(t) + overlay(t);
   document.getElementById('stage').innerHTML = DEFS() + body;

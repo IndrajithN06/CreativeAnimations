@@ -5,7 +5,7 @@ Original and fully synthesized (no samples), stereo with convolution reverb.
   Level 1  Gayle   : reggae one-drop: organ skank, deep bass, steel pan, G minor, 84 bpm
   Level 2  ABD     : swung jazz-funk: FM electric piano, walking bass, brushes, F major, 104 bpm
   Final    Kohli   : epic: taiko, brass stabs, choir pad, shepard riser, D minor, 120 bpm
-  Clinic           : the menu theme as a slow music box
+  Bonus level      : chiptune stings, tense taiko, Bunty runs away
 """
 import sys, wave
 import numpy as np
@@ -14,7 +14,7 @@ SR, DUR = 44100, 38.0
 N = int(SR * DUR)
 rng = np.random.default_rng(9)
 L = np.zeros(N); R = np.zeros(N)
-T = dict(open=0, c1=3.2, gayle=4.6, c2=11.2, abd=12.6, c3=19.6, kohli=21.2, clinic=28.4, end=34.6)
+T = dict(open=0, c1=3.2, gayle=4.6, c2=11.2, abd=12.6, c3=19.6, kohli=21.2, bonus=29.0, end=34.6)
 
 
 def tv(d): return np.arange(max(1, int(d * SR))) / SR
@@ -191,13 +191,25 @@ def reggae(start, end, vol=1.0, melody=True):
             if m: add(bass(m - 12, GB * .48, 1.5), t0 + k * GB / 2, .9 * vol)
         if melody and b in (0, 1, 3): add(steelpan(PAN[(beat * 7 // 4) % 12], 1.0), t0 + (GB / 2 if b == 3 else 0), .9 * vol, .35)
         beat += 1; t0 += GB
+def footsteps(t0, t1, gap=.19, g=.5):
+    t = t0; k = 0
+    while t < t1: add(thud() * .5, t, g * (.6 + .4 * (t - t0) / max(.01, t1 - t0)), -.15 if k % 2 else .15); t += gap * (1 - .25 * (t - t0) / max(.01, t1 - t0)); k += 1
+def pitch_bounce():
+    a = thud() * .3; c = clack() * 1.2; a[:len(c)] += c; return a
+def scoop_tick():
+    t = tv(.25); return np.sin(2 * np.pi * 1300 * t) * np.exp(-t * 40) * .6 + noise(.25) * np.exp(-t * 70) * .5
+def rise(d):
+    t = tv(d); n = noise(d); b = smooth(n, 5) - smooth(n, 40); return b * (t / d) ** 1.5 * 2.4
 add(slurp_yawn(), G + .05, .8)
-reggae(G, G + 2.3, .9)
-add(crack(), G + 2.0, 1.1); add(crowd(1.0), G + 2.05, .45)
-# space: drift + bonk
-add(pad([55, 62, 70], 1.6), G + 2.3, .7)
-add(gliss(200, 2400, .55, 'sine'), G + 2.3, .5)
-add(bonk(), G + 2.85, .9); add(stamp(), G + 2.85, .6)
+reggae(G, G + 2.05, .85)
+footsteps(G + .1, G + 1.3)
+add(pitch_bounce(), G + 1.3 + .7 * .72, .8, .1)
+add(crack(), G + 2.0, 1.2); add(boom(.8), G + 2.0, .5)
+add(rise(.75), G + 2.05, .9); add(crowd(1.6), G + 2.05, .6)                     # camera tilts up after the six
+add(brass([67, 71, 74], .5), G + 2.15, .7)
+add(pad([55, 62, 70], 1.0), G + 2.8, .7)                                           # space
+add(gliss(200, 2400, .45, 'sine'), G + 2.8, .5)
+add(bonk(), G + 3.25, .9); add(stamp(), G + 3.25, .6)
 reggae(G + 3.7, T['c2'] - .05, 1.0)
 add(pop(), G + 4.3, .5)
 
@@ -217,47 +229,50 @@ def jazz(start, end, vol=1.0):
             for k, m in enumerate(A_CH[bar % 4]): add(rhodes(m, AB * 1.6), t0 + AB * (SW if b == 2 else 0) + k * .012, .55 * vol, -.35 + k * .2)
         beat += 1; t0 += AB
 jazz(A, T['c3'] - .05, 1.0)
-sig, lfo = spin_whoosh(.9)
-for k in range(3):                                                    # 360° spin: whoosh circling L<->R
-    seg = sig[k * len(sig) // 3:(k + 1) * len(sig) // 3]; add(seg, A + 1.0 + k * .3, .8, float(np.sin(k * 2.1)))
-add(crack(), A + 1.7, 1.0); add(crowd(.9), A + 1.75, .4)
-add(gliss(900, 300, .4, 'sine'), A + 2.9, .4)                         # lies down
-add(crack(), A + 3.6, 1.0); add(crowd(1.0), A + 3.65, .4)
-add(pop(), A + 4.8, .5)
-add(badumtss(), A + 6.0, .9)                                          # "It is now."
+footsteps(A + .1, A + 1.2, .19, .45)
+add(pitch_bounce(), A + 1.2 + .75 * .72, .8, .1)
+add(gliss(600, 250, .35, 'sine'), A + 1.4, .35)                                    # drops to one knee
+add(scoop_tick(), A + 1.95, 1.0)
+add(rise(1.2), A + 2.0, .8, .3); add(crowd(1.5), A + 2.2, .55)
+add(pop(), A + 3.5, .5)
+add(badumtss(), A + 4.7, .9)                                                       # "It is now."
 
 # ---- FINAL BOSS: KOHLI (epic, D minor) ----
 K = T['kohli']
 add(taiko(1.4), K, 1.0); add(brass([38, 45, 50], 1.0, .6), K, .9); add(choir([50, 57, 62], 1.0), K, .9)
-add(shepard(1.7), K + .9, .8)                                         # dolly-zoom riser
-for k in range(4): add(heartbeat(), K + .9 + k * .42, .7)
-for k in range(10): add(clack(), K + 1.0 + k * .16, .6, -.3 if k % 2 else .3)   # knees knocking
-rv = whoosh(1.3)[::-1]; add(rv, K + 2.6, .7)                          # slow-mo full toss
-add(gliss(300, 180, 1.3, 'sine'), K + 2.6, .35)
-add(crack(), K + 3.9, 1.2); add(boom(1.4), K + 3.9, .8); add(crowd(1.6), K + 3.95, .6)
-KB = .5
-for k in range(6):                                                    # taiko + brass battle hits
-    tt = K + 4.2 + k * KB / 2
+add(shepard(1.5), K + .9, .8)                                         # dolly-zoom riser
+for k in range(4): add(heartbeat(), K + .9 + k * .38, .7)
+for k in range(9): add(clack(), K + 1.0 + k * .15, .6, -.3 if k % 2 else .3)   # knees knocking
+footsteps(K + 2.5, K + 3.3, .2, .45)
+rv = whoosh(1.0)[::-1]; add(rv, K + 3.3, .7)                          # slow-mo full toss
+add(gliss(300, 180, 1.0, 'sine'), K + 3.3, .35)
+for k in range(5): add(heartbeat() * .5, K + 3.35 + k * .2, .45)
+add(crack(), K + 4.3, 1.2); add(boom(1.2), K + 4.3, .7)
+n = noise(1.05); roll = (smooth(n, 30) - smooth(n, 200)) * 3 * np.linspace(.6, 1, len(n))   # ball racing over the grass
+add(roll, K + 4.35, .6, -.3); add(crowd(2.2), K + 4.4, .65)
+add(whoosh(.4), K + 4.6, .5, .5); add(thud(), K + 4.75, .5)                        # fielder dives
+add(pop(), K + 5.25, .6)
+for k in range(6):                                                    # taiko + brass battle hits (Kohli roars)
+    tt = K + 5.4 + k * .25
     add(taiko(.9 if k % 2 == 0 else .6), tt, .9, -.3 if k % 2 else .3)
-    if k % 2 == 0: add(brass([50, 53, 57, 62] if k < 4 else [48, 52, 55, 60], .35), tt, .7)
-add(choir([50, 57, 62, 65], 1.4), K + 4.2, 1.0)
-GO = K + 5.4                                                          # GAME OVER jingle (chiptune, descending)
+    if k % 2 == 0: add(brass([50, 53, 57, 62], .35), tt, .7)
+add(choir([50, 57, 62, 65], 1.0), K + 5.4, 1.0)
+GO = K + 6.2                                                          # GAME OVER jingle (chiptune, descending)
 for k, m in enumerate((72, 71, 70, 69, 67, 64, 60)):
-    add(square(m, .22 if k < 6 else .7, .5, .22), GO + .1 + k * .2, 1)
-for k in range(4): add(blip(84, .06), GO + 1.6 + k * .33, .5)        # continue countdown
+    add(square(m, .2 if k < 6 else .5, .5, .22), GO + .05 + k * .17, 1)
 
-# ---- CLINIC: the menu theme as a slow music box ----
-C = T['clinic']
-add(stamp(), C + .2, .9)
-for k, m in enumerate(MENU_MEL[:12]):
-    add(musicbox(m - 12 if k % 4 == 3 else m, 1.6), C + .6 + k * .3, .8, -.3 + .6 * (k % 3) / 2)
-add(pad([48, 55, 63], 3.0), C + .3, .5)
-add(pop(), C + 1.6, .4); add(pop(), C + 2.7, .4)
-add(creak(), C + 3.6, .7)
-add(brass([50, 53, 56], .6), C + 3.9, .5)                             # ominous sting at the door
-add(pop(), C + 4.1, .45)
-add(slide_whistle(.35), C + 4.95, .6)
-for d in (.15, .2): add(thud(), C + 5.0 + d, .9)
+# ---- BONUS LEVEL ----
+B = T['bonus']
+add(blip(72, .08), B + .05, .5); add(blip(76, .08), B + .5, .5); add(blip(84, .14), B + .58, .5)   # CONTINUE? -> YES
+for k, m in enumerate((60, 64, 67, 72, 76, 79, 84)): add(square(m, .1, .25, .2), B + .9 + k * .07, 1, -.3 + k * .1)
+add(boom(1.0), B + 1.0, .7); add(brass([60, 64, 67, 72], .5), B + 1.0, .7)
+add(pad([48, 51, 55], 1.4), B + 2.1, .6)
+for k in range(3): add(taiko(.6), B + 2.15 + k * .38, .7)
+add(clack() * 1.5, B + 3.3, .9); add(clack(), B + 3.5, .5)                          # the ball drops
+add(brass([49, 52, 55], .4), B + 3.6, .8); add(gliss(1600, 300, .3), B + 3.6, .5)  # "!!!"
+footsteps(B + 3.8, B + 4.5, .1, .7)
+add(whoosh(.6), B + 4.0, .9, .4)
+for k, m in enumerate((72, 67, 64, 60, 55)): add(blip(m, .1, .5), B + 4.6 + k * .1, .5)   # "left the game"
 
 # ---- END CARD: menu theme reprise, brighter ----
 menu_theme(T['end'], DUR - .3, .9, 1.3)

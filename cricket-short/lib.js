@@ -342,14 +342,32 @@ function travHead(p, s, skin) {
 /* ---------- Chris Gayle caricature ----------
    tall, shaved head, neat goatee + thin moustache, dark shades,
    big laid-back grin, gold chain. */
+function gayleLocs(p, s) {             // long twisted locks hanging behind the head
+  const hc = p.hairColor, sw = Math.sin((s.t || 0) * 2.4) * 5;
+  let o = '';
+  for (let i = 0; i < 13; i++) {
+    const x0 = -100 + i * 16.6, len = 300 + (i % 3) * 30 - Math.abs(i - 6) * 6, x1 = x0 * 1.35 + sw * (i % 2 ? 1 : -1);
+    const d = `M${f(x0)},-860 Q${f(x0 * 1.25)},${f(-860 + len * .5)} ${f(x1)},${f(-860 + len)}`;
+    o += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="30" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${hc}" stroke-width="20" stroke-linecap="round"/>`;
+    o += `<path d="${d}" fill="none" stroke="#4a3426" stroke-width="20" stroke-linecap="round" stroke-dasharray="6 12"/>`;
+  }
+  return o;
+}
 function gayleHead(p, s, skin) {
   const hc = p.hairColor, m = s.mouth || 'grin', e = s.expr || 'shades';
   const open = m === 'roar' ? (s.open == null ? 1 : s.open) : 0, ch = open * 50;
   let o = '';
   o += `<ellipse cx="-100" cy="-724" rx="17" ry="28" fill="${skin}" ${OL}/><ellipse cx="100" cy="-724" rx="17" ry="28" fill="${skin}" ${OL}/>`;
   o += `<path d="M-96,-780 Q-102,-690 -84,-636 Q-56,${-584 + ch} 0,${-572 + ch} Q56,${-584 + ch} 84,-636 Q102,-690 96,-780 Q92,-900 0,-908 Q-92,-900 -96,-780 Z" fill="${skin}" ${OL}/>`;
-  o += `<ellipse cx="-30" cy="-872" rx="34" ry="14" fill="#ffffff" opacity=".22" transform="rotate(-16 -30 -872)"/>`;          // shaved-head shine
-  o += `<path d="M-94,-812 Q0,-846 94,-812" fill="none" stroke="${hc}" stroke-width="6" opacity=".35"/>`;                      // faint hairline
+  if (p.locs) {                          // hair gathered on top with lock roots, two locks falling in front of the ears
+    o += `<path d="M-100,-770 Q-108,-912 0,-922 Q108,-912 100,-770 Q92,-830 50,-846 Q0,-836 -50,-846 Q-92,-830 -100,-770 Z" fill="${hc}" ${OL}/>`;
+    for (let i = 0; i < 7; i++) { const x = -78 + i * 26; o += `<path d="M${x},-850 q8,-24 0,-52" fill="none" stroke="#4a3426" stroke-width="6" stroke-linecap="round" stroke-dasharray="5 7"/>`; }
+    [-1, 1].forEach(sd => { const d = `M${sd * 96},-800 Q${sd * 116},-700 ${sd * 108},-600`;
+      o += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${hc}" stroke-width="18" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#4a3426" stroke-width="18" stroke-dasharray="6 12"/>`; });
+  } else {
+    o += `<ellipse cx="-30" cy="-872" rx="34" ry="14" fill="#ffffff" opacity=".22" transform="rotate(-16 -30 -872)"/>`;
+    o += `<path d="M-94,-812 Q0,-846 94,-812" fill="none" stroke="${hc}" stroke-width="6" opacity=".35"/>`;
+  }
   // goatee + thin moustache
   o += `<path d="M-30,${-616 + ch} Q0,${-590 + ch} 30,${-616 + ch} L24,${-572 + ch} Q0,${-556 + ch} -24,${-572 + ch} Z" fill="${hc}" ${OL}/>`;
   if (open > 0) {
@@ -555,7 +573,19 @@ function player(p, s) {
   const j = p.jersey, j2 = p.jersey2;
   const bob = Math.sin((s.t || 0) * 4) * 4 + (rage ? Math.sin((s.t || 0) * 60) * 5 * rage : 0);
   let o = `<ellipse cx="0" cy="-4" rx="120" ry="18" fill="#000" opacity=".18"/>`;
-  if (s.kneel) {
+  if (s.stance) {                        // side-on batting stance: knees bent, wide base, pads on
+    const pad = p.pads !== false, sc = s.scoopKneel || 0;
+    const legs = sc > 0
+      ? [[[-40, lerp(-300, -170, sc)], [lerp(-110, -150, sc), lerp(-175, -150, sc)], [lerp(-130, -170, sc), -14]],
+         [[40, lerp(-300, -170, sc)], [lerp(80, 60, sc), lerp(-165, -28, sc)], [lerp(100, 210, sc), -14]]]
+      : [[[-40, -300], [-112, -172], [-132, -14]], [[40, -300], [84, -166], [102, -14]]];
+    legs.forEach(([hip, knee, foot], i) => {
+      o += limb([hip, knee], 60, p.trousers);
+      o += limb([[lerp(hip[0], knee[0], .82), lerp(hip[1], knee[1], .82)], knee, [foot[0], foot[1] - 26]], pad ? 58 : 46, pad ? '#fbfbfb' : p.trousers);
+      if (pad) o += `<path d="M${f(knee[0] - 16)},${f(knee[1] + 10)} L${f(foot[0] - 16)},${f(foot[1] - 40)} M${f(knee[0] + 4)},${f(knee[1] + 12)} L${f(foot[0] + 4)},${f(foot[1] - 40)}" stroke="#d6d6d6" stroke-width="4"/>`;
+      o += `<g transform="translate(${f(foot[0])},${f(foot[1] + 2)}) scale(.95)">${shoeSvg(0, i ? 1 : -1, j2).replace('translate(0,-12)', 'translate(0,0)')}</g>`;
+    });
+  } else if (s.kneel) {
     o += `<path d="M-84,-140 L84,-140 L96,-16 Q60,0 4,-16 Q-60,0 -96,-16 Z" fill="${p.trousers}" ${OL}/><ellipse cx="-50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/><ellipse cx="50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/>`;
   } else {
   if (p.pads) {
@@ -568,10 +598,10 @@ function player(p, s) {
   }
   o += shoeSvg(-40, -1, j2) + shoeSvg(40, 1, j2);
   }
-  o += `<g transform="translate(0,${f(bob + (s.kneel ? 250 : 0))})">`;
+  o += `<g transform="translate(0,${f(bob + (s.kneel ? 250 : 0) + (s.stance ? 44 + 130 * (s.scoopKneel || 0) : 0))})">`;
   o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
   const sh = { l: [-90, -548], r: [90, -548] };
-  const POSE_HAND = { bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
+  const POSE_HAND = { bat: 'grip', bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
                       wave: 'open', face: 'open', scratch: 'open', keeper: 'open', stump: 'open', rest: 'relax', chai: 'relax', thumb: 'relax', paddle: 'relax', hammer: 'relax' };
   let lastArm = null;
   const hand = (x, y, r = 28, type) => {
@@ -661,6 +691,23 @@ function player(p, s) {
     front += arm(sh.l, [-170, -560 + 80 * u], [-150 + 120 * u, -650 + 260 * u]) + hand(-150 + 120 * u, -660 + 260 * u, 28, 'open');
     props += limb([sh.r, [ex, ey]], 52, j) + limb([[ex, ey], [hx, hy]], 32, skin) + hand(hx, hy, 28, u < .55 ? 'grip' : 'open');
     if (u < .55) props += ball(hx + 8, hy - 18, 15, 0);
+  } else if (pose === 'bat') {           // s.lift 0..1, then s.swing 0..1 (drive arc) or s.scoop 0..1
+    let hx, hy, ang;
+    if (s.scoop != null) {
+      const u = s.scoop; hx = lerp(-40, -20, u); hy = lerp(-470, -540, u); ang = lerp(-70, -150, easeInOut(u));
+    } else if (s.swing > 0) {
+      const u = s.swing; hx = 110 - 220 * u; hy = -540 + 120 * Math.sin(Math.PI * u); ang = -160 + 290 * u;
+    } else {
+      const u = easeInOut(s.lift || 0); hx = lerp(60, 120, u); hy = lerp(-420, -610, u); ang = lerp(-24, -152, u);
+    }
+    const dx = -Math.sin(ang * Math.PI / 180), dy = Math.cos(ang * Math.PI / 180);
+    const h2x = hx + dx * 34, h2y = hy + dy * 34;
+    const behind = s.scoop == null && Math.cos(ang * Math.PI / 180) < -0.2;
+    const b = bat(hx, hy, ang);
+    const arms = limb([sh.l, [lerp(sh.l[0], hx, .5) - 30, lerp(sh.l[1], hy, .5) + 30]], 52, j) + limb([[lerp(sh.l[0], hx, .5) - 30, lerp(sh.l[1], hy, .5) + 30], [hx, hy]], 34, skin)
+               + limb([sh.r, [lerp(sh.r[0], h2x, .5) + 30, lerp(sh.r[1], h2y, .5) + 30]], 52, j) + limb([[lerp(sh.r[0], h2x, .5) + 30, lerp(sh.r[1], h2y, .5) + 30], [h2x, h2y]], 34, skin);
+    front = (behind ? b : '') + arms + (behind ? '' : b) + hand(hx, hy, 28, 'grip') + hand(h2x, h2y, 28, 'grip');
+    s._contact = [hx + dx * 210, hy + dy * 210];
   } else if (pose === 'lean') {          // leaning on the bat, both hands on the handle
     front = bat(0, -470, 0) + front;
     front += arm(sh.l, [-110, -470], [-22, -470]) + arm(sh.r, [110, -470], [22, -470]) + hand(-20, -476, 28, 'grip') + hand(20, -476, 28, 'grip');
@@ -702,6 +749,7 @@ function player(p, s) {
   // torso
   if (p.dhoni) o += `<g transform="translate(${f(s.headX || 0)},0)">${dhoniBackHair(p, s)}</g>`;
   if (p.trav) o += `<g transform="translate(${f(s.headX || 0)},0)">${travBackHair(p, s)}</g>`;
+  if (p.locs && !s.back) o += `<g transform="translate(${f(s.headX || 0)},0)">${gayleLocs(p, s)}</g>`;
   o += `<rect x="-26" y="-616" width="52" height="60" fill="${skin}" ${OL}/>`;
   if (p.kohli) {
     o += `<path d="M-108,-560 Q-110,-470 -72,-372 L72,-372 Q110,-470 108,-560 Q0,-596 -108,-560 Z" fill="${j}" ${OL}/>`;
@@ -714,7 +762,8 @@ function player(p, s) {
   o += `<path d="M-94,-562 Q-112,-450 -78,-372 L78,-372 Q112,-450 94,-562 Q0,-592 -94,-562 Z" fill="${j}" ${OL}/>`;
   o += `<path d="M-100,-520 Q-108,-450 -84,-388" fill="none" stroke="${j2}" stroke-width="12"/><path d="M100,-520 Q108,-450 84,-388" fill="none" stroke="${j2}" stroke-width="12"/>`;
   if (!p.noStripes) o += `<path d="M-100,-520 Q-106,-470 -96,-440" fill="none" stroke="#ffffff" stroke-width="8"/><path d="M100,-520 Q106,-470 96,-440" fill="none" stroke="#21a038" stroke-width="8"/>`;
-  o += `<path d="M-38,-574 L0,-528 L38,-574 Z" fill="${j2}" ${OL}/>`;
+  if (s.back) o += `<path d="M-40,-574 Q0,-556 40,-574" fill="none" stroke="${j2}" stroke-width="12" stroke-linecap="round"/><text x="0" y="-488" font-family="Inter" font-weight="900" font-size="34" text-anchor="middle" fill="${j2}" stroke="${INK}" stroke-width="4" paint-order="stroke">${p.name || ''}</text>`;
+  else o += `<path d="M-38,-574 L0,-528 L38,-574 Z" fill="${j2}" ${OL}/>`;
   o += `<text x="0" y="-418" font-family="Inter" font-weight="900" font-size="66" text-anchor="middle" fill="${j2}" stroke="${INK}" stroke-width="5" paint-order="stroke">${p.num}</text>`;
   if (p.stetho) o += `<path d="M-44,-572 Q-70,-470 -20,-440 M44,-572 Q70,-470 20,-440" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linecap="round"/><path d="M-20,-440 Q0,-420 20,-440" fill="none" stroke="#3a3f4a" stroke-width="9"/><circle cx="0" cy="-410" r="20" fill="#c9ced6" ${OL}/>`;
   if (p.chain) o += `<path d="M-40,-574 Q0,-470 40,-574" fill="none" stroke="#e6b422" stroke-width="9" stroke-dasharray="10 4"/><circle cx="0" cy="-512" r="14" fill="#ffd84a" ${OL}/>`;
@@ -722,7 +771,8 @@ function player(p, s) {
   // head
   const w = p.headW || 1, chin = (p.chin || 0) + (s.mouth === 'roar' ? 55 * (s.open == null ? 1 : s.open) : 0);
   o += `<g transform="translate(${f(s.headX || 0)},0)">`;
-  if (p.kohli) o += kohliHead(p, s, skin);
+  if (s.back) o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><path d="${headPath(w, 0)}" fill="${p.backHair || p.hairColor}" ${OL}/><path d="M-60,-880 Q0,-900 60,-880" fill="none" stroke="#ffffff30" stroke-width="8" stroke-linecap="round"/>`;
+  else if (p.kohli) o += kohliHead(p, s, skin);
   else if (p.dhoni) o += dhoniHead(p, s, skin);
   else if (p.rohit) o += rohitHead(p, s, skin);
   else if (p.trav) o += travHead(p, s, skin);
@@ -781,9 +831,9 @@ const TRAV = { helmet: '#0f5132', trav: true, skin: '#f2c8a2', hairStyle: 'none'
 const TRAV_TEST = { ...TRAV, jersey: '#f6f6f2', jersey2: '#00843d', trousers: '#f0f0ea', pads: true };
 const ROHIT_IND = { ...ROHIT, jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f' };
 const DOCTOR = { ...AUCTIONEER, jersey: '#f4f6f8', jersey2: '#7fc8e8', trousers: '#3a4a6a', stetho: true };
-const GAYLE = { gayle: true, chain: true, skin: '#6b4226', hairStyle: 'none', hairColor: '#1a1210', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 333, headW: 1.0, chin: 10, noStripes: true, helmet: '#1c1c1c' };
+const GAYLE = { locs: true, gayle: true, chain: true, skin: '#6b4226', hairStyle: 'none', hairColor: '#1a1210', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 333, headW: 1.0, chin: 10, noStripes: true, helmet: '#1c1c1c' };
 const ABD = { abd: true, skin: '#efc49c', hairStyle: 'none', hairColor: '#8a6038', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 17, headW: 1.0, chin: 6, noStripes: true, helmet: '#1c1c1c' };
-const BUNTY = { skin: '#e8b48a', hairStyle: 'shaggy', hairColor: '#2a1a10', jersey: '#6a3ab8', jersey2: '#3ee0b0', trousers: '#3a1f6e', num: 99, headW: .9, chin: 0, noStripes: true };
+const BUNTY = { name: 'BUNTY', skin: '#e8b48a', hairStyle: 'shaggy', hairColor: '#2a1a10', jersey: '#6a3ab8', jersey2: '#3ee0b0', trousers: '#3a1f6e', num: 99, headW: .9, chin: 0, noStripes: true };
 const BATTER = { skin: '#f0c08c', hairStyle: 'helmet', hairColor: '#2e7d32', jersey: '#2e7d32', jersey2: '#ffd400', trousers: '#f4f4f4', num: 11, headW: 1.0, chin: 4, pads: true };
 
 /* ---------- backgrounds ---------- */
