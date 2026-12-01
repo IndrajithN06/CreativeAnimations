@@ -11,6 +11,7 @@
 <body>
 <svg id="stage" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg>
 <script src="lib.js"></script>
+<script src="batrig.js"></script>
 <script>
 /* =====================================================================
    EPISODE 9: "BOWLER'S NIGHTMARE" — a video-game boss rush (v2 style)
@@ -86,6 +87,14 @@ function batterLocal(st, p) {    // the same hand/bat maths as the 'bat' pose ->
   const r = ang * Math.PI / 180, off = 64 + 130 * (st.scoopKneel || 0), M = p && p.lefty ? 1 : -1;
   return [(hx - Math.sin(r) * 210) * M, hy + Math.cos(r) * 210 + off];
 }
+/* shot timeline -> rig phase u: still stance, then trigger/backlift as the bowler gathers,
+   stride + downswing timed to arrive at contact, then the follow-through */
+function shotU(t, D) {
+  if (t < D.release - .5) return 0;
+  if (t < D.release) return D.ub * easeInOut(prog(t, D.release - .5, D.release));
+  if (t < D.contact) return lerp(D.ub, D.cu, Math.pow(prog(t, D.release, D.contact), 1.6));
+  return lerp(D.cu, 1, easeOut(prog(t, D.contact, D.contact + .45)));
+}
 function camAt(t, D) { return easeInOut(prog(t, D.release, D.contact)); }
 function camWrap(u, svg) {
   const z = lerp(1, CAM_Z, u), sx = 540, sy = lerp(960, 1250, u), fx = lerp(540, 550, u), fy = lerp(960, 1150, u);
@@ -102,8 +111,7 @@ function farEnd(t, flash) {
 function delivery(t, D, extraFar = '') {
   const u = camAt(t, D);
   let w = farEnd(t, t > D.contact ? 1 : 0) + extraFar;
-  const st = D.state(t);
-  w += player(D.batter, { x: BAT_X, y: BAT_Y, scale: BAT_S, pose: 'bat', stance: 1, t, ...st });
+  w += batRig(D.batter, { view: 'bowler', x: BAT_X, y: BAT_Y, scale: BAT_S, keys: D.keys, u: shotU(t, D), expr: D.expr || 'normal', mouth: 'tight', t });
   // Bumrah from behind: run-up, gather, deliver, follow through
   // Bumrah: short shuffling run-up that slows almost to a walk, a hop, then the whip
   const gatherAt = D.release - .55, run = prog(t, D.start, gatherAt), bu = prog(t, gatherAt, D.release + .35);
@@ -115,7 +123,7 @@ function delivery(t, D, extraFar = '') {
   // the ball
   if (t > D.release && t < D.contact) {
     const k = prog(t, D.release, D.contact);
-    const [cx, cy] = batterLocal(D.state(D.contact), D.batter), tx = BAT_X + cx * BAT_S, ty = BAT_Y + cy * BAT_S;
+    const [tx, ty] = rigContact(D.batter, D.keys, D.cu, 'bowler', BAT_X, BAT_Y, BAT_S);
     const rx = 870, ry = 1150;
     let x, y;
     if (D.fullToss) { x = lerp(rx, tx, k); y = lerp(ry, ty, k) - Math.sin(Math.PI * k) * 40; }
@@ -170,8 +178,7 @@ function sOpen(t) {
   return o + vignette();
 }
 /* ---- level 1: Gayle ---- */
-const DG = { start: T.gayle, release: T.gayle + 1.3, contact: T.gayle + 2.0, batter: G_BAT, expr0: 'shades', mouth0: 'o', expr1: 'shades' };
-DG.state = stateDrive(DG, true);
+const DG = { start: T.gayle, release: T.gayle + 1.3, contact: T.gayle + 2.0, batter: G_BAT, expr: 'shades', keys: KF.gayleSlog, ub: .4, cu: KF.gayleSlogContact };
 function tiltUp(t, t0, dur, fire) {     // camera tilts up off the stands into the night sky following the ball
   const u = easeInOut(prog(t, t0, t0 + dur));
   let o = `<rect width="1080" height="1920" fill="url(#skyUp)"/>`;
@@ -218,8 +225,7 @@ function sGayle(t) {
   return o + vignette();
 }
 /* ---- level 2: ABD ---- */
-const DA = { start: T.abd, release: T.abd + 1.2, contact: T.abd + 1.95, batter: A_BAT };
-DA.state = stateScoop(DA);
+const DA = { start: T.abd, release: T.abd + 1.2, contact: T.abd + 1.95, batter: A_BAT, expr: 'normal', keys: KF.abdScoop, ub: .25, cu: KF.abdScoopContact };
 function overKeeper(t, t0) {          // reverse angle: behind the keeper, the scoop sails over him to the fine-leg stands
   const u = prog(t, t0, t0 + 1.3);
   let o = `<rect width="1080" height="1920" fill="url(#skyNight)"/>`;
@@ -251,8 +257,7 @@ function sAbd(t) {
   return o + vignette();
 }
 /* ---- final boss: Kohli ---- */
-const DK = { start: T.kohli + 2.4, release: T.kohli + 3.3, contact: T.kohli + 4.3, batter: K_BAT, expr0: 'angry', mouth0: 'tight', expr1: 'angry', fullToss: true };
-DK.state = stateDrive(DK, false);
+const DK = { start: T.kohli + 2.4, release: T.kohli + 3.3, contact: T.kohli + 4.3, batter: K_BAT, expr: 'angry', keys: KF.kohliDrive, ub: .28, cu: KF.kohliDriveContact, fullToss: true };
 function coverDrive(t, t0) {           // low tracking shot: the ball races along the grass to the rope
   const u = prog(t, t0, t0 + 1.05);
   let o = `<rect width="1080" height="1920" fill="url(#skyNight)"/>`;
@@ -314,42 +319,40 @@ function sKohli(t) {
 /* ---- anime cover drive: slow-mo stride + downswing, impact frame, held follow-through ---- */
 function driveAnime(t, t0) {
   const lt = t - t0, HIT = .35, FREEZE = .72;
-  const step = easeOut(prog(lt, 0, .3));
-  const dv = d => d < HIT ? .45 * Math.pow(prog(d, 0, HIT), 1.6) : lerp(.45, 1, easeOut(prog(d, HIT, FREEZE)));
-  const drive = dv(lt);
-  const ox = 500, oy = 1880, sc = 1.18, push = 1 + .06 * prog(lt, 0, 1.0);
+  const uAt = d => d < HIT ? lerp(.5, KF.kohliDriveContact, Math.pow(prog(d, 0, HIT), 1.4)) : lerp(KF.kohliDriveContact, 1, easeOut(prog(d, HIT, FREEZE)));
+  const ox = 300, oy = 1860, sc = 1.15, push = 1 + .06 * prog(lt, 0, 1.0);
   const frozen = lt > FREEZE;
   let o = '';
-  if (!frozen) {                              // red speed lines rushing to the batter
+  if (!frozen) {
     o += `<rect width="1080" height="1920" fill="#2a0008"/>`;
     const r = rng(Math.floor(t * 30));
     for (let i = 0; i < 46; i++) { const a = r() * Math.PI * 2, r0 = 300 + r() * 300, r1 = r0 + 500 + r() * 900;
       o += `<line x1="${f(540 + Math.cos(a) * r0)}" y1="${f(1000 + Math.sin(a) * r0 * 1.5)}" x2="${f(540 + Math.cos(a) * r1)}" y2="${f(1000 + Math.sin(a) * r1 * 1.5)}" stroke="${i % 3 ? '#ff3b3b' : '#fff'}" stroke-width="${f(3 + r() * 9)}" opacity=".55" stroke-linecap="round"/>`; }
-  } else {                                    // freeze: golden rays, sparkles
+  } else {
     o += rays(540, 900, t * .3, '#c97a00', '#ffb000', 20);
     o += `<circle cx="540" cy="900" r="${f(420 + 30 * Math.sin(t * 4))}" fill="url(#bloom)"/>`;
   }
-  let w = '';
-  [-1, 0, 1].forEach(k => w += `<rect x="${88 + k * 34}" y="1470" width="20" height="420" rx="6" fill="#f1dfb8" ${OL}/>`);
-  w += `<rect x="44" y="1458" width="128" height="16" rx="6" fill="#f1dfb8" ${OL}/><path d="M0,1892 L1080,1892" stroke="#fff" stroke-width="8" opacity=".5"/>`;
-  // bat smear trail (last few drive positions)
-  if (lt > .05 && lt < FREEZE + .1) {
-    const pts = []; for (let k = 0; k <= 8; k++) { const d = Math.max(0, lt - k * .03); pts.push(driveBatTip(dv(d), sc, ox, oy, easeOut(prog(d, 0, .3)))); }
+  let w = `<path d="M0,${oy + 4} L1080,${oy + 4}" stroke="#fff" stroke-width="8" opacity=".5"/>`;
+  const sx = ox - 230 * sc;                       // stumps behind the batter (bowler is to the right)
+  [-1, 0, 1].forEach(k => w += `<rect x="${f(sx + k * 30 - 9)}" y="${f(oy - 410)}" width="18" height="410" rx="6" fill="#f1dfb8" ${OL}/>`);
+  w += `<rect x="${f(sx - 52)}" y="${f(oy - 424)}" width="104" height="16" rx="6" fill="#f1dfb8" ${OL}/>`;
+  if (lt > .03 && lt < FREEZE + .1) {             // bat smear
+    const pts = []; for (let k = 0; k <= 8; k++) pts.push(rigTip(K_BAT, KF.kohliDrive, uAt(Math.max(0, lt - k * .03)), 'point', ox, oy, sc));
     for (let k = 0; k < pts.length - 1; k++) w += `<line x1="${f(pts[k][0])}" y1="${f(pts[k][1])}" x2="${f(pts[k + 1][0])}" y2="${f(pts[k + 1][1])}" stroke="#fff" stroke-width="${f(46 - k * 5)}" stroke-linecap="round" opacity="${f((1 - k / 8) * 70) / 100}"/>`;
   }
-  w += player(K_BAT, { x: ox, y: oy, scale: sc, pose: 'bat', stance: 1, step, drive, expr: 'angry', mouth: 'tight', headX: 14, noBlink: true, t });
-  const [cx, cy] = driveContact(sc, ox, oy, 1);
-  if (lt < HIT) { const k = prog(lt, 0, HIT); w += ball(lerp(1150, cx, k), lerp(cy - 140, cy, k) - Math.sin(Math.PI * k) * 60, lerp(26, 22, k), lt * 600); }
+  w += batRig(K_BAT, { view: 'point', x: ox, y: oy, scale: sc, keys: KF.kohliDrive, u: uAt(lt), expr: 'angry', mouth: 'tight', t });
+  const [cx, cy] = rigContact(K_BAT, KF.kohliDrive, KF.kohliDriveContact, 'point', ox, oy, sc);
+  if (lt < HIT) { const k = prog(lt, 0, HIT); w += ball(lerp(1150, cx, k), lerp(cy - 160, cy, k) - Math.sin(Math.PI * k) * 50, 22, lt * 600); }
   else if (lt < HIT + .35) { const k = prog(lt, HIT, HIT + .35); w += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(lerp(cx, 1250, k))}" y2="${f(lerp(cy, 2050, k))}" stroke="#fff" stroke-width="20" opacity="${f((1 - k) * 80) / 100}" stroke-linecap="round"/>` + ball(lerp(cx, 1250, k), lerp(cy, 2050, k), lerp(22, 60, k), lt * 2000); }
-  if (lt > HIT && lt < HIT + .3) { const k = prog(lt, HIT, HIT + .3); w += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(40 + k * 700)}" fill="none" stroke="#fff" stroke-width="${f(30 * (1 - k))}" opacity="${f(1 - k)}"/>` + burst(cx, cy, 200 * (1 - k * .5), 14, '#fff7b0'); }
+  if (lt > HIT && lt < HIT + .3) { const k = prog(lt, HIT, HIT + .3); w += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(40 + k * 700)}" fill="none" stroke="#fff" stroke-width="${f(30 * (1 - k))}" opacity="${f(1 - k)}"/>` + burst(cx, cy, 180 * (1 - k * .5), 14, '#fff7b0'); }
   o += `<g transform="translate(540,1500) scale(${f(push * 1000) / 1000}) translate(-540,-1500)">${w}</g>`;
   if (frozen) {
     const r = rng(4);
-    for (let i = 0; i < 14; i++) { const x = 100 + r() * 880, y = 300 + r() * 1100, tw = Math.abs(Math.sin(t * 6 + i));
+    for (let i = 0; i < 14; i++) { const x = 100 + r() * 880, y = 300 + r() * 900, tw = Math.abs(Math.sin(t * 6 + i));
       o += `<path transform="translate(${f(x)},${f(y)}) scale(${f((.4 + tw * .8) * 100) / 100})" d="M0,-30 L7,-7 L30,0 L7,7 L0,30 L-7,7 L-30,0 L-7,-7 Z" fill="#fffbe0"/>`; }
     const s1 = backOut(prog(lt, FREEZE, FREEZE + .2));
     o += `<g transform="translate(540,330) scale(${f(s1 * 100) / 100}) rotate(-4)">${txt(0, 0, 'COVER DRIVE', 132, '#fff')}${txt(0, 92, 'THE KING’S SIGNATURE', 52, '#ffd84a')}</g>`;
-    o += `<rect width="1080" height="1920" fill="none" stroke="#fff" stroke-width="18"/>`;   // manga panel border on the freeze
+    o += `<rect width="1080" height="1920" fill="none" stroke="#fff" stroke-width="18"/>`;
   } else {
     o += `<text x="60" y="300" font-family="${MONO}" font-weight="800" font-size="40" fill="#fff" opacity=".85">SLOW-MO ▸▸</text>`;
   }
@@ -379,7 +382,7 @@ function sBonus(t) {
   const push = 1 + .25 * easeInOut(prog(ll, 0, DROP));
   let w = nightBg(t, 0);
   [[G_BAT, 440, { expr: 'shades', mouth: 'grin' }], [K_BAT, 560, { expr: 'angry', mouth: 'tight' }], [A_BAT, 680, { expr: 'happy', mouth: 'grin' }]].forEach(([p, x, ex]) =>
-    w += player(p, { x, y: 1262, scale: .4, pose: 'bat', stance: 1, lift: .1 * Math.max(0, Math.sin(t * 7 + x)), t, ...ex }));
+    w += batRig(p, { view: 'bowler', x, y: 1262, scale: .4, keys: p === G_BAT ? KF.gayleSlog : p === A_BAT ? KF.abdScoop : KF.kohliDrive, u: .06 * Math.max(0, Math.sin(t * 5 + x)), t, ...ex }));
   let o = `<g transform="translate(540,1150) scale(${f(push * 1000) / 1000}) translate(-540,-1150)">${w}</g>`;
   if (ll < TURN) {
     o += player(BUMRAH, { x: 600, y: 1990, scale: 1.05, pose: 'rest', back: true, t: t * 3 });

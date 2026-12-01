@@ -210,3 +210,22 @@ pitch bounce, bat/scoop contact, rolling ball and bonus-level chip stings.
 ```bash
 ./build_nightmare.sh   # -> out/bowlers_nightmare_short.mp4
 ```
+
+## Batting rig (`batrig.js`): accuracy notes
+
+**Why Kohli looked left-handed and upright (root cause):** the old 2D `player()` rig always faces the camera with a
+rigid upright torso and arms hanging from fixed shoulder points. The `'swing'` arc was authored with the bat on the
+*left* of the body (a left-hander's swing), and the batting legs only bent at the knee without moving the hips,
+shoulders or head with them. Mirroring the bat alone couldn't fix that.
+
+**Fix:** a 3D joint skeleton (ankles, knees, pelvis, spine, shoulder axis, elbows, top/bottom hands, bat) with
+fixed limb lengths and 2-bone IK for knees and elbows. Shots are keyframed in a right-handed world frame
+(x towards the bowler, z the off side) and mirrored for left-handers. They are projected into the camera
+(`view: 'point'` square-on, `view: 'bowler'` TV angle) and drawn with the existing cartoon heads and kits.
+
+| Player | Hand | Keyframes |
+|---|---|---|
+| Kohli | right | `KF.kohliDrive`: slight crouch, still head; late backlift with an open face; front (left) foot to the pitch of the ball, front knee bent, head over the front knee, weight forward and back heel lifting; straight bat down beside the pad (contact at 0.70); compact, balanced high finish over the left shoulder |
+| Gayle | **left** | `KF.gayleSlog`: very wide, still base; minimal foot movement that opens to the leg side; big, timed swing; full finish |
+| ABD | right | `KF.abdScoop`: low hands; front foot forward and across, drops onto the back knee, bat face up in front of the body, paddles the ball over the keeper |
+| Bumrah | right-arm | `pose: 'bumrah'` (back view): shuffling run-up, hop, front arm up, stiff arm, late hyper-extended whip |

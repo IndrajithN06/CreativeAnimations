@@ -132,7 +132,7 @@ function kohliHead(p, s, skin) {
       o += `<path d="M${ex - side * 28},-768 L${ex + side * 26},-772" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
     } else if (e === 'angry') {
       o += `<path d="M${ex - 22},-742 Q${ex},-752 ${ex + 22},-742 Q${ex},-730 ${ex - 22},-742 Z" fill="#fff" ${OL}/>`;
-      o += `<circle cx="${ex - side * 3}" cy="-742" r="6.5" fill="#2a170c"/>`;
+      o += `<circle cx="${f(ex - side * 3 + clamp(s.look || 0, -1, 1) * 8)}" cy="-742" r="6.5" fill="#2a170c"/>`;
       o += `<path d="M${ex + side * 30},-786 L${ex - side * 20},-752" stroke="${hc}" stroke-width="15" stroke-linecap="round"/>`;
       o += `<path d="M${ex - side * 2},-770 L${ex + side * 6},-762" stroke="#8a4a32" stroke-width="3"/>`;
     } else if (e === 'twitch') {
