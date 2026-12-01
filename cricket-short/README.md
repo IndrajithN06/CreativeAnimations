@@ -179,3 +179,27 @@ Soundtrack: synthesized piano (Am–F–C–G) with string swells and a stadium 
 ```bash
 ./build_lastwalk.sh   # -> out/the_last_walk_short.mp4
 ```
+
+---
+
+# Episode 9: "Bowler's Nightmare" (video-game boss rush, v2 style)
+
+38s. Bunty, a fictional bowler, must bowl to the RCB-era trio. A confidence bar drains to GAME OVER.
+
+| Time | Beat |
+|---|---|
+| 0–3.2s | **Hook:** CHOOSE YOUR NIGHTMARE select screen (Gayle / AB / Kohli), trembling Bunty: "ALL THREE?!" |
+| 3.2–4.6s | LEVEL 1: UNIVERSE BOSS card (175* off 66 · 30-ball 100), FIGHT! |
+| 4.6–11.2s | Gayle yawns, leans on his bat, a meteor six hits the moon ("NOT AGAIN!!"): "UNIVERSE BOSS DOESN'T RUN." "Fetch it, man." (-40%) |
+| 11.2–12.6s | LEVEL 2: MR. 360 card |
+| 12.6–19.6s | ABD spins 360° and hits behind his back, then lies down and scoops: "THAT'S NOT A REAL SHOT!" "It is now." (-40%) |
+| 19.6–21.2s | FINAL BOSS: THE CHASE MASTER card (973 runs, 2016), GOOD LUCK. |
+| 21.2–28.4s | Kohli's eyes, dolly zoom on Bunty, knees knocking, slow-mo full toss, FOUR!, aura. GAME OVER, CONTINUE? |
+| 28.4–34.6s | Clinic: DIAGNOSIS: RCB TOP-ORDER TRAUMA. "Next match... they bat TOGETHER." Door opens on the trio: "Nets?" Bunty faints |
+| 34.6–38s | "Who would you hate bowling to? Comment 1, 2 or 3" |
+
+Score (`audio_nightmare.py`, stereo): a chiptune menu theme, then a reggae one-drop with steel pan (Gayle), swung jazz-funk with FM e-piano (ABD), and an epic taiko/brass/choir finale with a shepard riser (Kohli). Game-over jingle, music-box clinic.
+
+```bash
+./build_nightmare.sh   # -> out/bowlers_nightmare_short.mp4
+```
