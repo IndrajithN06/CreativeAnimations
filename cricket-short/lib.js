@@ -425,6 +425,47 @@ function abdHead(p, s, skin) {
   return o;
 }
 
+
+/* ---------- Jasprit Bumrah caricature ----------
+   slim oval face, short neat hair brushed up and to the side, clean-shaven with
+   faint stubble, big bright eyes, thin brows, wide boyish toothy grin. */
+function bumrahHead(p, s, skin) {
+  const hc = p.hairColor, e = s.expr || 'normal', m = s.mouth || 'grin';
+  const open = m === 'roar' ? (s.open == null ? 1 : s.open) : 0, ch = open * 55;
+  let o = '';
+  o += `<ellipse cx="-94" cy="-720" rx="16" ry="28" fill="${skin}" ${OL}/><ellipse cx="94" cy="-720" rx="16" ry="28" fill="${skin}" ${OL}/>`;
+  o += `<path d="M-88,-780 Q-96,-690 -78,-636 Q-50,${-584 + ch} 0,${-574 + ch} Q50,${-584 + ch} 78,-636 Q96,-690 88,-780 Q84,-884 0,-890 Q-84,-884 -88,-780 Z" fill="${skin}" ${OL}/>`;
+  o += `<path d="M-80,-690 Q-74,-628 -44,${-596 + ch} Q0,${-580 + ch} 44,${-596 + ch} Q74,-628 80,-690 L72,-682 Q66,-646 36,-638 Q0,-646 -36,-638 Q-66,-646 -72,-682 Z" fill="${hc}" opacity=".18"/>`;
+  if (open > 0) {
+    const bot = -642 + 92 * open;
+    o += `<path d="M-46,-652 Q0,-664 46,-652 Q54,${f(bot - 22)} 0,${f(bot)} Q-54,${f(bot - 22)} -46,-652 Z" fill="#5a0f12" ${OL}/><path d="M-40,-652 Q0,-662 40,-652 L37,-640 Q0,-650 -37,-640 Z" fill="#fff"/>`;
+  } else if (m === 'wobble') {
+    let d = 'M-40,-636'; for (let i = 1; i <= 8; i++) d += ` L${-40 + i * 10},${f(-636 + (i % 2 ? -8 : 6) + Math.sin((s.t || 0) * 40 + i) * 2)}`;
+    o += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if (m === 'o') o += `<ellipse cx="0" cy="-632" rx="14" ry="18" fill="#5a0f12" ${OL}/>`;
+  else if (m === 'flat' || m === 'tight') o += `<path d="M-26,-638 Q0,-634 26,-638" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  else { o += `<path d="M-54,-652 Q0,-592 54,-652 Q0,-636 -54,-652 Z" fill="#fff" ${OL}/>`; o += `<path d="M-30,-646 L-30,-630 M-10,-643 L-10,-624 M10,-643 L10,-624 M30,-646 L30,-630" stroke="#ccc" stroke-width="3"/>`; }
+  o += `<path d="M-4,-742 L-14,-694 Q-8,-680 4,-682 Q14,-680 16,-692" fill="${skin}" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  [-1, 1].forEach(side => {
+    const ex = side * 36, lk = clamp(s.look || 0, -1, 1) * 6;
+    if (e === 'scared') {
+      const jit = Math.sin((s.t || 0) * 70 + side) * 3;
+      o += `<ellipse cx="${ex}" cy="-738" rx="26" ry="32" fill="#fff" ${OL}/><circle cx="${f(ex + jit)}" cy="-736" r="5" fill="${INK}"/>`;
+      o += `<path d="M${ex - side * 26},-786 Q${ex},-804 ${ex + side * 26},-798" fill="none" stroke="${hc}" stroke-width="8" stroke-linecap="round"/>`;
+      return;
+    }
+    if (e === 'happy' || e === 'calm') o += `<path d="M${ex - 18},-736 Q${ex},-754 ${ex + 18},-736" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+    else if (e === 'angry' || e === 'focus') o += `<ellipse cx="${ex}" cy="-738" rx="19" ry="14" fill="#fff" ${OL}/><circle cx="${ex - side * 2}" cy="-738" r="7.5" fill="#2a170c"/>`;
+    else o += `<ellipse cx="${ex}" cy="-738" rx="21" ry="22" fill="#fff" ${OL}/><circle cx="${ex + lk}" cy="-736" r="9" fill="#2a170c"/><circle cx="${ex + lk + 3}" cy="-740" r="3" fill="#fff"/>`;
+    const br = (e === 'angry' || e === 'focus') ? `M${ex + side * 24},-778 L${ex - side * 18},-758` : `M${ex - side * 24},-772 Q${ex},-784 ${ex + side * 22},-776`;
+    o += `<path d="${br}" fill="none" stroke="${hc}" stroke-width="8" stroke-linecap="round"/>`;
+  });
+  // short neat hair, brushed up and to the side
+  o += `<path d="M-90,-776 Q-98,-880 -10,-902 Q74,-914 94,-854 Q98,-820 90,-776 Q84,-824 50,-838 Q16,-844 -14,-862 Q-40,-842 -66,-838 Q-86,-820 -90,-776 Z" fill="${hc}" ${OL}/>`;
+  o += `<path d="M-30,-884 Q20,-904 70,-880 M-60,-852 Q-20,-876 30,-870" fill="none" stroke="#3a3430" stroke-width="5" stroke-linecap="round"/>`;
+  return o;
+}
+
 /* ---------- hands (palm + fingers + thumb) and shoes ---------- */
 // type: relax | open | fist | grip.  Drawn with the palm centre at (x,y), fingers along angle `ang` (deg, 0 = pointing down).
 function handSvg(x, y, ang, type, fill, k, glove, keeper, accent, thumbSide) {
@@ -587,6 +628,13 @@ function player(p, s) {
     });
   } else if (s.kneel) {
     o += `<path d="M-84,-140 L84,-140 L96,-16 Q60,0 4,-16 Q-60,0 -96,-16 Z" fill="${p.trousers}" ${OL}/><ellipse cx="-50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/><ellipse cx="50" cy="-16" rx="46" ry="18" fill="${p.trousers}" ${OL}/>`;
+  } else if (s.stride != null) {
+    const ph = s.stride;
+    [[-1, Math.max(0, Math.sin(ph))], [1, Math.max(0, -Math.sin(ph))]].forEach(([sd, lift]) => {
+      const hip = [sd * 40, -300], foot = [sd * 52, -14 - lift * 120], knee = [sd * 52 + sd * 12 * lift, -160 - lift * 60];
+      o += limb([hip, knee, [foot[0], foot[1] - 20]], 56, p.trousers);
+      o += `<g transform="translate(${f(foot[0])},${f(foot[1] + 2)}) scale(.95)">${shoeSvg(0, sd, j2).replace('translate(0,-12)', 'translate(0,0)')}</g>`;
+    });
   } else {
   if (p.pads) {
     [-68, 12].forEach(px => {
@@ -601,7 +649,7 @@ function player(p, s) {
   o += `<g transform="translate(0,${f(bob + (s.kneel ? 250 : 0) + (s.stance ? 44 + 130 * (s.scoopKneel || 0) : 0))})">`;
   o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
   const sh = { l: [-90, -548], r: [90, -548] };
-  const POSE_HAND = { bat: 'grip', bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
+  const POSE_HAND = { bumrah: 'open', bat: 'grip', bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
                       wave: 'open', face: 'open', scratch: 'open', keeper: 'open', stump: 'open', rest: 'relax', chai: 'relax', thumb: 'relax', paddle: 'relax', hammer: 'relax' };
   let lastArm = null;
   const hand = (x, y, r = 28, type) => {
@@ -614,7 +662,7 @@ function player(p, s) {
   const tattoo = (b, c) => `<path d="M${f(b[0])},${f(b[1])} L${f(c[0])},${f(c[1])}" stroke="#2c2a3a" stroke-width="20" stroke-dasharray="14 7 5 7" opacity=".7" stroke-linecap="butt"/>
      <path d="M${f(lerp(b[0], c[0], .15))},${f(lerp(b[1], c[1], .15))} L${f(lerp(b[0], c[0], .85))},${f(lerp(b[1], c[1], .85))}" stroke="#2c2a3a" stroke-width="5" opacity=".6"/>`;
   const arm = (a, b, c) => (lastArm = [b, c], '') + limb([a, b], p.kohli || p.dhoni || p.rohit ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.kohli && a === sh.r ? tattoo(b, c) : '');
-  let front = '', props = '';
+  let front = '', props = '', under = '';
   if (pose === 'rest') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332) + arm(sh.r, [122, -452], [124, -350]) + hand(124, -332);
     if (s.bat) front = bat(124, -322, -12) + front;
@@ -691,6 +739,21 @@ function player(p, s) {
     front += arm(sh.l, [-170, -560 + 80 * u], [-150 + 120 * u, -650 + 260 * u]) + hand(-150 + 120 * u, -660 + 260 * u, 28, 'open');
     props += limb([sh.r, [ex, ey]], 52, j) + limb([[ex, ey], [hx, hy]], 32, skin) + hand(hx, hy, 28, u < .55 ? 'grip' : 'open');
     if (u < .55) props += ball(hx + 8, hy - 18, 15, 0);
+  } else if (pose === 'bumrah') {
+    const u = s.bu || 0;
+    const g = easeOut(clamp(u / .35)), w = clamp((u - .35) / .27), ft = easeOut(clamp((u - .62) / .38));
+    // left arm: thrust straight up at the target, then pulled down hard
+    const lh = [lerp(lerp(-120, -150, g), -170, ft), lerp(lerp(-380, -900, g), -430, ft)];
+    front += limb([sh.l, [lerp(sh.l[0], lh[0], .5) - 6, lerp(sh.l[1], lh[1], .5)], lh], 46, j) + hand(lh[0], lh[1], 28, 'open');
+    // right arm: stiff & straight down-back, then the hyper-extended whip over the top
+    let rh, bow = 0;
+    if (u < .35) rh = [lerp(130, 150, g), lerp(-380, -330, g)];
+    else if (u < .62) { const a = Math.PI / 2 - Math.PI * 1.04 * easeIn2(w); rh = [150 + Math.cos(a) * 70, -548 + Math.sin(a) * 250 + (1 - Math.sin(a)) * -40]; bow = 26 * Math.sin(Math.PI * w); }
+    else rh = [lerp(140, -70, ft), lerp(-860, -420, ft)];
+    const mid = [lerp(sh.r[0], rh[0], .5) + bow, lerp(sh.r[1], rh[1], .5)];
+    const armSvg = limb([sh.r, mid, rh], 44, skin) + limb([sh.r, [lerp(sh.r[0], mid[0], .55), lerp(sh.r[1], mid[1], .55)]], 52, j) + hand(rh[0], rh[1], 28, u > .62 ? 'open' : 'grip');
+    if (u > .7) under += armSvg; else props += armSvg;
+    if (u < .6) props += ball(rh[0] + 6, rh[1] + (u < .35 ? 22 : -16), 15, 0);
   } else if (pose === 'bat') {           // s.lift 0..1, then s.swing 0..1 (drive arc) or s.scoop 0..1
     let hx, hy, ang;
     if (s.scoop != null) {
@@ -746,6 +809,7 @@ function player(p, s) {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
     front += arm(sh.r, [176, -500], [150, -600]) + hand(150, -610, 30) + `<rect x="138" y="-680" width="24" height="56" rx="12" fill="${skin}" ${OL}/>`;
   }
+  o += under;
   // torso
   if (p.dhoni) o += `<g transform="translate(${f(s.headX || 0)},0)">${dhoniBackHair(p, s)}</g>`;
   if (p.trav) o += `<g transform="translate(${f(s.headX || 0)},0)">${travBackHair(p, s)}</g>`;
@@ -778,6 +842,7 @@ function player(p, s) {
   else if (p.trav) o += travHead(p, s, skin);
   else if (p.gayle) o += gayleHead(p, s, skin);
   else if (p.abd) o += abdHead(p, s, skin);
+  else if (p.bumrah) o += bumrahHead(p, s, skin);
   else {
   o += `<ellipse cx="${f(-104 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(104 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/>`;
   o += `<path d="${headPath(w, chin)}" fill="${skin}" ${OL}/>`;
@@ -833,6 +898,7 @@ const ROHIT_IND = { ...ROHIT, jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '
 const DOCTOR = { ...AUCTIONEER, jersey: '#f4f6f8', jersey2: '#7fc8e8', trousers: '#3a4a6a', stetho: true };
 const GAYLE = { locs: true, gayle: true, chain: true, skin: '#6b4226', hairStyle: 'none', hairColor: '#1a1210', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 333, headW: 1.0, chin: 10, noStripes: true, helmet: '#1c1c1c' };
 const ABD = { abd: true, skin: '#efc49c', hairStyle: 'none', hairColor: '#8a6038', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 17, headW: 1.0, chin: 6, noStripes: true, helmet: '#1c1c1c' };
+const BUMRAH = { bumrah: true, name: 'BUMRAH', skin: '#b07a52', hairStyle: 'none', hairColor: '#141010', jersey: '#004ba0', jersey2: '#d1ab3e', trousers: '#0b2e63', num: 93, headW: .96, chin: 4, noStripes: true };
 const BUNTY = { name: 'BUNTY', skin: '#e8b48a', hairStyle: 'shaggy', hairColor: '#2a1a10', jersey: '#6a3ab8', jersey2: '#3ee0b0', trousers: '#3a1f6e', num: 99, headW: .9, chin: 0, noStripes: true };
 const BATTER = { skin: '#f0c08c', hairStyle: 'helmet', hairColor: '#2e7d32', jersey: '#2e7d32', jersey2: '#ffd400', trousers: '#f4f4f4', num: 11, headW: 1.0, chin: 4, pads: true };
 
@@ -1112,3 +1178,5 @@ function goldenBg(t, sunY = 900) {
 const GOLD_DEFS = `<linearGradient id="goldSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a6a"/><stop offset=".35" stop-color="#c2577a"/><stop offset=".55" stop-color="#f59a5a"/><stop offset=".7" stop-color="#ffd38a"/></linearGradient>
   <radialGradient id="sunHalo"><stop offset="0" stop-color="#fff2c4" stop-opacity=".9"/><stop offset=".4" stop-color="#ffc878" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>
   <linearGradient id="goldGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa84a"/><stop offset=".4" stop-color="#5e8a3a"/><stop offset="1" stop-color="#2e5226"/></linearGradient>`;
+
+function easeIn2(u) { return u * u * u; }

@@ -14,10 +14,10 @@
 <script>
 /* =====================================================================
    EPISODE 9: "BOWLER'S NIGHTMARE" — a video-game boss rush (v2 style)
-   Bunty, a fictional bowler, must bowl to the RCB-era trio:
+   Jasprit Bumrah must bowl to the RCB-era trio:
    Level 1 Gayle (175* off 66, 30-ball hundred, 2013), Level 2 ABD "Mr 360",
    Final Boss Kohli (973 runs, 2016). Confidence bar drains to GAME OVER,
-   then CONTINUE? -> BONUS LEVEL: all three at once, and Bunty leaves the game.
+   then CONTINUE? -> BONUS LEVEL: all three at once, and Bumrah leaves the game.
    ===================================================================== */
 FX.shade = FX.rim = FX.blink = true;
 const CONFIG = { channel: '@CricAnimeBuzz' };
@@ -34,7 +34,7 @@ function portrait(p, s, x, y, w, h, bg) {   // head-and-shoulders crop of any ch
     <svg x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" viewBox="-200 -1010 400 ${f(400 * h / w)}" preserveAspectRatio="xMidYMin slice">${player(p, { x: 0, y: 0, scale: 1, pose: 'rest', ...s })}</svg>
     <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="16" fill="none" stroke="${INK}" stroke-width="8"/></g>`;
 }
-/* ---- HUD: Bunty's confidence bar ---- */
+/* ---- HUD: Bumrah's confidence bar ---- */
 function confidence(t) {
   const steps = [[0, 100], [T.gayle + 3.8, 100], [T.gayle + 4.2, 60], [T.abd + 3.4, 60], [T.abd + 3.8, 20], [T.kohli + 5.4, 20], [T.kohli + 5.9, 0]];
   let v = 100;
@@ -46,8 +46,8 @@ function hud(t) {
   const v = confidence(t), c = v > 55 ? '#3ee08a' : v > 25 ? '#ffc23e' : '#ff3b3b';
   const hurt = [T.gayle + 3.8, T.abd + 3.4, T.kohli + 5.4].some(h => t > h && t < h + .5);
   let o = `<g transform="translate(40,${hurt ? f(60 + Math.sin(t * 90) * 8) : 60})">`;
-  o += portrait(BUNTY, { expr: v > 50 ? 'normal' : 'scared', mouth: v > 50 ? 'flat' : 'wobble', t }, 70, 70, 130, 130, '#2a1a4a');
-  o += `<text x="150" y="44" font-family="${MONO}" font-weight="800" font-size="30" fill="#3ee0b0" stroke="${INK}" stroke-width="6" paint-order="stroke">BUNTY</text>`;
+  o += portrait(BUMRAH, { expr: v > 50 ? 'normal' : 'scared', mouth: v > 50 ? 'flat' : 'wobble', t }, 70, 70, 130, 130, '#2a1a4a');
+  o += `<text x="150" y="44" font-family="${MONO}" font-weight="800" font-size="30" fill="#3ee0b0" stroke="${INK}" stroke-width="6" paint-order="stroke">BUMRAH</text>`;
   o += `<rect x="150" y="62" width="640" height="56" rx="10" fill="#1a1030" stroke="${INK}" stroke-width="6"/>`;
   o += `<rect x="158" y="70" width="${f(624 * v / 100)}" height="40" rx="6" fill="${c}"/>`;
   o += `<rect x="158" y="70" width="${f(624 * v / 100)}" height="14" rx="6" fill="#ffffff" opacity=".35"/>`;
@@ -74,7 +74,7 @@ function levelCard(t, start, lvl, title, who, stat, c1, c2) {
 }
 /* ---- broadcast-camera delivery engine ----
    World: far end batter (feet 560,1262, scale .42) with keeper + stumps behind;
-   Bunty (back view) runs in from the bottom. After release the camera pushes down the
+   Bumrah (back view) runs in from the bottom. After release the camera pushes down the
    pitch tracking the ball, arriving framed on the batter at contact. */
 const BAT_X = 560, BAT_Y = 1262, BAT_S = .42, CAM_Z = 2.3;
 const KEEPER = { skin: '#c68642', hairStyle: 'shaggy', hairColor: '#1b1b1b', jersey: '#6a3ab8', jersey2: '#3ee0b0', trousers: '#3a1f6e', num: 7, headW: 1.0, chin: 6, noStripes: true, keeper: true, pads: true };
@@ -104,16 +104,19 @@ function delivery(t, D, extraFar = '') {
   let w = farEnd(t, t > D.contact ? 1 : 0) + extraFar;
   const st = D.state(t);
   w += player(D.batter, { x: BAT_X, y: BAT_Y, scale: BAT_S, pose: 'bat', stance: 1, t, ...st });
-  // Bunty from behind: run-up, gather, deliver, follow through
-  const run = prog(t, D.start, D.release), bu = prog(t, D.release - .35, D.release + .3);
-  const by = lerp(2240, 1990, easeOut(run)) - Math.abs(Math.sin((t - D.start) * 9)) * 26 * (1 - bu);
+  // Bumrah from behind: run-up, gather, deliver, follow through
+  // Bumrah: short shuffling run-up that slows almost to a walk, a hop, then the whip
+  const gatherAt = D.release - .55, run = prog(t, D.start, gatherAt), bu = prog(t, gatherAt, D.release + .35);
+  const slow = run > .7, ph = slow ? (t - D.start) * 7 + 2 : (t - D.start) * 12;
+  const hop = bu > 0 && bu < .35 ? Math.sin(Math.PI * bu / .35) * 70 : 0;
+  const by = lerp(2240, 2000, easeOut(run)) - (bu > 0 ? hop : Math.abs(Math.sin(ph)) * (slow ? 8 : 22));
   const away = easeIn(prog(t, D.release + .05, D.release + .45));
-  if (away < 1) w += `<g opacity="${f((1 - away) * 100) / 100}">${player(BUNTY, { x: lerp(720, 1100, away), y: by + away * 120, scale: lerp(1.25, 1.05, run), pose: bu > 0 ? 'bowl' : 'rest', bowl: bu, back: true, t })}</g>`;
+  if (away < 1) w += `<g opacity="${f((1 - away) * 100) / 100}">${player(BUMRAH, { x: lerp(720, 1100, away), y: by + away * 120, scale: lerp(1.25, 1.05, run), pose: 'bumrah', bu, stride: bu > 0 ? null : ph, back: true, t })}</g>`;
   // the ball
   if (t > D.release && t < D.contact) {
     const k = prog(t, D.release, D.contact);
     const [cx, cy] = batterLocal(D.state(D.contact)), tx = BAT_X + cx * BAT_S, ty = BAT_Y + cy * BAT_S;
-    const rx = 760, ry = 1110;
+    const rx = 870, ry = 1150;
     let x, y;
     if (D.fullToss) { x = lerp(rx, tx, k); y = lerp(ry, ty, k) - Math.sin(Math.PI * k) * 40; }
     else if (k < .72) { const q = k / .72; x = lerp(rx, 552, q); y = lerp(ry, 1255, q * q); }
@@ -157,9 +160,9 @@ function sOpen(t) {
     if (on) o += `<rect x="${x - 162}" y="${700 - 202}" width="324" height="404" rx="20" fill="none" stroke="#ffd84a" stroke-width="10"/>`;
     o += `<text x="${x}" y="950" font-family="${MONO}" font-weight="800" font-size="46" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="7" paint-order="stroke">${n}</text>`;
   });
-  o += player(BUNTY, { x: 540 + Math.sin(t * 60) * 5, y: 1880, scale: .95, pose: 'rest', expr: 'scared', mouth: 'wobble', t });
+  o += player(BUMRAH, { x: 540 + Math.sin(t * 60) * 5, y: 1880, scale: .95, pose: 'rest', expr: 'scared', mouth: 'wobble', t });
   o += sweatDrop(380, 1260, 1.2) + sweatDrop(700, 1220, 1.0);
-  o += `<text x="540" y="1080" font-family="${MONO}" font-weight="800" font-size="40" text-anchor="middle" fill="#3ee0b0">PLAYER 1: BUNTY (BOWLER)</text>`;
+  o += `<text x="540" y="1080" font-family="${MONO}" font-weight="800" font-size="40" text-anchor="middle" fill="#3ee0b0">PLAYER 1: BUMRAH (BOWLER)</text>`;
   if (t > 2.0) {
     const s = backOut(prog(t, 2.0, 2.3));
     o += `<g transform="translate(540,620) rotate(-6) scale(${f(s * 100) / 100})"><rect x="-470" y="-80" width="940" height="160" rx="20" fill="#ff3b3b" stroke="${INK}" stroke-width="10"/><text x="0" y="30" font-family="Inter" font-weight="900" font-size="88" text-anchor="middle" fill="#fff">ALL THREE?!</text></g>`;
@@ -242,8 +245,8 @@ function sAbd(t) {
     o += `<line x1="540" y1="1420" x2="${f(540 + Math.cos(a) * r)}" y2="${f(1420 + Math.sin(a) * r * .8)}" stroke="${['#ffd84a', '#7fd6ff', '#ff6b6b', '#7ee36f'][i % 4]}" stroke-width="10" stroke-linecap="round" opacity=".75"/>`; }
   o += txt(540, 1000, '360°', 110, '#7fd6ff');
   o += player(A_BAT, { x: 540, y: 1860, scale: 1.05, pose: 'rest', bat: true, expr: 'happy', mouth: 'grin', t });
-  o += portrait(BUNTY, { expr: 'scared', mouth: 'roar', open: .7, t }, 230, 1150, 280, 280, '#3a2a6a');
-  o += bubble(540, 620, 940, 140, 'BUNTY: "THAT’S NOT A REAL SHOT!"', 40, -200, 160, backOut(prog(ll, .2, .4)));
+  o += portrait(BUMRAH, { expr: 'scared', mouth: 'roar', open: .7, t }, 230, 1150, 280, 280, '#3a2a6a');
+  o += bubble(540, 620, 940, 140, 'BUMRAH: "THAT’S NOT A REAL SHOT!"', 40, -200, 160, backOut(prog(ll, .2, .4)));
   if (ll > 1.4) o += bubble(780, 860, 400, 120, '"It is now." 😄', 46, -100, 140, backOut(prog(ll, 1.4, 1.6)));
   return o + vignette();
 }
@@ -282,11 +285,11 @@ function sKohli(t) {
     o += txt(540, 1560, 'HE HASN’T EVEN FACED A BALL.', 54, '#fff');
     return o + vignette();
   }
-  if (lt < 2.4) {  // dolly zoom on Bunty
+  if (lt < 2.4) {  // dolly zoom on Bumrah
     const z = 1 + 1.1 * easeInOut(prog(lt, .9, 2.4));
     let o = `<g transform="translate(540,1050) scale(${f(z * 1000) / 1000}) translate(-540,-1050)">` + bgLayer(nightBg(t, 0), true) + `</g>`;
     o += `<rect width="1080" height="1920" fill="#5a0010" opacity="${f(prog(lt, .9, 2.4) * 35) / 100}"/>`;
-    o += `<g transform="translate(${f(Math.sin(t * 70) * 4)},0)">${player(BUNTY, { x: 540, y: 2600, scale: 2.4, pose: 'rest', expr: 'scared', mouth: 'wobble', t })}</g>`;
+    o += `<g transform="translate(${f(Math.sin(t * 70) * 4)},0)">${player(BUMRAH, { x: 540, y: 2600, scale: 2.4, pose: 'rest', expr: 'scared', mouth: 'wobble', t })}</g>`;
     o += sweatDrop(260, 760 + (lt * 200) % 300, 1.4) + sweatDrop(820, 700 + (lt * 260) % 300, 1.2);
     o += `<g transform="translate(540,1720)"><text x="0" y="0" font-family="Inter" font-weight="900" font-size="64" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="9" paint-order="stroke" transform="rotate(${f(Math.sin(t * 50) * 4)})">*knees knocking*</text></g>`;
     return o + vignette();
@@ -325,7 +328,7 @@ function sBonus(t) {
     o += `<g transform="translate(540,820) scale(${f(backOut(clamp(u * 3)) * 100) / 100})"><text x="0" y="0" font-family="${MONO}" font-weight="800" font-size="72" text-anchor="middle" fill="#ffd84a">BONUS LEVEL</text><text x="0" y="130" font-family="Inter" font-weight="900" font-size="92" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="12" paint-order="stroke">ALL THREE</text><text x="0" y="240" font-family="Inter" font-weight="900" font-size="92" text-anchor="middle" fill="#ff3b3b" stroke="${INK}" stroke-width="12" paint-order="stroke">AT ONCE</text></g>`;
     return o + vignette();
   }
-  // behind Bunty: the trio waits at the crease; he drops the ball and runs
+  // behind Bumrah: the trio waits at the crease; he drops the ball and runs
   const ll = lt - 2.1, DROP = 1.2, TURN = 1.5, RUN = 1.7;
   const push = 1 + .25 * easeInOut(prog(ll, 0, DROP));
   let w = nightBg(t, 0);
@@ -333,19 +336,19 @@ function sBonus(t) {
     w += player(p, { x, y: 1262, scale: .4, pose: 'bat', stance: 1, lift: .1 * Math.max(0, Math.sin(t * 7 + x)), t, ...ex }));
   let o = `<g transform="translate(540,1150) scale(${f(push * 1000) / 1000}) translate(-540,-1150)">${w}</g>`;
   if (ll < TURN) {
-    o += player(BUNTY, { x: 600, y: 1990, scale: 1.05, pose: 'rest', back: true, t: t * 3 });
+    o += player(BUMRAH, { x: 600, y: 1990, scale: 1.05, pose: 'rest', back: true, t: t * 3 });
     if (ll > DROP) { const k = prog(ll, DROP, DROP + .35); o += ball(700, lerp(1560, 1960, k * k) - (k > .9 ? Math.sin((k - .9) * 30) * 20 : 0), 18, 0); o += txt(820, 1500, '*clonk*', 50, '#fff'); }
   } else {
     const k = easeIn(prog(ll, RUN, RUN + .7));
     if (k < 1) {
-      o += player(BUNTY, { x: lerp(600, 760, k), y: lerp(1990, 3400, k) - Math.abs(Math.sin(ll * 14)) * 40, scale: lerp(1.05, 3.2, k), pose: 'face', expr: 'scared', mouth: 'roar', open: .9, t });
+      o += player(BUMRAH, { x: lerp(600, 760, k), y: lerp(1990, 3400, k) - Math.abs(Math.sin(ll * 14)) * 40, scale: lerp(1.05, 3.2, k), pose: 'face', expr: 'scared', mouth: 'roar', open: .9, t });
       for (let i = 0; i < 6; i++) o += `<circle cx="${f(600 + (i - 3) * 60)}" cy="${f(1990 - i * 10)}" r="${f(30 + k * 60)}" fill="#c9b79a" opacity="${f((1 - k) * 60) / 100}"/>`;
     }
     if (ll < RUN + .2) o += txt(600, 1000, '!!!', 140, '#ffd84a');
   }
   if (ll > RUN + .7) {
     o += `<rect x="60" y="1460" width="960" height="150" rx="18" fill="#000" opacity=".7"/>`;
-    o += `<text x="540" y="1555" font-family="${MONO}" font-weight="800" font-size="50" text-anchor="middle" fill="#ffd84a">BUNTY HAS LEFT THE GAME.</text>`;
+    o += `<text x="540" y="1555" font-family="${MONO}" font-weight="800" font-size="50" text-anchor="middle" fill="#ffd84a">BUMRAH HAS LEFT THE GAME.</text>`;
   }
   return o + vignette();
 }
@@ -361,7 +364,7 @@ function sEnd(t) {
     o += `<circle cx="${x}" cy="990" r="54" fill="#ffd84a" stroke="${INK}" stroke-width="8"/><text x="${x}" y="1012" font-family="${MONO}" font-weight="800" font-size="64" text-anchor="middle" fill="${INK}">${n}</text></g>`;
   });
   o += `<text x="540" y="1150" font-family="${MONO}" font-weight="800" font-size="44" text-anchor="middle" fill="#3ee0b0">COMMENT 1, 2 OR 3</text>`;
-  o += player(BUNTY, { x: 540 + Math.sin(t * 60) * 4, y: 1900, scale: .7, pose: 'rest', expr: 'scared', mouth: 'wobble', t });
+  o += player(BUMRAH, { x: 540 + Math.sin(t * 60) * 4, y: 1900, scale: .7, pose: 'rest', expr: 'scared', mouth: 'wobble', t });
   const bs = backOut(prog(lt, .6, .9)) * (1 + .04 * Math.sin(lt * 8));
   o += `<g transform="translate(540,1290) scale(${f(bs * 100) / 100})"><rect x="-330" y="-66" width="660" height="132" rx="66" fill="#ff1e2d" stroke="${INK}" stroke-width="8"/>${txt(0, 20, CONFIG.channel, 58, '#fff', { sw: 0 })}</g>`;
   return o + vignette();

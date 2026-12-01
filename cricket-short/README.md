@@ -184,7 +184,9 @@ Soundtrack: synthesized piano (Am–F–C–G) with string swells and a stadium 
 
 # Episode 9: "Bowler's Nightmare" (video-game boss rush, v2 style)
 
-38s. Bunty, a fictional bowler, must bowl to the RCB-era trio. A confidence bar drains to GAME OVER.
+38s. Jasprit Bumrah (#93) must bowl to the RCB-era trio, in an ironic parody of the world's best bowler. A confidence bar drains to GAME OVER.
+Bumrah's action (`pose: 'bumrah'`, back view): short shuffling run-up that slows almost to a walk, the hop,
+left arm thrust up at the target, a stiff straight bowling arm, then a late hyper-extended whip and a follow-through across the body.
 Every ball is shot like TV coverage: behind the bowler for the run-up, then a camera push down the pitch
 tracking the ball to a batter in a real side-on stance (guard, backlift, shot), then a cut that follows the ball.
 
@@ -197,7 +199,7 @@ tracking the ball to a batter in a real side-on stance (guard, backlift, shot), 
 | 12.6–19.6s | ABD drops to one knee and scoops; reverse angle as it sails over the keeper. "THAT'S NOT A REAL SHOT!" "It is now." |
 | 19.6–21.2s | FINAL BOSS: THE CHASE MASTER card (973 runs, 2016) |
 | 21.2–29s | Kohli's eyes, dolly zoom on Bunty, slow-mo full toss, cover drive: a low tracking shot, the fielder dives and misses, FOUR!, aura roar, GAME OVER |
-| 29–34.6s | CONTINUE? YES. BONUS LEVEL: ALL THREE AT ONCE. All three at the crease, Bunty drops the ball and sprints off: "BUNTY HAS LEFT THE GAME." |
+| 29–34.6s | CONTINUE? YES. BONUS LEVEL: ALL THREE AT ONCE. All three at the crease, Bumrah drops the ball and sprints off: "BUMRAH HAS LEFT THE GAME." |
 | 34.6–38s | "Who would you hate bowling to? Comment 1, 2 or 3" |
 
 Rig additions in `lib.js`: `stance` (side-on, knees bent), `pose: 'bat'` (lift / swing / scoop + `scoopKneel`),

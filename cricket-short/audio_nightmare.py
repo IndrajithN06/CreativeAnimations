@@ -202,7 +202,8 @@ def rise(d):
     t = tv(d); n = noise(d); b = smooth(n, 5) - smooth(n, 40); return b * (t / d) ** 1.5 * 2.4
 add(slurp_yawn(), G + .05, .8)
 reggae(G, G + 2.05, .85)
-footsteps(G + .1, G + 1.3)
+footsteps(G + .1, G + .7, .16)
+add(thud(), G + .95, .6); add(thud(), G + 1.15, .8)            # Bumrah's hop + front-foot landing
 add(pitch_bounce(), G + 1.3 + .7 * .72, .8, .1)
 add(crack(), G + 2.0, 1.2); add(boom(.8), G + 2.0, .5)
 add(rise(.75), G + 2.05, .9); add(crowd(1.6), G + 2.05, .6)                     # camera tilts up after the six
@@ -229,7 +230,8 @@ def jazz(start, end, vol=1.0):
             for k, m in enumerate(A_CH[bar % 4]): add(rhodes(m, AB * 1.6), t0 + AB * (SW if b == 2 else 0) + k * .012, .55 * vol, -.35 + k * .2)
         beat += 1; t0 += AB
 jazz(A, T['c3'] - .05, 1.0)
-footsteps(A + .1, A + 1.2, .19, .45)
+footsteps(A + .1, A + .6, .16, .45)
+add(thud(), A + .85, .6); add(thud(), A + 1.05, .8)
 add(pitch_bounce(), A + 1.2 + .75 * .72, .8, .1)
 add(gliss(600, 250, .35, 'sine'), A + 1.4, .35)                                    # drops to one knee
 add(scoop_tick(), A + 1.95, 1.0)
@@ -243,7 +245,8 @@ add(taiko(1.4), K, 1.0); add(brass([38, 45, 50], 1.0, .6), K, .9); add(choir([50
 add(shepard(1.5), K + .9, .8)                                         # dolly-zoom riser
 for k in range(4): add(heartbeat(), K + .9 + k * .38, .7)
 for k in range(9): add(clack(), K + 1.0 + k * .15, .6, -.3 if k % 2 else .3)   # knees knocking
-footsteps(K + 2.5, K + 3.3, .2, .45)
+footsteps(K + 2.45, K + 2.7, .16, .45)
+add(thud(), K + 2.95, .6); add(thud(), K + 3.15, .8)
 rv = whoosh(1.0)[::-1]; add(rv, K + 3.3, .7)                          # slow-mo full toss
 add(gliss(300, 180, 1.0, 'sine'), K + 3.3, .35)
 for k in range(5): add(heartbeat() * .5, K + 3.35 + k * .2, .45)
