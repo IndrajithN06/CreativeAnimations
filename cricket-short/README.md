@@ -198,11 +198,11 @@ tracking the ball to a batter in a real side-on stance (guard, backlift, shot), 
 | 11.2–12.6s | LEVEL 2: MR. 360 card |
 | 12.6–19.6s | ABD drops to one knee and scoops; reverse angle as it sails over the keeper. "THAT'S NOT A REAL SHOT!" "It is now." |
 | 19.6–21.2s | FINAL BOSS: THE CHASE MASTER card (973 runs, 2016) |
-| 21.2–29s | Kohli's eyes, dolly zoom on Bunty, slow-mo full toss, cover drive: a low tracking shot, the fielder dives and misses, FOUR!, aura roar, GAME OVER |
+| 21.2–29s | Kohli's eyes, dolly zoom on Bumrah, slow-mo full toss, then the **anime cover drive**: a front-foot stride with the back leg stretched, a straight bat down past the pad, bat smear, impact frame + shockwave, a held follow-through freeze on gold rays ("COVER DRIVE · THE KING'S SIGNATURE"). Then a low tracking shot to the rope, the fielder dives and misses, FOUR!, aura roar, GAME OVER |
 | 29–34.6s | CONTINUE? YES. BONUS LEVEL: ALL THREE AT ONCE. All three at the crease, Bumrah drops the ball and sprints off: "BUMRAH HAS LEFT THE GAME." |
 | 34.6–38s | "Who would you hate bowling to? Comment 1, 2 or 3" |
 
-Rig additions in `lib.js`: `stance` (side-on, knees bent), `pose: 'bat'` (lift / swing / scoop + `scoopKneel`),
+Rig additions in `lib.js`: `stance` (side-on, knees bent; `step` = front-foot stride), `drive` (cover-drive bat path, `drivePath()`), `pose: 'bat'` (lift / swing / scoop + `scoopKneel`),
 `back: true` (rear view with name on the shirt), `pose: 'bowl'`, Gayle `locs`.
 Score: menu chiptune, reggae (Gayle), jazz-funk (ABD), epic taiko/brass/choir (Kohli), plus run-up footsteps,
 pitch bounce, bat/scoop contact, rolling ball and bonus-level chip stings.

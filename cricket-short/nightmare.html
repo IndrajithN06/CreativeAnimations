@@ -36,7 +36,7 @@ function portrait(p, s, x, y, w, h, bg) {   // head-and-shoulders crop of any ch
 }
 /* ---- HUD: Bumrah's confidence bar ---- */
 function confidence(t) {
-  const steps = [[0, 100], [T.gayle + 3.8, 100], [T.gayle + 4.2, 60], [T.abd + 3.4, 60], [T.abd + 3.8, 20], [T.kohli + 5.4, 20], [T.kohli + 5.9, 0]];
+  const steps = [[0, 100], [T.gayle + 3.8, 100], [T.gayle + 4.2, 60], [T.abd + 3.4, 60], [T.abd + 3.8, 20], [T.kohli + 5.95, 20], [T.kohli + 6.45, 0]];
   let v = 100;
   for (let i = 1; i < steps.length; i++) if (t >= steps[i - 1][0]) v = t >= steps[i][0] ? steps[i][1] : lerp(steps[i - 1][1], steps[i][1], prog(t, steps[i - 1][0], steps[i][0]));
   return v;
@@ -44,7 +44,7 @@ function confidence(t) {
 function hud(t) {
   if (t < T.gayle || t >= T.bonus) return '';
   const v = confidence(t), c = v > 55 ? '#3ee08a' : v > 25 ? '#ffc23e' : '#ff3b3b';
-  const hurt = [T.gayle + 3.8, T.abd + 3.4, T.kohli + 5.4].some(h => t > h && t < h + .5);
+  const hurt = [T.gayle + 3.8, T.abd + 3.4, T.kohli + 5.95].some(h => t > h && t < h + .5);
   let o = `<g transform="translate(40,${hurt ? f(60 + Math.sin(t * 90) * 8) : 60})">`;
   o += portrait(BUMRAH, { expr: v > 50 ? 'normal' : 'scared', mouth: v > 50 ? 'flat' : 'wobble', t }, 70, 70, 130, 130, '#2a1a4a');
   o += `<text x="150" y="44" font-family="${MONO}" font-weight="800" font-size="30" fill="#3ee0b0" stroke="${INK}" stroke-width="6" paint-order="stroke">BUMRAH</text>`;
@@ -52,7 +52,7 @@ function hud(t) {
   o += `<rect x="158" y="70" width="${f(624 * v / 100)}" height="40" rx="6" fill="${c}"/>`;
   o += `<rect x="158" y="70" width="${f(624 * v / 100)}" height="14" rx="6" fill="#ffffff" opacity=".35"/>`;
   o += `<text x="790" y="44" font-family="${MONO}" font-weight="800" font-size="30" text-anchor="end" fill="#fff" stroke="${INK}" stroke-width="5" paint-order="stroke">CONFIDENCE ${Math.round(v)}%</text>`;
-  [[T.gayle + 3.8, '-40%'], [T.abd + 3.4, '-40%'], [T.kohli + 5.4, '-20%']].forEach(([h, d]) => {
+  [[T.gayle + 3.8, '-40%'], [T.abd + 3.4, '-40%'], [T.kohli + 5.95, '-20%']].forEach(([h, d]) => {
     if (t > h && t < h + 1.0) { const u = prog(t, h, h + 1.0); o += `<text x="${f(560 + u * 60)}" y="${f(190 - u * 40)}" font-family="${MONO}" font-weight="800" font-size="60" fill="#ff3b3b" stroke="${INK}" stroke-width="8" paint-order="stroke" opacity="${f((1 - u) * 100) / 100}">${d}</text>`; }
   });
   return o + `</g>`;
@@ -278,7 +278,7 @@ function coverDrive(t, t0) {           // low tracking shot: the ball races alon
 }
 function easeIn(u) { return u * u; }
 function sKohli(t) {
-  const lt = t - T.kohli, GO = 6.2;
+  const lt = t - T.kohli, GO = 6.6;
   if (lt < .9) {   // Kohli's eyes
     let o = rays(540, 900, t, '#2a0008', '#4a0010', 20);
     o += `<g transform="translate(540,${f(900 + 738 * 3.3)}) scale(3.3)">${player(K_BAT, { x: 0, y: 0, pose: 'rest', expr: 'angry', mouth: 'tight', noBlink: true, t })}</g>`;
@@ -294,14 +294,15 @@ function sKohli(t) {
     o += `<g transform="translate(540,1720)"><text x="0" y="0" font-family="Inter" font-weight="900" font-size="64" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="9" paint-order="stroke" transform="rotate(${f(Math.sin(t * 50) * 4)})">*knees knocking*</text></g>`;
     return o + vignette();
   }
-  if (t < DK.contact + .05) {
+  if (lt < 3.95) {
     let o = delivery(t, DK);
     if (t > DK.release + .2) o += `<g transform="translate(540,420) rotate(-5) scale(${f(backOut(prog(t, DK.release + .2, DK.release + .4)) * 100) / 100})">${txt(0, 0, 'FULL TOSS?!', 110, '#ffd84a')}</g>`;
     if (t > DK.release) o += `<text x="60" y="300" font-family="${MONO}" font-weight="800" font-size="40" fill="#fff" opacity=".85">SLOW-MO ▸</text>`;
     return o;
   }
-  if (lt < 5.4) return coverDrive(t, DK.contact + .05);
-  let o = `<g transform="${shake(t, lt < 5.7 ? 14 : 4)}">` + nightBg(t, 1) + aura(540, 1840, 1.2, t) + player(K_BAT, { x: 540, y: 1840, scale: 1.1, pose: 'flex', expr: 'angry', mouth: 'roar', open: .9, rage: .7, steam: true, t }) + `</g>`;
+  if (lt < 4.95) return driveAnime(t, T.kohli + 3.95);
+  if (lt < 5.95) return coverDrive(t, T.kohli + 4.95);
+  let o = `<g transform="${shake(t, lt < 6.2 ? 14 : 4)}">` + nightBg(t, 1) + aura(540, 1840, 1.2, t) + player(K_BAT, { x: 540, y: 1840, scale: 1.1, pose: 'flex', expr: 'angry', mouth: 'roar', open: .9, rage: .7, steam: true, t }) + `</g>`;
   if (lt > GO) {
     o = `<g filter="url(#gray)">${o}</g><rect width="1080" height="1920" fill="#000" opacity=".55"/>`;
     for (let i = 0; i < 40; i++) o += `<rect x="0" y="${i * 48}" width="1080" height="3" fill="#000" opacity=".35"/>`;
@@ -310,6 +311,49 @@ function sKohli(t) {
   }
   return o + vignette();
 }
+/* ---- anime cover drive: slow-mo stride + downswing, impact frame, held follow-through ---- */
+function driveAnime(t, t0) {
+  const lt = t - t0, HIT = .35, FREEZE = .72;
+  const step = easeOut(prog(lt, 0, .3));
+  const dv = d => d < HIT ? .45 * Math.pow(prog(d, 0, HIT), 1.6) : lerp(.45, 1, easeOut(prog(d, HIT, FREEZE)));
+  const drive = dv(lt);
+  const ox = 600, oy = 1890, sc = 1.0, push = 1 + .06 * prog(lt, 0, 1.0);
+  const frozen = lt > FREEZE;
+  let o = '';
+  if (!frozen) {                              // red speed lines rushing to the batter
+    o += `<rect width="1080" height="1920" fill="#2a0008"/>`;
+    const r = rng(Math.floor(t * 30));
+    for (let i = 0; i < 46; i++) { const a = r() * Math.PI * 2, r0 = 300 + r() * 300, r1 = r0 + 500 + r() * 900;
+      o += `<line x1="${f(540 + Math.cos(a) * r0)}" y1="${f(1000 + Math.sin(a) * r0 * 1.5)}" x2="${f(540 + Math.cos(a) * r1)}" y2="${f(1000 + Math.sin(a) * r1 * 1.5)}" stroke="${i % 3 ? '#ff3b3b' : '#fff'}" stroke-width="${f(3 + r() * 9)}" opacity=".55" stroke-linecap="round"/>`; }
+  } else {                                    // freeze: golden rays, sparkles
+    o += rays(540, 900, t * .3, '#c97a00', '#ffb000', 20);
+    o += `<circle cx="540" cy="900" r="${f(420 + 30 * Math.sin(t * 4))}" fill="url(#bloom)"/>`;
+  }
+  let w = '';
+  // bat smear trail (last few drive positions)
+  if (lt > .05 && lt < FREEZE + .1) {
+    const pts = []; for (let k = 0; k <= 8; k++) { const d = Math.max(0, lt - k * .03); pts.push(driveBatTip(dv(d), sc, ox, oy, easeOut(prog(d, 0, .3)))); }
+    for (let k = 0; k < pts.length - 1; k++) w += `<line x1="${f(pts[k][0])}" y1="${f(pts[k][1])}" x2="${f(pts[k + 1][0])}" y2="${f(pts[k + 1][1])}" stroke="#fff" stroke-width="${f(46 - k * 5)}" stroke-linecap="round" opacity="${f((1 - k / 8) * 70) / 100}"/>`;
+  }
+  w += player(K_BAT, { x: ox, y: oy, scale: sc, pose: 'bat', stance: 1, step, drive, expr: 'angry', mouth: frozen ? 'tight' : 'tight', noBlink: true, t });
+  const [cx, cy] = driveContact(sc, ox, oy, 1);
+  if (lt < HIT) { const k = prog(lt, 0, HIT); w += ball(lerp(1020, cx, k), lerp(1820, cy, k), lerp(56, 22, k), lt * 600); }
+  else if (lt < HIT + .35) { const k = prog(lt, HIT, HIT + .35); w += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(lerp(cx, -150, k))}" y2="${f(lerp(cy, 2050, k))}" stroke="#fff" stroke-width="20" opacity="${f((1 - k) * 80) / 100}" stroke-linecap="round"/>` + ball(lerp(cx, -150, k), lerp(cy, 2050, k), lerp(22, 60, k), lt * 2000); }
+  if (lt > HIT && lt < HIT + .3) { const k = prog(lt, HIT, HIT + .3); w += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(40 + k * 700)}" fill="none" stroke="#fff" stroke-width="${f(30 * (1 - k))}" opacity="${f(1 - k)}"/>` + burst(cx, cy, 200 * (1 - k * .5), 14, '#fff7b0'); }
+  o += `<g transform="translate(540,1500) scale(${f(push * 1000) / 1000}) translate(-540,-1500)">${w}</g>`;
+  if (frozen) {
+    const r = rng(4);
+    for (let i = 0; i < 14; i++) { const x = 100 + r() * 880, y = 300 + r() * 1100, tw = Math.abs(Math.sin(t * 6 + i));
+      o += `<path transform="translate(${f(x)},${f(y)}) scale(${f((.4 + tw * .8) * 100) / 100})" d="M0,-30 L7,-7 L30,0 L7,7 L0,30 L-7,7 L-30,0 L-7,-7 Z" fill="#fffbe0"/>`; }
+    const s1 = backOut(prog(lt, FREEZE, FREEZE + .2));
+    o += `<g transform="translate(540,330) scale(${f(s1 * 100) / 100}) rotate(-4)">${txt(0, 0, 'COVER DRIVE', 132, '#fff')}${txt(0, 92, 'THE KING’S SIGNATURE', 52, '#ffd84a')}</g>`;
+    o += `<rect width="1080" height="1920" fill="none" stroke="#fff" stroke-width="18"/>`;   // manga panel border on the freeze
+  } else {
+    o += `<text x="60" y="300" font-family="${MONO}" font-weight="800" font-size="40" fill="#fff" opacity=".85">SLOW-MO ▸▸</text>`;
+  }
+  return o + vignette();
+}
+
 /* ---- bonus level: all three at once ---- */
 function sBonus(t) {
   const lt = t - T.bonus;
@@ -383,7 +427,7 @@ const DEFS = () => `<defs>${fxDefs()}
 </defs>`;
 function overlay(t) {
   let a = 0;
-  [T.c1, T.gayle, T.gayle + 2.05, T.gayle + 2.8, T.gayle + 3.7, T.c2, T.abd, T.abd + 2.0, T.abd + 3.3, T.c3, T.kohli + .9, T.kohli + 2.4, T.kohli + 4.35, T.kohli + 5.4, T.bonus + 2.1, T.end].forEach(c => { if (t >= c && t < c + .14) a = Math.max(a, 1 - prog(t, c, c + .14)); });
+  [T.c1, T.gayle, T.gayle + 2.05, T.gayle + 2.8, T.gayle + 3.7, T.c2, T.abd, T.abd + 2.0, T.abd + 3.3, T.c3, T.kohli + .9, T.kohli + 2.4, T.kohli + 3.95, T.kohli + 4.95, T.kohli + 5.95, T.bonus + 2.1, T.end].forEach(c => { if (t >= c && t < c + .14) a = Math.max(a, 1 - prog(t, c, c + .14)); });
   let o = a > 0 ? `<rect width="1080" height="1920" fill="#fff" opacity="${f(a * 100) / 100}"/>` : '';
   if (t > DURATION - .3) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .3, DURATION) * 100) / 100}"/>`;
   if (t < T.end) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;

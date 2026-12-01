@@ -250,19 +250,23 @@ add(thud(), K + 2.95, .6); add(thud(), K + 3.15, .8)
 rv = whoosh(1.0)[::-1]; add(rv, K + 3.3, .7)                          # slow-mo full toss
 add(gliss(300, 180, 1.0, 'sine'), K + 3.3, .35)
 for k in range(5): add(heartbeat() * .5, K + 3.35 + k * .2, .45)
-add(crack(), K + 4.3, 1.2); add(boom(1.2), K + 4.3, .7)
+add(gliss(500, 120, .35, 'sine'), K + 3.95, .4)                                  # cut into slow-mo
+add(whoosh(.35), K + 4.0, .6, -.3)                                                  # the downswing
+add(crack(), K + 4.3, 1.3); add(boom(1.4), K + 4.3, .9)                            # anime impact
+add(sum(np.sin(2 * np.pi * f_ * tv(1.2)) * np.exp(-tv(1.2) * k_) for f_, k_ in ((1318.5, 3), (1760, 3.5), (2637, 4.5), (3520, 5))) * .12, K + 4.67, 1.0)   # freeze sparkle
+add(brass([62, 66, 69, 74], .8), K + 4.67, .7)
 n = noise(1.05); roll = (smooth(n, 30) - smooth(n, 200)) * 3 * np.linspace(.6, 1, len(n))   # ball racing over the grass
-add(roll, K + 4.35, .6, -.3); add(crowd(2.2), K + 4.4, .65)
-add(whoosh(.4), K + 4.6, .5, .5); add(thud(), K + 4.75, .5)                        # fielder dives
-add(pop(), K + 5.25, .6)
+add(roll, K + 4.95, .6, -.3); add(crowd(2.2), K + 4.95, .65)
+add(whoosh(.4), K + 5.2, .5, .5); add(thud(), K + 5.35, .5)                        # fielder dives
+add(pop(), K + 5.8, .6)
 for k in range(6):                                                    # taiko + brass battle hits (Kohli roars)
-    tt = K + 5.4 + k * .25
+    tt = K + 5.95 + k * .22
     add(taiko(.9 if k % 2 == 0 else .6), tt, .9, -.3 if k % 2 else .3)
     if k % 2 == 0: add(brass([50, 53, 57, 62], .35), tt, .7)
-add(choir([50, 57, 62, 65], 1.0), K + 5.4, 1.0)
-GO = K + 6.2                                                          # GAME OVER jingle (chiptune, descending)
+add(choir([50, 57, 62, 65], .7), K + 5.95, 1.0)
+GO = K + 6.6                                                          # GAME OVER jingle (chiptune, descending)
 for k, m in enumerate((72, 71, 70, 69, 67, 64, 60)):
-    add(square(m, .2 if k < 6 else .5, .5, .22), GO + .05 + k * .17, 1)
+    add(square(m, .14 if k < 6 else .4, .5, .22), GO + .05 + k * .12, 1)
 
 # ---- BONUS LEVEL ----
 B = T['bonus']

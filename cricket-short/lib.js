@@ -619,7 +619,9 @@ function player(p, s) {
     const legs = sc > 0
       ? [[[-40, lerp(-300, -170, sc)], [lerp(-110, -150, sc), lerp(-175, -150, sc)], [lerp(-130, -170, sc), -14]],
          [[40, lerp(-300, -170, sc)], [lerp(80, 60, sc), lerp(-165, -28, sc)], [lerp(100, 210, sc), -14]]]
-      : [[[-40, -300], [-112, -172], [-132, -14]], [[40, -300], [84, -166], [102, -14]]];
+      : (s.step ? (k => [[[-40, -300], [lerp(-112, -200, k), lerp(-172, -150, k)], [lerp(-132, -262, k), -14]],
+                          [[40, -300], [lerp(84, 120, k), lerp(-166, -112, k)], [lerp(102, 196, k), lerp(-14, -6, k)]]])(easeOut(s.step))
+                  : [[[-40, -300], [-112, -172], [-132, -14]], [[40, -300], [84, -166], [102, -14]]]);
     legs.forEach(([hip, knee, foot], i) => {
       o += limb([hip, knee], 60, p.trousers);
       o += limb([[lerp(hip[0], knee[0], .82), lerp(hip[1], knee[1], .82)], knee, [foot[0], foot[1] - 26]], pad ? 58 : 46, pad ? '#fbfbfb' : p.trousers);
@@ -646,7 +648,7 @@ function player(p, s) {
   }
   o += shoeSvg(-40, -1, j2) + shoeSvg(40, 1, j2);
   }
-  o += `<g transform="translate(0,${f(bob + (s.kneel ? 250 : 0) + (s.stance ? 44 + 130 * (s.scoopKneel || 0) : 0))})">`;
+  o += `<g transform="translate(${f(-70 * easeOut(s.step || 0))},${f(bob + (s.kneel ? 250 : 0) + (s.stance ? 44 + 130 * (s.scoopKneel || 0) + 80 * easeOut(s.step || 0) : 0))}) rotate(${f(-9 * easeOut(s.step || 0))} 0 -300)">`;
   o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
   const sh = { l: [-90, -548], r: [90, -548] };
   const POSE_HAND = { bumrah: 'open', bat: 'grip', bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
@@ -756,7 +758,9 @@ function player(p, s) {
     if (u < .6) props += ball(rh[0] + 6, rh[1] + (u < .35 ? 22 : -16), 15, 0);
   } else if (pose === 'bat') {           // s.lift 0..1, then s.swing 0..1 (drive arc) or s.scoop 0..1
     let hx, hy, ang;
-    if (s.scoop != null) {
+    if (s.drive != null) {
+      ({ hx, hy, ang } = drivePath(s.drive));
+    } else if (s.scoop != null) {
       const u = s.scoop; hx = lerp(-40, -20, u); hy = lerp(-470, -540, u); ang = lerp(-70, -150, easeInOut(u));
     } else if (s.swing > 0) {
       const u = s.swing; hx = 110 - 220 * u; hy = -540 + 120 * Math.sin(Math.PI * u); ang = -160 + 290 * u;
@@ -1180,3 +1184,24 @@ const GOLD_DEFS = `<linearGradient id="goldSky" x1="0" y1="0" x2="0" y2="1"><sto
   <linearGradient id="goldGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa84a"/><stop offset=".4" stop-color="#5e8a3a"/><stop offset="1" stop-color="#2e5226"/></linearGradient>`;
 
 function easeIn2(u) { return u * u * u; }
+
+/* Kohli's cover drive: high backlift -> straight bat down past the front pad (contact at .45)
+   -> high, held follow-through over the front shoulder. Local hand position + bat angle. */
+function drivePath(u) {
+  const K = [[0, 120, -610, -152], [.25, 70, -560, -110], [.45, -30, -400, 6], [.7, -110, -560, 120], [1, -120, -720, 172]];
+  let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++;
+  const [u0, x0, y0, a0] = K[i], [u1, x1, y1, a1] = K[i + 1], q = clamp((u - u0) / (u1 - u0)), e = q * q * (3 - 2 * q);
+  return { hx: lerp(x0, x1, e), hy: lerp(y0, y1, e), ang: lerp(a0, a1, e) };
+}
+function driveBatTip(u, sc, ox, oy, step) {   // screen position of the bat tip (for smear trails)
+  const { hx, hy, ang } = drivePath(u), r = ang * Math.PI / 180, k = easeOut(step || 0);
+  const lx = hx - Math.sin(r) * 324, ly = hy + Math.cos(r) * 324;
+  const rot = -9 * k * Math.PI / 180, py = ly + 300, rx = lx * Math.cos(rot) - py * Math.sin(rot), ry = lx * Math.sin(rot) + py * Math.cos(rot) - 300;
+  return [ox + (rx - 70 * k) * sc, oy + (ry + 44 + 80 * k) * sc];
+}
+function driveContact(sc, ox, oy, step) {
+  const { hx, hy, ang } = drivePath(.45), r = ang * Math.PI / 180, k = easeOut(step || 0);
+  const lx = hx - Math.sin(r) * 210, ly = hy + Math.cos(r) * 210;
+  const rot = -9 * k * Math.PI / 180, py = ly + 300, rx = lx * Math.cos(rot) - py * Math.sin(rot), ry = lx * Math.sin(rot) + py * Math.cos(rot) - 300;
+  return [ox + (rx - 70 * k) * sc, oy + (ry + 44 + 80 * k) * sc];
+}
