@@ -1,0 +1,189 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Kohli 269</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg>
+<script src="lib.js"></script>
+<script>
+/* =====================================================================
+   EPISODE 8: "#269" — Virat Kohli's Test legacy (fan tribute, v2 style)
+   Told as an old leather scorebook. Verified facts only:
+   debut Kingston 2011 (India Test player #269); Adelaide 2014 115 & 141 on
+   captaincy debut; 7 double hundreds (most by an Indian), best 254* Pune 2019;
+   2018-19 first Asian captain to win a Test series in Australia (2-1);
+   68 Tests as captain, 40 wins (India's most); 30th & last hundred Perth 2024;
+   123 Tests, 9,230 runs, avg 46.85; retirement post "#269, signing off." (May 2025)
+   ===================================================================== */
+FX.shade = FX.rim = FX.blink = true;
+const CONFIG = { channel: '@CricAnimeBuzz' };
+const DURATION = 42.6;
+const T = { open: 0, p1: 3.4, p2: 7.6, p3: 11.8, p4: 16.0, p5: 20.2, p6: 24.4, ledger: 28.6, walk: 33.0, cap: 36.8, end: 39.6 };
+const KT = { ...KOHLI, jersey: '#f6f4ec', jersey2: '#1a56c4', trousers: '#efede4', noStripes: true };
+const KT_BAT = { ...KT, pads: true, helmet: '#16244a' };
+const KT_YOUNG = { ...KT, young: true };
+const SERIF = 'Caladea, Charter, serif';
+
+function capShape(x, y, s, text = '269') {   // standalone cap (dome bottom at y)
+  return `<g transform="translate(${f(x)},${f(y)}) scale(${s}) translate(0,788)">
+    <path d="M-114,-788 Q-122,-958 0,-966 Q122,-958 114,-788 Z" fill="#16244a" ${OL}/>
+    <path d="M-124,-792 Q0,-826 124,-792 Q136,-766 106,-760 Q0,-786 -106,-760 Q-136,-766 -124,-792 Z" fill="#0e1830" ${OL}/>
+    <circle cx="0" cy="-962" r="10" fill="#16244a" ${OL}/>
+    <text x="0" y="-848" font-family="Inter" font-weight="900" font-size="40" text-anchor="middle" fill="#e6c25a">${text}</text></g>`;
+}
+function stumpsCap(x, base, s, t) {
+  let o = '';
+  [-1, 0, 1].forEach(k => o += `<rect x="${f(x + k * 34 * s - 9 * s)}" y="${f(base - 300 * s)}" width="${f(18 * s)}" height="${f(300 * s)}" rx="5" fill="#f1dfb8" ${OL}/>`);
+  o += `<rect x="${f(x - 48 * s)}" y="${f(base - 312 * s)}" width="${f(96 * s)}" height="${f(12 * s)}" rx="5" fill="#f1dfb8" ${OL}/>`;
+  o += capShape(x, base - 312 * s + 4, s * .9);
+  return o;
+}
+/* ---- the scorebook ---- */
+function bookBack() {
+  return `<rect x="50" y="290" width="980" height="1380" rx="30" fill="#5a2e18" stroke="#2a140a" stroke-width="10"/>
+    <rect x="76" y="316" width="928" height="1328" rx="22" fill="none" stroke="#c9a35a" stroke-width="4" stroke-dasharray="14 10"/>`;
+}
+const CH = [
+  { year: '2011', title: 'Kingston · The Debut', stat: 'TEST CAP #269', note: 'A boy from Delhi walks out in whites.',
+    scene: t => goldenBg(t) + player(KT_YOUNG, { x: 540, y: 1840, scale: 1.0, pose: 'rest', cap: true, capText: '269', expr: 'normal', mouth: 'smile', t }) },
+  { year: '2014', title: 'Adelaide · Captain at Last', stat: '115 & 141', note: 'Twin hundreds on his captaincy debut.',
+    scene: t => goldenBg(t) + player(KT_BAT, { x: 540, y: 1840, scale: 1.0, pose: 'celebrate', expr: 'angry', mouth: 'roar', open: .6, t }) },
+  { year: '2016–19', title: 'The Double-Hundred Years', stat: '7 DOUBLE HUNDREDS', note: 'Most by an Indian. Best: 254* (Pune, 2019).',
+    scene: t => { let o = goldenBg(t) + player(KT_BAT, { x: 540, y: 1840, scale: .95, pose: 'celebrate', expr: 'calm', mouth: 'smile', t });
+      for (let i = 0; i < 7; i++) { const a = -Math.PI * .95 + i * Math.PI * .9 / 6, x = 540 + Math.cos(a) * 400, y = 1150 + Math.sin(a) * 330 + Math.sin(t * 2 + i) * 8;
+        o += `<g transform="translate(${f(x)},${f(y)})"><circle r="58" fill="#ffd84a" stroke="${INK}" stroke-width="6"/><text y="16" font-family="Inter" font-weight="900" font-size="42" text-anchor="middle" fill="#7a3a00">200</text></g>`; }
+      return o; } },
+  { year: '2018–19', title: 'Australia · History', stat: 'SERIES WON 2–1', note: 'First Asian captain to win a Test series there.',
+    scene: t => goldenBg(t) + player(KT, { x: 540, y: 1860, scale: .95, pose: 'trophy', expr: 'happy', mouth: 'roar', open: .6, t }) },
+  { year: '2014–22', title: 'The Captain', stat: '68 TESTS · 40 WINS', note: 'India’s most successful Test captain.',
+    scene: t => goldenBg(t) + aura(540, 1860, 1.0, t, '#ff8c1a', '#ffd84a') + player(KT, { x: 540, y: 1860, scale: 1.0, pose: 'flex', expr: 'angry', mouth: 'roar', open: .8, rage: .3, t }) },
+  { year: '2024', title: 'Perth · One Last Hundred', stat: 'HUNDRED No. 30', note: 'His final Test century.',
+    scene: t => goldenBg(t) + player(KT_BAT, { x: 540, y: 1840, scale: 1.0, pose: 'celebrate', expr: 'calm', mouth: 'smile', t }) },
+];
+function page(i, t, flipU = 1) {
+  const c = CH[i];
+  let o = `<rect x="90" y="330" width="900" height="1300" rx="8" fill="#f8f1e0" stroke="#bfa880" stroke-width="3"/>`;
+  for (let y = 400; y < 1600; y += 56) o += `<line x1="100" y1="${y}" x2="980" y2="${y}" stroke="#a9c4e0" stroke-width="2" opacity=".45"/>`;
+  o += `<line x1="170" y1="340" x2="170" y2="1620" stroke="#e08080" stroke-width="3" opacity=".6"/>`;
+  o += `<text x="940" y="450" font-family="${SERIF}" font-weight="700" font-size="${c.year.length > 4 ? 78 : 96}" text-anchor="end" fill="#8a2a1a">${c.year}</text>`;
+  o += `<text x="200" y="440" font-family="${SERIF}" font-style="italic" font-size="36" fill="#6b5a40">Chapter ${i + 1}</text>`;
+  o += `<svg x="150" y="490" width="780" height="640" viewBox="0 600 1080 886" preserveAspectRatio="xMidYMid slice">${c.scene(t)}</svg>`;
+  o += `<rect x="150" y="490" width="780" height="640" fill="none" stroke="#3a2a1a" stroke-width="5"/>`;
+  o += `<text x="540" y="1240" font-family="${SERIF}" font-weight="700" font-style="italic" font-size="62" text-anchor="middle" fill="#2a1a0e">${c.title}</text>`;
+  o += `<text x="540" y="1356" font-family="Inter" font-weight="900" font-size="72" text-anchor="middle" fill="#b0281c">${c.stat}</text>`;
+  o += `<path d="M260,1380 Q540,1398 820,1378" fill="none" stroke="#b0281c" stroke-width="5" stroke-linecap="round" opacity=".7"/>`;
+  o += `<text x="540" y="1470" font-family="${SERIF}" font-style="italic" font-size="42" text-anchor="middle" fill="#3a2a1a">${c.note}</text>`;
+  if (flipU >= 1) return o;
+  const u = clamp(flipU);
+  return `<g transform="translate(90,0) scale(${f(u * 1000) / 1000},1) translate(-90,0)">${o}<rect x="90" y="330" width="900" height="1300" fill="#2a140a" opacity="${f((1 - u) * 60) / 100}"/></g>`;
+}
+function bookScene(t, i) {
+  const st = [T.p1, T.p2, T.p3, T.p4, T.p5, T.p6][i], lt = t - st;
+  let o = `<rect width="1080" height="1920" fill="url(#deskBg)"/>` + dust(t, 30, 2);
+  const push = 1 + .025 * prog(lt, 0, 4.2);
+  o += `<g transform="translate(540,980) scale(${f(push * 1000) / 1000}) translate(-540,-980)">` + bookBack();
+  if (i > 0) o += page(i - 1, t);
+  o += page(i, t, easeOut(prog(lt, 0, .7)));
+  o += `</g>`;
+  return o + vignette();
+}
+/* ---- hook ---- */
+function sOpen(t) {
+  const push = 1 + .05 * easeOut(prog(t, 0, 3.4));
+  let o = `<g transform="translate(540,1500) scale(${f(push * 1000) / 1000}) translate(-540,-1500)">` + goldenBg(t, 880) + stumpsCap(540, 1700, 1.5, t) + `</g>`;
+  o += petals(t * .3, 14, 2).replace(/#ffb7d5/g, '#ffe7b0').replace(/#e0709e/g, '#d9a050');
+  o += `<text x="540" y="430" font-family="${SERIF}" font-weight="700" font-size="250" text-anchor="middle" fill="url(#goldText)" stroke="#3a1a08" stroke-width="10" paint-order="stroke">#269</text>`;
+  o += `<text x="540" y="530" font-family="Inter" font-weight="800" font-size="44" text-anchor="middle" fill="#fff" letter-spacing="8" opacity="${f(Math.min(1, .6 + t * .4) * 100) / 100}">VIRAT KOHLI · A TEST LEGACY</text>`;
+  return o + vignette();
+}
+/* ---- the ledger ---- */
+function sLedger(t) {
+  const lt = t - T.ledger;
+  let o = `<rect width="1080" height="1920" fill="url(#deskBg)"/>` + dust(t, 30, 2);
+  o += bookBack();
+  o += `<rect x="90" y="330" width="900" height="1300" rx="8" fill="#f8f1e0" stroke="#bfa880" stroke-width="3"/>`;
+  for (let y = 400; y < 1600; y += 56) o += `<line x1="100" y1="${y}" x2="980" y2="${y}" stroke="#a9c4e0" stroke-width="2" opacity=".45"/>`;
+  o += `<text x="540" y="520" font-family="${SERIF}" font-weight="700" font-size="96" text-anchor="middle" fill="#8a2a1a">The Ledger</text>`;
+  o += `<path d="M300,550 Q540,570 780,548" fill="none" stroke="#8a2a1a" stroke-width="5"/>`;
+  const rows = [['Tests', 123, 0], ['Runs', 9230, 0], ['Hundreds', 30, 0], ['Average', 46.85, 2]];
+  rows.forEach(([k, v, dp], i) => {
+    const st = .3 + i * .55, u = easeOut(prog(lt, st, st + 1.0));
+    if (lt < st) return;
+    const vv = u > .985 ? v : v * u, val = dp ? vv.toFixed(dp) : Math.round(vv).toLocaleString('en-IN');
+    const y = 760 + i * 190;
+    o += `<text x="200" y="${y}" font-family="${SERIF}" font-style="italic" font-size="64" fill="#3a2a1a" opacity="${f(Math.min(1, (lt - st) * 3) * 100) / 100}">${k}</text>`;
+    o += `<text x="900" y="${y}" font-family="Inter" font-weight="900" font-size="100" text-anchor="end" fill="#b0281c">${val}</text>`;
+    o += `<line x1="200" y1="${y + 34}" x2="900" y2="${y + 34}" stroke="#bfa880" stroke-width="3" stroke-dasharray="6 8"/>`;
+  });
+  if (lt > 3.0) o += `<text x="880" y="1540" font-family="${SERIF}" font-style="italic" font-size="70" text-anchor="end" fill="#1f3a8a" opacity="${f(prog(lt, 3.0, 3.6) * 100) / 100}">— V. Kohli</text>`;
+  return o + vignette();
+}
+/* ---- the walk into the sunset ---- */
+function sWalk(t) {
+  const lt = t - T.walk, u = easeInOut(prog(lt, 0, 3.8));
+  let o = goldenBg(t, 900) + dust(t, 25, 6);
+  const y = lerp(1900, 1080, u), sc = lerp(1.05, .32, u), bob = Math.abs(Math.sin(lt * 3.6)) * 12 * sc;
+  o += `<ellipse cx="540" cy="${f(y + 200 * sc)}" rx="${f(110 * sc)}" ry="${f(420 * sc)}" fill="#1a0a20" opacity=".35"/>`;
+  o += `<g filter="url(#silhouette)">${player(KT_BAT, { x: 540, y: y - bob, scale: sc, pose: 'rest', bat: true, noBlink: true, t })}</g>`;
+  o += `<g opacity="${f(prog(lt, .4, 1.2) * 100) / 100}">${txt(540, 300, 'MAY 2025.', 80, '#fff')}${txt(540, 400, 'HE WALKED AWAY FROM WHITES.', 54, '#ffe7b0')}</g>`;
+  return o + vignette();
+}
+/* ---- the cap on the stumps ---- */
+function sCap(t) {
+  const lt = t - T.cap;
+  let o = goldenBg(t, 880) + stumpsCap(540, 1720, 1.6, t) + dust(t, 30, 3);
+  o += `<g opacity="${f(prog(lt, .2, 1.0) * 100) / 100}"><text x="540" y="420" font-family="${SERIF}" font-style="italic" font-weight="700" font-size="104" text-anchor="middle" fill="#fff" stroke="#3a1a08" stroke-width="8" paint-order="stroke">#269, signing off.</text></g>`;
+  o += `<g opacity="${f(prog(lt, 1.2, 2.0) * 100) / 100}">${txt(540, 560, 'THANK YOU, VIRAT.', 78, '#ffd84a')}</g>`;
+  return o + vignette();
+}
+/* ---- end card ---- */
+function sEnd(t) {
+  const lt = t - T.end;
+  let o = goldenBg(t, 900);
+  o += `<rect width="1080" height="1920" fill="#1a0a14" opacity=".45"/>`;
+  o += player(KT, { x: 540, y: 1880, scale: .95, pose: 'wave', cap: true, capText: '269', expr: 'happy', mouth: 'grin', t });
+  o += txt(540, 300, 'YOUR FAVOURITE', 76, '#fff') + txt(540, 395, 'KOHLI TEST KNOCK?', 76, '#ffd84a');
+  o += txt(540, 470, 'Tell us in the comments', 40, '#ffe7b0', { sw: .1 });
+  const bs = backOut(prog(lt, .3, .6)) * (1 + .04 * Math.sin(lt * 6));
+  o += `<g transform="translate(540,620) scale(${f(bs * 100) / 100})"><rect x="-330" y="-66" width="660" height="132" rx="66" fill="#ff1e2d" stroke="${INK}" stroke-width="8"/>${txt(0, 20, CONFIG.channel, 58, '#fff', { sw: 0 })}</g>`;
+  return o + vignette();
+}
+
+const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
+  <radialGradient id="deskBg" cx=".5" cy=".5" r=".8"><stop offset="0" stop-color="#4a2e1c"/><stop offset="1" stop-color="#140a06"/></radialGradient>
+  <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffc94a"/><stop offset="1" stop-color="#d98a1a"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+  <linearGradient id="goldDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf3a"/><stop offset="1" stop-color="#b36b00"/></linearGradient>
+  <filter id="silhouette"><feFlood flood-color="#26102c"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+</defs>`;
+function overlay(t) {
+  let a = 0;
+  [T.p1, T.ledger, T.walk, T.cap, T.end].forEach(c => { if (t >= c && t < c + .5) a = Math.max(a, 1 - prog(t, c, c + .5)); });
+  let o = a > 0 ? `<rect width="1080" height="1920" fill="#1a0a06" opacity="${f(a * 100) / 100}"/>` : '';
+  if (t > DURATION - .6) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .6, DURATION) * 100) / 100}"/>`;
+  if (t < T.end) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">fan tribute animation</text>`;
+  return o;
+}
+function renderFrame(t) {
+  let b;
+  if (t < T.p1) b = sOpen(t);
+  else if (t < T.ledger) { const i = [T.p1, T.p2, T.p3, T.p4, T.p5, T.p6].filter(s => t >= s).length - 1; b = bookScene(t, i); }
+  else if (t < T.walk) b = sLedger(t);
+  else if (t < T.cap) b = sWalk(t);
+  else if (t < T.end) b = sCap(t);
+  else b = sEnd(t);
+  const body = b + overlay(t);
+  document.getElementById('stage').innerHTML = DEFS() + body;
+}
+window.renderFrame = renderFrame;
+window.DURATION = DURATION;
+renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '1'));
+</script>
+</body>
+</html>

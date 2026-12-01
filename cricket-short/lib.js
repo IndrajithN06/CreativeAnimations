@@ -653,6 +653,14 @@ function player(p, s) {
     for (let i = 0; i < 6; i++) { const ph = ((s.t || 0) * 2.4 + i / 6) % 1, side = i % 2 ? 1 : -1;
       o += `<circle cx="${f(side * (124 + ph * 90))}" cy="${f(-730 - ph * 160)}" r="${f(16 + ph * 34)}" fill="#fff" opacity="${f((1 - ph) * 85) / 100}"/>`; }
   }
+  if (s.cap) {                           // navy Test cap (optionally stitched with a cap number)
+    const cc = s.cap === true ? '#16244a' : s.cap;
+    o += `<g transform="translate(${f(s.headX || 0)},0)"><path d="M-114,-788 Q-122,-958 0,-966 Q122,-958 114,-788 Z" fill="${cc}" ${OL}/>
+      <path d="M-40,-950 Q0,-960 40,-950" fill="none" stroke="#ffffff33" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-124,-792 Q0,-826 124,-792 Q136,-766 106,-760 Q0,-786 -106,-760 Q-136,-766 -124,-792 Z" fill="${mixHex(cc, '#000000', .25)}" ${OL}/>
+      <circle cx="0" cy="-962" r="10" fill="${cc}" ${OL}/>
+      ${s.capText ? `<text x="0" y="-848" font-family="Inter" font-weight="900" font-size="40" text-anchor="middle" fill="#e6c25a">${s.capText}</text>` : ''}</g>`;
+  }
   if (p.glasses) o += `<g transform="translate(${f(s.headX || 0)},0)"><circle cx="${f(-40 * (p.headW || 1))}" cy="-736" r="34" fill="#cfe9ff" fill-opacity=".25" stroke="${INK}" stroke-width="7"/><circle cx="${f(40 * (p.headW || 1))}" cy="-736" r="34" fill="#cfe9ff" fill-opacity=".25" stroke="${INK}" stroke-width="7"/><path d="M-6,-740 L6,-740" stroke="${INK}" stroke-width="7"/></g>`;
   if (s.soot) {                            // after an explosion
     o += `<g opacity="${s.soot}"><ellipse cx="-50" cy="-690" rx="26" ry="16" fill="#2a2420" opacity=".7"/><ellipse cx="56" cy="-770" rx="22" ry="14" fill="#2a2420" opacity=".6"/><ellipse cx="20" cy="-620" rx="18" ry="10" fill="#2a2420" opacity=".55"/>
@@ -942,3 +950,22 @@ function shockwave(x, y, u, color = '#fff') {
   return `<circle cx="${x}" cy="${y}" r="${f(60 + u * 900)}" fill="none" stroke="${color}" stroke-width="${f(40 * (1 - u))}" opacity="${f((1 - u) * 90) / 100}"/>`;
 }
 function letterbox(u) { const h = 150 * u; return u > 0 ? `<rect width="1080" height="${f(h)}" fill="#000"/><rect y="${f(1920 - h)}" width="1080" height="${f(h)}" fill="#000"/>` : ''; }
+
+/* ---- golden-hour Test ground (episode 8) ---- */
+function goldenBg(t, sunY = 900) {
+  let o = `<rect width="1080" height="1920" fill="url(#goldSky)"/>`;
+  o += `<circle cx="540" cy="${sunY}" r="420" fill="url(#sunHalo)"/><circle cx="540" cy="${sunY}" r="120" fill="#fff4d0"/>`;
+  for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .22 + Math.sin(t * .3 + i) * .02;
+    o += `<path d="M540,${sunY} L${f(540 + Math.cos(a - .04) * 1600)},${f(sunY + Math.sin(a - .04) * 1600)} L${f(540 + Math.cos(a + .04) * 1600)},${f(sunY + Math.sin(a + .04) * 1600)} Z" fill="#fff1c8" opacity=".09"/>`; }
+  // stadium silhouette
+  o += `<path d="M0,1010 L0,930 Q160,880 300,900 L300,860 L340,860 L340,900 Q540,870 740,900 L740,860 L780,860 L780,900 Q920,880 1080,930 L1080,1010 Z" fill="#3a1d3e"/>`;
+  [[110, 640], [970, 640]].forEach(([x, y]) => o += `<path d="M${x - 8},1000 L${x - 4},${y} L${x + 4},${y} L${x + 8},1000 Z" fill="#2e1630"/><rect x="${x - 50}" y="${y - 50}" width="100" height="54" rx="6" fill="#2e1630"/>`);
+  o += `<rect x="0" y="1000" width="1080" height="920" fill="url(#goldGrass)"/>`;
+  for (let i = 0; i < 7; i++) { const y0 = 1000 + Math.pow(i / 7, 1.6) * 920, y1 = 1000 + Math.pow((i + .5) / 7, 1.6) * 920;
+    o += `<rect x="0" y="${f(y0)}" width="1080" height="${f(y1 - y0)}" fill="#fff" opacity=".05"/>`; }
+  o += `<path d="M470,1000 L610,1000 L800,1920 L280,1920 Z" fill="#d8b27a" opacity=".9"/>`;
+  return o;
+}
+const GOLD_DEFS = `<linearGradient id="goldSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a6a"/><stop offset=".35" stop-color="#c2577a"/><stop offset=".55" stop-color="#f59a5a"/><stop offset=".7" stop-color="#ffd38a"/></linearGradient>
+  <radialGradient id="sunHalo"><stop offset="0" stop-color="#fff2c4" stop-opacity=".9"/><stop offset=".4" stop-color="#ffc878" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="goldGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa84a"/><stop offset=".4" stop-color="#5e8a3a"/><stop offset="1" stop-color="#2e5226"/></linearGradient>`;
