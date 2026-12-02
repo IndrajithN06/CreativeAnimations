@@ -653,7 +653,7 @@ function player(p, s) {
   o += `<g transform="translate(${f(-70 * MH * easeOut(s.step || 0))},${f(bob + (s.kneel ? 250 : 0) + (s.stance ? 64 + 130 * (s.scoopKneel || 0) + 80 * easeOut(s.step || 0) : 0))}) rotate(${f(-9 * MH * easeOut(s.step || 0))} 0 -300)">`;
   o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
   const sh = { l: [-90, -548], r: [90, -548] };
-  const POSE_HAND = { bumrah: 'open', bat: 'grip', bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
+  const POSE_HAND = { open: 'open', bumrah: 'open', bat: 'grip', bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
                       wave: 'open', face: 'open', scratch: 'open', keeper: 'open', stump: 'open', rest: 'relax', chai: 'relax', thumb: 'relax', paddle: 'relax', hammer: 'relax' };
   let lastArm = null;
   const hand = (x, y, r = 28, type) => {
@@ -724,7 +724,7 @@ function player(p, s) {
   } else if (pose === 'trophy') {        // lifting a trophy overhead
     const w = Math.sin((s.t || 0) * 10) * 8;
     front += arm(sh.l, [-170, -680], [-70, -830 + w]) + arm(sh.r, [170, -680], [70, -830 + w]);
-    props += cup(0, -840 + w, 1.0) + hand(-70, -830 + w, 30) + hand(70, -830 + w, 30);
+    props += (s.noCup ? '' : cup(0, -840 + w, 1.0)) + hand(-70, -830 + w, 30) + hand(70, -830 + w, 30);
   } else if (pose === 'paddle') {        // raising a bid paddle
     const lift = s.lift == null ? 1 : s.lift, k = Math.sin((s.t || 0) * 30) * 4 * (s.rage || 0);
     const hx = lerp(150, 170, lift) + k, hy = lerp(-420, -800, lift);
@@ -797,6 +797,10 @@ function player(p, s) {
     front += `<path d="M${cx - 30},${cy - 34} L${cx + 30},${cy - 34} L${cx + 22},${cy + 30} L${cx - 22},${cy + 30} Z" fill="#fff" ${OL}/><path d="M${cx - 28},${cy - 26} L${cx + 28},${cy - 26}" stroke="#c98a4b" stroke-width="8"/>` + hand(70, -506, 26, 'grip');
     for (let i = 0; i < 3; i++) { const ph = ((s.t || 0) * .8 + i / 3) % 1;
       props += `<path d="M${f(cx - 14 + i * 14 + Math.sin(ph * 9 + i) * 8)},${f(cy - 44 - ph * 90)} q8,-14 0,-28" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="${f((1 - ph) * 80) / 100}"/>`; }
+  } else if (pose === 'open') {          // arms wide open (about to hug)
+    const k = Math.sin((s.t || 0) * 3) * 8;
+    front += arm(sh.l, [-200, -560], [-300, -660 + k]) + hand(-300, -680 + k, 30, 'open');
+    front += arm(sh.r, [200, -560], [300, -660 - k]) + hand(300, -680 - k, 30, 'open');
   } else if (pose === 'scratch') {       // scratching head, confused
     const k = Math.sin((s.t || 0) * 18) * 6;
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);

@@ -229,3 +229,26 @@ fixed limb lengths and 2-bone IK for knees and elbows. Shots are keyframed in a 
 | Gayle | **left** | `KF.gayleSlog`: very wide, still base; minimal foot movement that opens to the leg side; big, timed swing; full finish |
 | ABD | right | `KF.abdScoop`: low hands; front foot forward and across, drops onto the back knee, bat face up in front of the body, paddles the ball over the keeper |
 | Bumrah | right-arm | `pose: 'bumrah'` (back view): shuffling run-up, hop, front arm up, stiff arm, late hyper-extended whip |
+
+---
+
+# Episode 10: "18 & 17" (Kohli and ABD, wordless, v2 style)
+
+40s, told only with pictures and music. On-screen text is limited to scoreboard dates and numbers and the final subscribe.
+
+| Time | Beat |
+|---|---|
+| 0–3s | 2025 final: tearful Kohli runs to ABD's open arms in slow-mo, freeze, ◀◀ rewind |
+| 3–5.2s | Scoreboard 14·05·2016, they walk out together, giant glove bump |
+| 5.2–10.5s | Diagonal split screen: Kohli's cover drive (square-on rig) / ABD's scoop and slog; partnership counter rolls to **229** and turns gold |
+| 10.5–13s | Both raise bats: #18 109, #17 129* |
+| 13–17s | Comedy: they turn into red streaks running three, the umpire spins, his hat flies off |
+| 17–25s | 2021, blue-grey rain: Kohli alone; a ghost ABD raises his bat at the other end and dissolves; an empty glove bump; Kohli walks off alone |
+| 25–35s | Board flips 2021 → 2025, colour returns: the hug, the trophy handed over, lifted together; the chant (ABD a beat behind), facepalm, both laugh |
+| 35–40s | Sunset fist bump turns to camera, an empty slot for "the third glove"; the viewer's glove completes it, SUBSCRIBE → SUBSCRIBED + bell, "Be the third glove 🤜🤛" |
+
+Score (`audio_1817.py`): one melody played three ways: rock guitar (2016), solo piano in rain (2021), brass, strings and choir (2025). The 2016 riff returns for the end card and the bell ding.
+
+```bash
+./build_bromance.sh   # -> out/kohli_abd_18_17_short.mp4
+```

@@ -1,0 +1,349 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>18 and 17</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg>
+<script src="lib.js"></script>
+<script src="batrig.js"></script>
+<script>
+/* =====================================================================
+   EPISODE 10: "18 & 17" — Kohli and AB de Villiers (wordless, v2 style)
+   Told through pictures and music only; on-screen text = scoreboard dates/numbers
+   and the final subscribe. Real moments: 14 May 2016, 229-run stand vs Gujarat Lions
+   (Kohli 109, ABD 129*); ABD retires Nov 2021; IPL 2025 final, Kohli runs to hug ABD
+   and shares the trophy.
+   ===================================================================== */
+FX.shade = FX.rim = FX.blink = true;
+const CONFIG = { channel: '@CricAnimeBuzz' };
+const DURATION = 40.0;
+const T = { hook: 0, y16: 3.0, walk: 3.9, bump: 4.6, split: 5.2, cel: 10.5, run: 13.0, y21: 17.0, y25: 25.0, end: 35.0 };
+const RCBK = { ...KOHLI, jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', noStripes: true, helmet: '#1c1c1c' };
+const K_BAT = { ...RCBK, pads: true }, A_BAT = { ...ABD, pads: true };
+const SPLIT_CYC = (T.cel - T.split) / 4;
+
+function shake(t, a) { return `translate(${f(Math.sin(t * 87) * a)},${f(Math.cos(t * 71) * a)})`; }
+function confetti(t, n = 80, seed = 77) {
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) { const x = r() * 1080 + Math.sin(t * 3 + i) * 40, y = -40 + ((t * (300 + r() * 300) + r() * 1900) % 1960);
+    o += `<rect x="${f(x)}" y="${f(y)}" width="18" height="30" fill="${['#d1121b', '#ffcc33', '#141414', '#fff', '#ffd21f'][i % 5]}" transform="rotate(${f(t * 300 + i * 40)} ${f(x + 9)} ${f(y + 15)})"/>`; }
+  return o;
+}
+function rain(t, n = 90) {
+  const r = rng(21); let o = '';
+  for (let i = 0; i < n; i++) { const x = r() * 1180 - 50, sp = 1400 + r() * 600, y = (r() * 2000 + t * sp) % 2100 - 100;
+    o += `<line x1="${f(x)}" y1="${f(y)}" x2="${f(x - 14)}" y2="${f(y + 60)}" stroke="#bcd3ff" stroke-width="3" opacity=".45"/>`; }
+  return o;
+}
+function bigBoard(text, flipU = 1, sub = '') {
+  const sy = Math.max(.04, Math.abs(Math.cos(Math.PI * (1 - clamp(flipU)))));
+  return `<g transform="translate(540,760) scale(1,${f(sy * 100) / 100})"><rect x="-420" y="-170" width="840" height="340" rx="26" fill="#0d1226" stroke="#2a3b7a" stroke-width="12"/>
+    <rect x="-396" y="-146" width="792" height="292" rx="16" fill="none" stroke="#ffd84a" stroke-width="4" opacity=".5"/>
+    <text x="0" y="${sub ? 30 : 64}" font-family="JetBrains Mono, monospace" font-weight="800" font-size="${sub ? 150 : 190}" text-anchor="middle" fill="#ffd84a">${text}</text>
+    ${sub ? `<text x="0" y="118" font-family="JetBrains Mono, monospace" font-weight="800" font-size="56" text-anchor="middle" fill="#7fd6ff">${sub}</text>` : ''}</g>`;
+}
+function drapeArm(fromX, toX, y, sc, p) {   // an arm over a friend's far shoulder (drawn on top of both)
+  const side = Math.sign(toX - fromX), a = [fromX + side * 90 * sc, y - 548 * sc], b = [lerp(fromX, toX, .55), y - 600 * sc], c = [toX + side * 70 * sc, y - 560 * sc];
+  return limb([a, b], 52 * sc, p.jersey) + limb([b, c], 34 * sc, p.skin) + handSvg(c[0], c[1], side > 0 ? -60 : 60, 'open', p.skin, 1.2 * sc, false, false, p.jersey2, side > 0 ? -1 : 1);
+}
+
+function gloveFist(x, y, dir, sc, accent, extra = '') {   // padded batting glove, knuckles pointing `dir` (+1 right, -1 left)
+  let o = `<g transform="translate(${f(x)},${f(y)}) scale(${f(dir * sc * 100) / 100},${f(sc * 100) / 100})" ${extra}>`;
+  o += `<rect x="-190" y="-70" width="110" height="150" rx="26" fill="${accent}" stroke="${INK}" stroke-width="10"/>`;          // cuff
+  o += `<rect x="-120" y="-96" width="200" height="200" rx="60" fill="#fbfbfb" stroke="${INK}" stroke-width="10"/>`;          // back of hand
+  for (let i = 0; i < 4; i++) o += `<rect x="40" y="${-92 + i * 48}" width="94" height="52" rx="26" fill="#fbfbfb" stroke="${INK}" stroke-width="9"/><path d="M70,${-80 + i * 48} L70,${-50 + i * 48} M100,${-80 + i * 48} L100,${-50 + i * 48}" stroke="#c9c9c9" stroke-width="6"/>`;
+  o += `<path d="M-40,-96 Q40,-140 96,-104 Q110,-90 94,-78 Q40,-104 -20,-80 Z" fill="#fbfbfb" stroke="${INK}" stroke-width="9"/>`;   // thumb
+  o += `<path d="M-100,-40 L20,-40 M-100,10 L20,10 M-100,58 L20,58" stroke="#d8d8d8" stroke-width="8" stroke-linecap="round"/>`;
+  o += `<rect x="-112" y="-20" width="34" height="40" rx="8" fill="${accent}"/>`;
+  return o + `</g>`;
+}
+/* ---- 0: hook — the run to the hug, freeze, rewind ---- */
+function hookFrame(t) {
+  let o = nightBg(t, 1);
+  [[220, 280, .2, '#ffcc33'], [860, 220, .7, '#d1121b'], [540, 420, 1.3, '#ffd21f']].forEach(([x, y, st, c]) => o += firework(x, y, (t % 2.2) - st, c));
+  const k = Math.pow(prog(t, 0, 2.3), .9) * .92;
+  o += player(ABD, { x: 790, y: 1860, scale: .95, pose: 'open', expr: 'happy', mouth: 'grin', look: -1, t });
+  o += player(RCBK, { x: lerp(-180, 560, k), y: 1860 - Math.abs(Math.sin(t * 6)) * 24, scale: .95, pose: 'rest', stride: t * 6, expr: 'cry', mouth: 'smile', look: 1, t });
+  return o + confetti(t, 70, 5);
+}
+function sHook(t) {
+  if (t < 2.3) return hookFrame(t) + vignette() + `<text x="60" y="150" font-family="JetBrains Mono, monospace" font-weight="800" font-size="34" fill="#fff" opacity=".7">▸▸</text>`;
+  if (t < 2.5) return `<g filter="url(#warmFreeze)">${hookFrame(2.3)}</g><rect width="1080" height="1920" fill="none" stroke="#fff" stroke-width="20"/>` + vignette();
+  const back = 2.3 - (t - 2.5) * 4.2, r = rng(Math.floor(t * 30));
+  let o = `<g transform="translate(${f((r() - .5) * 40)},0)">${hookFrame(Math.max(0, back))}</g>`;
+  for (let i = 0; i < 16; i++) o += `<rect x="0" y="${f(r() * 1920)}" width="1080" height="${f(4 + r() * 18)}" fill="#fff" opacity="${f(.15 + r() * .35)}"/>`;
+  o += `<rect width="1080" height="1920" fill="#1b1030" opacity=".35"/>`;
+  o += `<g transform="translate(540,960)"><path d="M-60,-70 L-160,0 L-60,70 Z M60,-70 L-40,0 L60,70 Z" fill="#fff" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/></g>`;
+  return o;
+}
+/* ---- 1: 2016 — date, walk out, glove bump ---- */
+function sY16(t) {
+  const lt = t - T.y16;
+  let o = bgLayer(nightBg(t, 0));
+  const fl = Math.floor(lt * 14) % 3 === 0 && lt < .5;
+  o += `<g opacity="${fl ? .4 : 1}">${bigBoard('14·05·2016', easeOut(prog(lt, 0, .35)))}</g>`;
+  return o + vignette();
+}
+function sWalk(t) {
+  const lt = t - T.walk, u = easeOut(prog(lt, 0, .7));
+  let o = nightBg(t, 0) + lightBeams(t, [[540, 0, 260]]);
+  const y = lerp(1300, 1860, u), sc = lerp(.42, .92, u);
+  o += player(K_BAT, { x: lerp(500, 380, u), y, scale: sc, pose: 'rest', bat: true, stride: lt * 8, expr: 'normal', mouth: 'smile', look: 1, t });
+  o += player(A_BAT, { x: lerp(580, 720, u), y, scale: sc, pose: 'rest', bat: true, stride: lt * 8 + Math.PI, expr: 'happy', mouth: 'grin', look: -1, t });
+  return o + vignette();
+}
+function sBump(t) {
+  const lt = t - T.bump, HIT = .3, u = easeIn2(prog(lt, 0, HIT));
+  let o = rays(540, 960, t * .5, '#7a0010', '#9c0016', 18);
+  const gap = lerp(460, 110, u);
+  o += gloveFist(540 - gap - 60, 960, 1, 1.25, '#d1121b') + gloveFist(540 + gap + 60, 960, -1, 1.25, '#d1121b');
+  if (lt > HIT) { const k = prog(lt, HIT, HIT + .3); o += shockwave(540, 960, k, '#ffd84a') + (k < .5 ? burst(540, 960, 150, 12, '#fff7b0') : ''); }
+  o += `<text x="160" y="1500" font-family="Inter" font-weight="900" font-size="120" fill="#ffcc33" opacity=".85">18</text><text x="800" y="1500" font-family="Inter" font-weight="900" font-size="120" fill="#ffcc33" opacity=".85">17</text>`;
+  return `<g transform="${shake(t, lt > HIT && lt < HIT + .25 ? 16 : 0)}">${o}</g>` + vignette();
+}
+/* ---- 2: the split-screen partnership ---- */
+function panel(t, who, cyc, lu, cx) {
+  const p = who === 'K' ? K_BAT : A_BAT;
+  const keys = who === 'K' ? KF.kohliDrive : (cyc % 2 ? KF.gayleSlog : KF.abdScoop);
+  const cu = who === 'K' ? KF.kohliDriveContact : (cyc % 2 ? KF.gayleSlogContact : KF.abdScoopContact);
+  const view = who === 'K' ? 'point' : 'bowler';
+  const u = lu < .55 ? cu * easeInOut(lu / .55) : lerp(cu, 1, easeOut((lu - .55) / .45));
+  const x = who === 'K' ? cx - 130 : cx, y = 1800, sc = .9;
+  let o = view === 'point'
+    ? `<rect width="1080" height="1920" fill="url(#panelK)"/>` + [-1, 0, 1].map(k => `<rect x="${f(x - 220 * sc + k * 28 - 8)}" y="${f(y - 380)}" width="16" height="380" rx="5" fill="#f1dfb8" ${OL}/>`).join('')
+    : nightBg(t, 0);
+  if (view === 'point') o += `<path d="M0,${y + 4} L1080,${y + 4}" stroke="#fff" stroke-width="6" opacity=".4"/>`;
+  o += batRig(p, { view, x, y, scale: sc, keys, u, expr: who === 'K' ? 'angry' : 'normal', mouth: 'tight', t });
+  const [bx, by] = rigContact(p, keys, cu, view, x, y, sc);
+  if (lu < .55) { const k = lu / .55; o += view === 'point' ? ball(lerp(cx + 500, bx, k), lerp(by - 120, by, k), 20, t * 900) : ball(lerp(cx + 30, bx, k), lerp(1150, by, k), lerp(8, 22, k), t * 900); }
+  else { const k = (lu - .55) / .45, tx = view === 'point' ? cx + 600 : (cyc % 2 ? cx - 700 : cx + 200), ty = view === 'point' ? 2100 : -200;
+    o += `<line x1="${f(bx)}" y1="${f(by)}" x2="${f(lerp(bx, tx, k))}" y2="${f(lerp(by, ty, k))}" stroke="#fff" stroke-width="12" opacity="${f((1 - k) * 70) / 100}" stroke-linecap="round"/>` + ball(lerp(bx, tx, k), lerp(by, ty, k), 22, t * 1500);
+    if (k < .2) o += burst(bx, by, 110, 10, '#fff7b0'); }
+  return o;
+}
+function sSplit(t) {
+  const lt = t - T.split, cyc = Math.min(3, Math.floor(lt / SPLIT_CYC)), lu = (lt - cyc * SPLIT_CYC) / SPLIT_CYC;
+  const kLeft = cyc % 2 === 0;
+  let o = `<g clip-path="url(#clipL)">${panel(t, kLeft ? 'K' : 'A', cyc, lu, 300)}</g>`;
+  o += `<g clip-path="url(#clipR)">${panel(t, kLeft ? 'A' : 'K', cyc, lu, 790)}</g>`;
+  o += `<path d="M640,-10 L440,1930" stroke="#fff" stroke-width="16"/><path d="M640,-10 L440,1930" stroke="#ffcc33" stroke-width="5"/>`;
+  if (lu < .08) o += `<rect width="1080" height="1920" fill="#fff" opacity="${f((1 - lu / .08) * 50) / 100}"/>`;
+  const v = Math.round(229 * easeInOut(prog(t, T.split, T.cel - .3))), gold = t > T.cel - .3;
+  o += `<g transform="translate(540,250)"><rect x="-250" y="-90" width="500" height="180" rx="20" fill="#0d1226" stroke="${gold ? '#ffd84a' : '#2a3b7a'}" stroke-width="${gold ? 12 : 8}"/>
+    <text x="0" y="-26" font-family="JetBrains Mono, monospace" font-weight="800" font-size="40" text-anchor="middle" fill="#7fd6ff">18 + 17</text>
+    <text x="0" y="62" font-family="JetBrains Mono, monospace" font-weight="800" font-size="104" text-anchor="middle" fill="${gold ? '#ffd84a' : '#fff'}">${v}</text></g>`;
+  if (gold) o += `<circle cx="540" cy="250" r="${f(300 + 40 * Math.sin(t * 8))}" fill="url(#bloom)"/>`;
+  return o + vignette();
+}
+function sCel(t) {
+  const lt = t - T.cel;
+  let o = nightBg(t, 1) + lightBeams(t, [[330, 4, 200], [750, -4, 200]]);
+  o += player(K_BAT, { x: 330, y: 1860, scale: 1.0, pose: 'celebrate', expr: 'happy', mouth: 'grin', t });
+  o += player(A_BAT, { x: 750, y: 1860, scale: 1.0, pose: 'celebrate', expr: 'happy', mouth: 'grin', t });
+  o += confetti(lt, 50, 9);
+  o += `<g transform="translate(540,330)"><rect x="-330" y="-120" width="660" height="240" rx="22" fill="#0d1226" stroke="#ffd84a" stroke-width="10"/>
+    <text x="-260" y="-12" font-family="JetBrains Mono, monospace" font-weight="800" font-size="70" fill="#ffcc33">#18</text><text x="260" y="-12" font-family="JetBrains Mono, monospace" font-weight="800" font-size="70" text-anchor="end" fill="#fff">${Math.round(lerp(98, 109, easeOut(prog(lt, .1, .8))))}</text>
+    <text x="-260" y="82" font-family="JetBrains Mono, monospace" font-weight="800" font-size="70" fill="#ffcc33">#17</text><text x="260" y="82" font-family="JetBrains Mono, monospace" font-weight="800" font-size="70" text-anchor="end" fill="#fff">${Math.round(lerp(118, 129, easeOut(prog(lt, .1, .8))))}*</text></g>`;
+  return o + vignette();
+}
+/* ---- 3: comedy — running between the wickets ---- */
+function sRun(t) {
+  const lt = t - T.run, RUN0 = .9, LEG = .5;
+  let o = `<rect width="1080" height="1920" fill="#0b1030"/><rect x="0" y="700" width="1080" height="420" fill="#1a1230"/>`;
+  const r = rng(3);
+  for (let i = 0; i < 300; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(720 + r() * 380 + (lt > RUN0 ? Math.sin(t * 20 + i) * 5 : 0))}" r="10" fill="${['#ff5a5a', '#ffd21f', '#4da3ff', '#fff'][i % 4]}" opacity=".55"/>`;
+  o += `<rect x="0" y="1120" width="1080" height="800" fill="url(#grassNight)"/>`;
+  o += `<rect x="60" y="1330" width="960" height="230" fill="#d8b27a"/><path d="M190,1330 L190,1560 M890,1330 L890,1560" stroke="#fff" stroke-width="6"/>`;
+  [130, 950].forEach(sx => [-1, 0, 1].forEach(k => o += `<rect x="${sx + k * 14 - 5}" y="1330" width="10" height="130" rx="4" fill="#f1dfb8" stroke="${INK}" stroke-width="3"/>`));
+  // umpire (spins when they fly past, hat flies off)
+  const spin = lt > RUN0 + .2 && lt < RUN0 + 1.6 ? Math.cos((lt - RUN0) * 26) : 1;
+  const hatOff = lt > RUN0 + .35;
+  o += `<g transform="translate(780,0) scale(${f(Math.abs(spin) < .08 ? .08 : spin)},1) translate(-780,0)">${player(hatOff ? { ...UMPIRE, hairStyle: 'baldsides', hairColor: '#999' } : UMPIRE, { x: 780, y: 1300, scale: .4, pose: 'rest', expr: hatOff ? 'scared' : 'normal', mouth: hatOff ? 'o' : 'flat', t })}</g>`;
+  if (hatOff) { const k = prog(lt, RUN0 + .35, 2.9), hx = lerp(780, 330, k), hy = 980 - Math.sin(Math.PI * k) * 520 + k * 520;
+    o += `<g transform="translate(${f(hx)},${f(hy)}) rotate(${f(k * 1080)})"><ellipse rx="70" ry="16" fill="#f4f4f4" stroke="${INK}" stroke-width="5"/><path d="M-40,-4 Q-42,-56 0,-58 Q42,-56 40,-4 Z" fill="#f4f4f4" stroke="${INK}" stroke-width="5"/></g>`; }
+  // the batters
+  const runs = clamp((lt - RUN0) / LEG, 0, 3), leg = Math.min(2, Math.floor(runs)), q = runs - leg;
+  const fast = lt > RUN0 && lt < RUN0 + 3 * LEG;
+  const pos = who => { const startL = who === 'K'; let atL = startL; for (let i = 0; i < leg; i++) atL = !atL; if (runs >= 3) return startL ? 860 : 220;
+    const from = atL ? 220 : 860, to = atL ? 860 : 220; return lerp(from, to, easeInOut(q)); };
+  ['K', 'A'].forEach(w => {
+    const p = w === 'K' ? K_BAT : A_BAT, x = lt < RUN0 ? (w === 'K' ? 220 : 860) : pos(w);
+    if (fast) {
+      const dir = Math.sign(pos(w) - (lt - .03 < RUN0 ? x : x - .01)) || 1;
+      o += `<rect x="${f(x - 260)}" y="1340" width="520" height="110" rx="55" fill="${p.jersey}" opacity=".35" filter="url(#dofStrong)"/>`;
+      for (let i = 0; i < 6; i++) o += `<line x1="${f(x - 300)}" y1="${1300 + i * 34}" x2="${f(x + 300)}" y2="${1300 + i * 34}" stroke="#fff" stroke-width="5" opacity=".35"/>`;
+    }
+    const nod = lt > .45 && lt < RUN0 ? Math.sin((lt - .45) * 16) * 10 : 0;
+    o += `<g transform="translate(${f(x)},0) scale(${fast ? 1.25 : 1},1) translate(${f(-x)},0)">${player(p, { x, y: 1480 + nod, scale: .5, pose: 'rest', bat: true, stride: fast ? t * 30 : null, expr: 'happy', mouth: 'grin', look: w === 'K' ? 1 : -1, t })}</g>`;
+  });
+  // the push into the covers + the late throw
+  if (lt < RUN0) { const k = prog(lt, .05, .9); o += ball(lerp(260, 560, k), lerp(1440, 1180, k), 14, lt * 900); }
+  if (lt > 2.4) { const k = prog(lt, 2.4, 3.1); o += ball(lerp(1180, 960, k), lerp(900, 1380, k), 16, lt * 900); }
+  if (lt > 3.1) o += `<text x="900" y="1260" font-family="Inter" font-weight="900" font-size="70" fill="#fff" stroke="${INK}" stroke-width="8" paint-order="stroke">...</text>`;
+  return o + vignette();
+}
+/* ---- 4: 2021 — the empty other end ---- */
+function sY21(t) {
+  const lt = t - T.y21;
+  let s;
+  if (lt < 1.0) s = bgLayer(nightBg(t, 0)) + bigBoard('2021', easeOut(prog(lt, 0, .4)));
+  else if (lt < 4.5) {
+    const ll = lt - 1.0;
+    s = nightBg(t, 0);
+    const fade = 1 - prog(ll, 2.0, 3.0);
+    if (fade > 0) s += `<g opacity="${f(fade * 100) / 100}" filter="url(#ghost2)">${player(A_BAT, { x: 700, y: 1235, scale: .4, pose: ll > .7 ? 'celebrate' : 'rest', bat: true, expr: 'happy', mouth: 'grin', t })}</g>`;
+    if (ll > 1.8) { const r = rng(8); for (let i = 0; i < 28; i++) { const k = prog(ll, 1.8 + r() * .5, 3.4); if (k <= 0 || k >= 1) continue;
+      s += `<circle cx="${f(700 + (r() - .5) * 140 + k * 260)}" cy="${f(1050 + r() * 200 - k * 420)}" r="${f(4 + r() * 6)}" fill="#cfe9ff" opacity="${f((1 - k) * 90) / 100}"/>`; } }
+    s += batRig(K_BAT, { view: 'bowler', x: 330, y: 1880, scale: 1.05, keys: KF.kohliDrive, u: 0, expr: 'sad', mouth: 'flat', t });
+  } else if (lt < 6.4) {
+    const ll = lt - 4.5;
+    s = `<rect width="1080" height="1920" fill="#14182a"/>`;
+    s += gloveFist(330, 980, 1, 1.3, '#d1121b');
+    const g = (1 - prog(ll, .9, 1.7)) * Math.min(1, ll * 2);
+    if (g > 0) s += `<g opacity="${f(g * 55) / 100}" filter="url(#ghost2)">${gloveFist(750, 980, -1, 1.3, '#d1121b')}</g>`;
+  } else {
+    const ll = lt - 6.4, k = easeInOut(prog(ll, 0, 1.6));
+    s = nightBg(t, 0) + player(RCBK, { x: lerp(540, 330, k), y: lerp(1860, 1320, k), scale: lerp(1.0, .42, k), pose: 'rest', back: true, stride: ll * 6, t });
+  }
+  return `<g filter="url(#blueGray)">${s}</g>${rain(t)}<rect width="1080" height="1920" fill="#0a1020" opacity=".25"/>` + vignette();
+}
+/* ---- 5: 2025 — the hug, the trophy, the chant ---- */
+function sY25(t) {
+  const lt = t - T.y25;
+  if (lt < .8) {
+    let o = `<g filter="url(#blueGray)">${bgLayer(nightBg(t, 0))}</g>`;
+    o += bigBoard(lt < .4 ? '2021' : '2025', lt < .4 ? 1 - prog(lt, 0, .4) : prog(lt, .4, .8));
+    return o + rain(t) + vignette();
+  }
+  let o = nightBg(t, 1);
+  [[220, 260, 1.0, '#ffcc33'], [860, 220, 1.4, '#d1121b'], [540, 420, 2.0, '#ffd21f'], [200, 520, 2.6, '#fff'], [880, 500, 3.2, '#ffcc33'], [540, 220, 4.4, '#d1121b'], [260, 380, 5.4, '#ffd21f'], [820, 360, 6.4, '#fff']]
+    .forEach(([x, y, st, c]) => o += firework(x, y, lt - st, c));
+  if (lt < .95) o += `<rect width="1080" height="1920" fill="#fff" opacity="${f((1 - prog(lt, .8, .95)) * 100) / 100}"/>`;
+  const KX = 470, AX = 640, Y = 1860;
+  if (lt < 2.2) {            // the run
+    const k = easeOut(prog(lt, .8, 2.2));
+    o += player(ABD, { x: lerp(790, AX, k), y: Y, scale: 1.0, pose: 'open', expr: 'happy', mouth: 'grin', look: -1, t });
+    o += player(RCBK, { x: lerp(-150, KX, k), y: Y - Math.abs(Math.sin(t * 6)) * 24 * (1 - k), scale: 1.0, pose: 'rest', stride: k < 1 ? t * 6 : null, expr: 'cry', mouth: 'smile', look: 1, t });
+  } else if (lt < 3.6) {     // the hug
+    const sq = Math.sin(prog(lt, 2.2, 2.6) * Math.PI) * .04;
+    o += player(ABD, { x: AX, y: Y, scale: 1.0, pose: 'rest', expr: 'calm', mouth: 'smile', squash: -sq, t });
+    o += player(RCBK, { x: KX, y: Y, scale: 1.0, pose: 'rest', expr: 'cry', mouth: 'smile', squash: -sq, t });
+    o += drapeArm(KX, AX, Y, 1.0, RCBK) + drapeArm(AX, KX, Y, 1.0, ABD);
+    o += `<circle cx="555" cy="1150" r="${f(260 + 30 * Math.sin(t * 5))}" fill="url(#bloom)"/>`;
+  } else if (lt < 4.8) {     // the trophy, handed over
+    const given = lt > 4.2;
+    o += player(RCBK, { x: KX, y: Y, scale: 1.0, pose: given ? 'rest' : 'hug', expr: 'happy', mouth: 'smile', look: 1, t });
+    o += player(ABD, { x: AX, y: Y, scale: 1.0, pose: given ? 'hug' : 'open', expr: given ? 'calm' : 'happy', mouth: 'smile', look: -1, t });
+  } else if (lt < 6.4) {     // lifted together
+    const w = Math.sin(t * 10) * 8;
+    o += player(RCBK, { x: KX, y: Y, scale: 1.0, pose: 'trophy', noCup: true, expr: 'happy', mouth: 'roar', open: .6, t });
+    o += player(ABD, { x: AX, y: Y, scale: 1.0, pose: 'trophy', noCup: true, expr: 'happy', mouth: 'roar', open: .6, t });
+    o += cup(555, Y - 840 + w, 1.0);
+    o += `<circle cx="555" cy="${Y - 1040}" r="${f(220 + 30 * Math.sin(t * 6))}" fill="url(#bloom)"/>`;
+  } else if (lt < 9.0) {     // the chant: Kohli on the beat, ABD a beat behind
+    const ll = lt - 6.4, B = .5, ph = ll % B;
+    const kb = Math.max(0, Math.sin(Math.PI * ll / B)) , ab = Math.max(0, Math.sin(Math.PI * (ll - .22) / B));
+    const face = ll > 2.0;
+    o += player(RCBK, { x: KX - 60, y: Y - (face ? 0 : kb * 40), scale: 1.0, pose: face ? 'face' : 'flex', expr: face ? 'calm' : 'happy', mouth: face ? 'flat' : 'roar', open: .7, t });
+    o += player(ABD, { x: AX + 60, y: Y - (face ? 0 : ab * 40), scale: 1.0, pose: 'flex', expr: 'normal', mouth: 'o', look: -1, t });
+    if (!face) {
+      if (ph < .12) o += `<circle cx="${KX - 60}" cy="1000" r="${f(60 + ph * 900)}" fill="none" stroke="#ffcc33" stroke-width="10" opacity="${f(1 - ph / .12)}"/>` + txt(KX - 60, 960, '♪', 110, '#ffcc33');
+      const pa = (ll - .22 + B) % B;
+      if (pa < .12) o += `<circle cx="${AX + 60}" cy="1000" r="${f(60 + pa * 900)}" fill="none" stroke="#ff4d4d" stroke-width="10" opacity="${f(1 - pa / .12)}"/>` + txt(AX + 60, 960, '♪?', 100, '#ff4d4d');
+    }
+  } else {                   // both crack up
+    const b = Math.abs(Math.sin(t * 14)) * 14;
+    o += player(RCBK, { x: KX - 60, y: Y - b, scale: 1.0, pose: 'face', expr: 'happy', mouth: 'roar', open: .8, t });
+    o += player(ABD, { x: AX + 60, y: Y - b, scale: 1.0, pose: 'face', expr: 'happy', mouth: 'roar', open: .8, t });
+    o += txt(300, 1000, 'HA', 90, '#fff') + txt(800, 960, 'HA', 90, '#fff') + txt(560, 880, 'HA', 80, '#ffcc33');
+  }
+  return o + confetti(lt, 70, 11) + vignette();
+}
+/* ---- 6: the third glove — creative subscribe ---- */
+function bell(x, y, s, t) {
+  const sw = Math.sin(t * 30) * 18;
+  return `<g transform="translate(${x},${y}) rotate(${f(sw)}) scale(${s})"><path d="M-50,30 Q-50,-50 0,-56 Q50,-50 50,30 L64,46 L-64,46 Z" fill="#ffd84a" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><circle cx="0" cy="58" r="14" fill="#ffd84a" stroke="${INK}" stroke-width="7"/><circle cx="0" cy="-60" r="9" fill="#ffd84a" stroke="${INK}" stroke-width="6"/></g>`;
+}
+function sEnd(t) {
+  const lt = t - T.end;
+  if (lt < 1.6) {
+    let o = goldenBg(t, 900);
+    const fist = lt > 1.0;
+    o += player(RCBK, { x: 400, y: 1860, scale: .85, pose: fist ? 'flex' : 'rest', expr: 'happy', mouth: 'smile', look: 1, t });
+    o += player(ABD, { x: 680, y: 1860, scale: .85, pose: fist ? 'flex' : 'rest', expr: 'happy', mouth: 'smile', look: -1, t });
+    return o + vignette();
+  }
+  const ll = lt - 1.6, HIT = 1.4;
+  let o = rays(540, 960, t * .4, '#c97a00', '#ffb000', 20);
+  const inU = easeOut(prog(ll, 0, .5));
+  o += gloveFist(lerp(-200, 250, inU), 820, 1, .95, '#d1121b') + gloveFist(lerp(1280, 830, inU), 820, -1, .95, '#d1121b');
+  o += txt(250, 1060, '18', 90, '#fff') + txt(830, 1060, '17', 90, '#fff');
+  if (ll > .5 && ll < HIT) {             // the empty slot for the viewer
+    o += `<circle cx="540" cy="1020" r="${f(150 + 14 * Math.sin(t * 9))}" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="26 20" opacity=".9"/>`;
+    o += `<text x="540" y="1060" font-family="Inter" font-weight="900" font-size="110" text-anchor="middle" fill="#fff" opacity=".9">?</text>`;
+  }
+  if (ll > .9 && ll < HIT + .05) { const k = easeIn2(prog(ll, .9, HIT)); o += `<g transform="translate(540,${f(lerp(2300, 1050, k))}) rotate(-90)">${gloveFist(0, 0, 1, lerp(2, .95, k), '#1a56c4')}</g>`; }
+  if (ll > HIT) {
+    const k = prog(ll, HIT, HIT + .5);
+    o += `<g transform="translate(540,1050) rotate(-90)">${gloveFist(0, 0, 1, .95, '#1a56c4')}</g>`;
+    o += shockwave(540, 980, k, '#fff') + (k < .4 ? burst(540, 980, 220, 14, '#fff7b0') : '');
+    if (ll < HIT + .12) o += `<rect width="1080" height="1920" fill="#fff" opacity="${f((1 - (ll - HIT) / .12) * 100) / 100}"/>`;
+    const bs = backOut(prog(ll, HIT + .1, HIT + .45)), press = ll > HIT + .9 && ll < HIT + 1.1 ? .92 : 1;
+    const done = ll > HIT + 1.1;
+    o += `<g transform="translate(540,1460) scale(${f(bs * press * 100) / 100})"><rect x="-330" y="-80" width="660" height="160" rx="80" fill="${done ? '#6b6b6b' : '#ff1e2d'}" stroke="${INK}" stroke-width="9"/>
+      <text x="${done ? -20 : 0}" y="26" font-family="Inter" font-weight="900" font-size="72" text-anchor="middle" fill="#fff">${done ? 'SUBSCRIBED' : 'SUBSCRIBE'}</text></g>`;
+    if (done) o += bell(830, 1460, 1.1, t) + `<path d="M890,1400 l18,-12 M900,1440 l24,0 M890,1480 l18,12" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`;
+    if (ll > HIT + .5) o += txt(540, 330, 'Be the third glove 🤜🤛', 70, '#fff') + txt(540, 430, CONFIG.channel, 58, '#ffcc33');
+  }
+  return o + vignette();
+}
+
+const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
+  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1f"/><stop offset=".55" stop-color="#3a0d24"/></linearGradient>
+  <linearGradient id="grassNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8c45"/><stop offset="1" stop-color="#0f4d22"/></linearGradient>
+  <radialGradient id="lightGlow"><stop offset="0" stop-color="#fffbe0" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="panelK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0410"/><stop offset=".7" stop-color="#5a0a1c"/><stop offset="1" stop-color="#2e6a3a"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+  <linearGradient id="goldDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf3a"/><stop offset="1" stop-color="#b36b00"/></linearGradient>
+  <clipPath id="clipL"><path d="M0,0 L640,0 L440,1920 L0,1920 Z"/></clipPath>
+  <clipPath id="clipR"><path d="M640,0 L1080,0 L1080,1920 L440,1920 Z"/></clipPath>
+  <filter id="blueGray"><feColorMatrix type="matrix" values=".22 .42 .1 0 0  .24 .45 .12 0 .02  .28 .5 .14 0 .08  0 0 0 1 0"/></filter>
+  <filter id="warmFreeze"><feColorMatrix type="matrix" values="1.1 .1 0 0 .04  .05 1 0 0 .02  0 0 .8 0 0  0 0 0 1 0"/></filter>
+  <filter id="ghost2" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .75  0 0 0 0 .9  0 0 0 0 1  0 0 0 .9 0" result="c"/><feGaussianBlur in="c" stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="c"/></feMerge></filter>
+</defs>`;
+function overlay(t) {
+  let a = 0;
+  [T.y16, T.walk, T.bump, T.split, T.cel, T.run, T.y25 + 2.2, T.end, T.end + 1.6].forEach(c => { if (t >= c && t < c + .14) a = Math.max(a, 1 - prog(t, c, c + .14)); });
+  let o = a > 0 ? `<rect width="1080" height="1920" fill="#fff" opacity="${f(a * 100) / 100}"/>` : '';
+  [T.y21, T.y21 + 1.0, T.y21 + 4.5, T.y21 + 6.4].forEach(c => { if (t >= c && t < c + .5) o += `<rect width="1080" height="1920" fill="#000" opacity="${f((1 - prog(t, c, c + .5)) * 100) / 100}"/>`; });
+  if (t > DURATION - .4) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .4, DURATION) * 100) / 100}"/>`;
+  if (t < T.end + 2.9) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;
+  return o;
+}
+function renderFrame(t) {
+  let b;
+  if (t < T.y16) b = sHook(t);
+  else if (t < T.walk) b = sY16(t);
+  else if (t < T.bump) b = sWalk(t);
+  else if (t < T.split) b = sBump(t);
+  else if (t < T.cel) b = sSplit(t);
+  else if (t < T.run) b = sCel(t);
+  else if (t < T.y21) b = sRun(t);
+  else if (t < T.y25) b = sY21(t);
+  else if (t < T.end) b = sY25(t);
+  else b = sEnd(t);
+  const body = b + overlay(t);
+  document.getElementById('stage').innerHTML = DEFS() + body;
+}
+window.renderFrame = renderFrame;
+window.DURATION = DURATION;
+renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '1.5'));
+</script>
+</body>
+</html>
