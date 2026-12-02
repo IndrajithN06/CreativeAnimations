@@ -125,8 +125,16 @@ function kohliHead(p, s, skin) {
       o += `<path d="M${ex - 22},-748 L${ex + 4 * side},-738 L${ex - 22},-728" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="${side > 0 ? `scale(-1,1) translate(${-2 * ex},0)` : ''}"/>`;
       o += `<path d="M${ex + side * 30},-770 L${ex - side * 22},-794" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
       const tt = s.t || 0;
-      for (let i = 0; i < 7; i++) { const ph = (tt * 2.2 + i / 7) % 1;
-        o += `<circle cx="${f(ex + side * (24 + ph * 190))}" cy="${f(-738 - Math.sin(ph * Math.PI) * 90 + ph * 140)}" r="${f(20 - ph * 7)}" fill="#6fd0ff" stroke="#1f6fb3" stroke-width="3"/>`; }
+      // wet streak running down the cheek
+      o += `<path d="M${ex - side * 4},-726 Q${ex + side * 6},-690 ${ex - side * 2},-650" fill="none" stroke="#9fe0ff" stroke-width="9" stroke-linecap="round" opacity=".85"/>`;
+      // teardrops arcing out of the eyes: round end leads, pointed tail trails behind
+      for (let i = 0; i < 6; i++) { const ph = (tt * 2.2 + i / 6) % 1;
+        const x = ex + side * (24 + ph * 190), y = -738 - Math.sin(ph * Math.PI) * 90 + ph * 140;
+        const vx = side * 190, vy = -Math.cos(ph * Math.PI) * Math.PI * 90 + 140, ang = Math.atan2(vy, vx) * 180 / Math.PI - 90;
+        const r = 15 - ph * 5;
+        o += `<g transform="translate(${f(x)},${f(y)}) rotate(${f(ang)})" opacity="${f((1 - ph * .5) * 100) / 100}">
+          <path d="M0,${f(-r * 2.3)} Q${f(r * 1.05)},${f(-r * .3)} ${f(r)},${f(r * .2)} A${f(r)},${f(r)} 0 0 1 ${f(-r)},${f(r * .2)} Q${f(-r * 1.05)},${f(-r * .3)} 0,${f(-r * 2.3)} Z" fill="#6fd0ff" stroke="#1f6fb3" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="${f(-r * .35)}" cy="${f(-r * .1)}" rx="${f(r * .22)}" ry="${f(r * .38)}" fill="#fff" opacity=".85"/></g>`; }
     } else if (e === 'calm') {
       o += `<path d="M${ex - 22},-738 Q${ex},-724 ${ex + 22},-738" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
       o += `<path d="M${ex - side * 28},-768 L${ex + side * 26},-772" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
