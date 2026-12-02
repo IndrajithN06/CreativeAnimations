@@ -94,6 +94,30 @@ function skeleton(pose) {                  // full joint set from a pose (right-
   return { ...s, up, shF, shB, hipF, hipB, kneeF, kneeB, handT, handB, elbT, elbB, neck, tip };
 }
 
+
+/* Kohli in profile, facing +x (towards the bowler in the square-on 'point' view).
+   Same local frame as the front heads: neck ~ y -600, crown ~ y -900. */
+function kohliProfileHead(p, s, skin) {
+  const hc = p.hairColor, e = s.expr || 'angry';
+  let o = '';
+  o += `<path d="M-40,-600 Q-96,-640 -100,-730 Q-102,-830 -40,-884 Q20,-902 62,-862 Q84,-830 86,-778 L90,-752 Q96,-736 118,-702 Q120,-690 96,-686 Q98,-672 94,-662 Q100,-640 88,-612 Q70,-586 20,-588 Z" fill="${skin}" ${OL}/>`;
+  o += `<ellipse cx="-22" cy="-724" rx="15" ry="27" fill="${skin}" ${OL}/><path d="M-28,-738 Q-18,-726 -26,-712" fill="none" stroke="${INK}" stroke-width="4"/>`;
+  // dense beard along the jaw, sharp cheek line
+  o += `<path d="M-6,-764 L4,-764 Q8,-706 46,-676 Q70,-688 86,-676 Q98,-664 94,-650 Q100,-636 88,-612 Q70,-586 20,-588 Q-30,-594 -44,-640 Q-30,-700 -6,-764 Z" fill="${hc}" ${OL}/>`;
+  o += `<path d="M62,-684 Q82,-694 100,-682 Q92,-672 70,-674 Z" fill="${hc}" ${OL}/>`;
+  o += `<path d="M80,-660 L96,-662" stroke="#7a2a22" stroke-width="6" stroke-linecap="round"/>`;
+  // eye on the ball + heavy straight brow
+  if (e === 'calm') o += `<path d="M44,-742 Q58,-734 72,-742" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  else o += `<path d="M44,-744 Q60,-756 74,-744 Q60,-736 44,-744 Z" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="66" cy="-745" r="5.5" fill="#2a170c"/>`;
+  o += `<path d="M36,-770 L84,${e === 'angry' ? -758 : -768}" stroke="${hc}" stroke-width="12" stroke-linecap="round"/>`;
+  o += `<path d="M90,-750 Q100,-724 112,-706" fill="none" stroke="#9a5a3e" stroke-width="3"/>`;
+  // faded sides + quiff swept up and forward
+  o += `<path d="M-96,-760 Q-100,-820 -60,-852 L-10,-846 Q-30,-800 -40,-764 Z" fill="${hc}" opacity=".45"/>`;
+  o += `<path d="M-98,-790 Q-108,-880 -40,-918 Q30,-948 96,-904 Q78,-896 74,-866 Q40,-850 0,-858 Q-50,-846 -78,-790 Z" fill="${hc}" ${OL}/>`;
+  o += `<path d="M-60,-890 Q0,-926 70,-906 M-50,-866 Q0,-896 52,-882" fill="none" stroke="#5a4636" stroke-width="5" stroke-linecap="round"/>`;
+  return o;
+}
+
 /* ---------- drawing ---------- */
 function headOnly(p, s, skin) {
   let o = '';
@@ -150,7 +174,7 @@ function batRig(p, opts) {
   const lean = Math.atan2(nk[0] - (HB[0] + HF[0]) / 2, (HB[1] + HF[1]) / 2 - nk[1]) * 180 / Math.PI;
   const lookScreen = view === 'point' ? S.look : 0;
   const hs = { expr: opts.expr || 'normal', mouth: opts.mouth || 'tight', look: lookScreen, t: opts.t, noBlink: true };
-  items.push([td + 30, `<g transform="translate(${f(nk[0])},${f(nk[1] + 600 * sc)}) rotate(${f(lean * .55)} 0 ${f(-600 * sc)}) scale(${f(sc * .9 * 1000) / 1000})">${headOnly(p, hs, skin)}</g>`]);
+  items.push([td + 30, `<g transform="translate(${f(nk[0])},${f(nk[1] + 600 * sc)}) rotate(${f(lean * .55)} 0 ${f(-600 * sc)}) scale(${f(sc * .9 * 1000) / 1000})">${(view === 'point' && p.kohli ? `<g transform="scale(${M},1)">${kohliProfileHead(p, hs, skin)}</g>` : headOnly(p, hs, skin))}</g>`]);
   // arms + hands + bat
   const arm = (sh, el, hd) => { const Sx = pr(sh), E = pr(el), H = pr(hd);
     return limbS([Sx, E, H], 34 * sc, skin) + limbS([Sx, [lerp(Sx[0], E[0], .45), lerp(Sx[1], E[1], .45)]], 52 * sc, j); };
