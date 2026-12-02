@@ -157,8 +157,11 @@ function kohliHead(p, s, skin) {
   });
   o += `<path d="M-74,-704 Q-60,-698 -50,-708 M74,-704 Q60,-698 50,-708" stroke="#9a5a3e" stroke-width="3" fill="none"/>`;  // cheekbones
   // hair: textured quiff swept up and to screen-left, side part on screen-right
+  const qf = s.quiff == null ? 1 : s.quiff;
+  o += `<g transform="translate(0,-806) scale(${f((2 - qf) * 100) / 100},${f(qf * 100) / 100}) translate(0,806)">`;
   o += `<path d="M-88,-806 Q-100,-884 -62,-926 Q-28,-984 34,-972 Q92,-960 94,-902 Q96,-858 88,-808 Q74,-846 52,-856 Q12,-870 -30,-866 Q-66,-856 -88,-806 Z" fill="${hc}" ${OL}/>`;
   o += `<path d="M-54,-900 Q-22,-952 30,-954 M-34,-882 Q0,-930 52,-936 M-70,-860 Q-50,-912 -12,-940 M54,-858 Q50,-900 60,-950" fill="none" stroke="#5a4636" stroke-width="5" stroke-linecap="round"/>`;
+  o += `</g>`;
   return o;
 }
 
@@ -661,7 +664,7 @@ function player(p, s) {
   o += `<g transform="translate(${f(-70 * MH * easeOut(s.step || 0))},${f(bob + (s.kneel ? 250 : 0) + (s.stance ? 64 + 130 * (s.scoopKneel || 0) + 80 * easeOut(s.step || 0) : 0))}) rotate(${f(-9 * MH * easeOut(s.step || 0))} 0 -300)">`;
   o += `<path d="M-74,-386 L74,-386 L72,${p.pads ? -240 : -280} L6,${p.pads ? -240 : -280} L0,-330 L-6,${p.pads ? -240 : -280} L-72,${p.pads ? -240 : -280} Z" fill="${p.trousers}" ${OL}/>`;
   const sh = { l: [-90, -548], r: [90, -548] };
-  const POSE_HAND = { open: 'open', bumrah: 'open', bat: 'grip', bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
+  const POSE_HAND = { reach: 'open', shrug: 'open', open: 'open', bumrah: 'open', bat: 'grip', bowl: 'open', lean: 'grip', clap: 'open', touch: 'open', stickchai: 'grip', flex: 'fist', finger: 'fist', celebrate: 'grip', trophy: 'grip', trophy2: 'grip', hug: 'grip', heli: 'grip', swing: 'grip',
                       wave: 'open', face: 'open', scratch: 'open', keeper: 'open', stump: 'open', rest: 'relax', chai: 'relax', thumb: 'relax', paddle: 'relax', hammer: 'relax' };
   let lastArm = null;
   const hand = (x, y, r = 28, type) => {
@@ -805,6 +808,13 @@ function player(p, s) {
     front += `<path d="M${cx - 30},${cy - 34} L${cx + 30},${cy - 34} L${cx + 22},${cy + 30} L${cx - 22},${cy + 30} Z" fill="#fff" ${OL}/><path d="M${cx - 28},${cy - 26} L${cx + 28},${cy - 26}" stroke="#c98a4b" stroke-width="8"/>` + hand(70, -506, 26, 'grip');
     for (let i = 0; i < 3; i++) { const ph = ((s.t || 0) * .8 + i / 3) % 1;
       props += `<path d="M${f(cx - 14 + i * 14 + Math.sin(ph * 9 + i) * 8)},${f(cy - 44 - ph * 90)} q8,-14 0,-28" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="${f((1 - ph) * 80) / 100}"/>`; }
+  } else if (pose === 'reach') {          // one arm reaching out sideways (s.dir +1 right / -1 left), s.hand: open | fist
+    const d = s.dir || 1, ext = s.ext == null ? 1 : s.ext, shp = d > 0 ? sh.r : sh.l, oth = d > 0 ? sh.l : sh.r;
+    const hx = d * lerp(130, 290, ext), hy = lerp(-350, -520, ext);
+    front += arm(oth, [-d * 122, -452], [-d * 124, -350]) + hand(-d * 124, -332);
+    props += arm(shp, [d * lerp(122, 200, ext), lerp(-452, -530, ext)], [hx, hy]) + hand(hx, hy, 30, s.hand || 'open');
+  } else if (pose === 'shrug') {
+    front += arm(sh.l, [-170, -470], [-210, -600]) + hand(-214, -620, 28, 'open') + arm(sh.r, [170, -470], [210, -600]) + hand(214, -620, 28, 'open');
   } else if (pose === 'open') {          // arms wide open (about to hug)
     const k = Math.sin((s.t || 0) * 3) * 8;
     front += arm(sh.l, [-200, -560], [-300, -660 + k]) + hand(-300, -680 + k, 30, 'open');
@@ -894,6 +904,11 @@ function player(p, s) {
     for (let i = 0; i < 4; i++) { const ph = ((s.t || 0) * .9 + i / 4) % 1;
       o += `<circle cx="${f(-40 + i * 30 + Math.sin(ph * 8 + i) * 20)}" cy="${f(-930 - ph * 220)}" r="${f(18 + ph * 40)}" fill="#5a5a66" opacity="${f((1 - ph) * .7 * s.soot * 100) / 100}"/>`; }
   }
+  if (s.helmetOn) o += `<g transform="translate(${f(s.headX || 0)},0)">
+    <path d="M-118,-724 Q-126,-940 0,-950 Q126,-940 118,-724 Q60,-760 0,-760 Q-60,-760 -118,-724 Z" fill="${p.helmet || '#1c1c1c'}" ${OL}/>
+    <path d="M-126,-728 Q0,-770 126,-728 L120,-706 Q0,-744 -120,-706 Z" fill="${mixHex(p.helmet || '#1c1c1c', '#ffffff', .2)}" ${OL}/>
+    <path d="M-96,-700 Q0,-728 96,-700 M-92,-660 Q0,-686 92,-660 M-80,-620 Q0,-640 80,-620 M-40,-712 L-36,-600 M0,-720 L0,-596 M40,-712 L36,-600" fill="none" stroke="#9aa3ad" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-60,-930 Q0,-944 60,-930" fill="none" stroke="#ffffff40" stroke-width="10" stroke-linecap="round"/></g>`;
   if (s.halo) o += `<ellipse cx="0" cy="${f(-990 + Math.sin((s.t || 0) * 3) * 8)}" rx="86" ry="22" fill="none" stroke="#ffe066" stroke-width="16" opacity="${s.halo}"/>`;
   o += props + `</g>`;
   if (FX.shade) {                          // per-shape light-to-shadow gradients

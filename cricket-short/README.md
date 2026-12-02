@@ -232,20 +232,23 @@ fixed limb lengths and 2-bone IK for knees and elbows. Shots are keyframed in a 
 
 ---
 
-# Episode 10: "18 & 17" (Kohli and ABD, wordless, v2 style)
+# Episode 10: "18 & 17" (Kohli and ABD, v2 style)
 
-40s, told only with pictures and music. On-screen text is limited to scoreboard dates and numbers and the final subscribe.
+48s. Mostly visual storytelling with cinematic subtitles at key beats (real Kohli quotes in serif italics). Every gag doubles as an emotional beat.
 
 | Time | Beat |
 |---|---|
-| 0–3s | 2025 final: tearful Kohli runs to ABD's open arms in slow-mo, freeze, ◀◀ rewind |
-| 3–5.2s | Scoreboard 14·05·2016, they walk out together, giant glove bump |
-| 5.2–10.5s | Diagonal split screen: Kohli's cover drive (square-on rig) / ABD's scoop and slog; partnership counter rolls to **229** and turns gold |
-| 10.5–13s | Both raise bats: #18 109, #17 129* |
-| 13–17s | Comedy: they turn into red streaks running three, the umpire spins, his hat flies off |
-| 17–25s | 2021, blue-grey rain: Kohli alone; a ghost ABD raises his bat at the other end and dissolves; an empty glove bump; Kohli walks off alone |
-| 25–35s | Board flips 2021 → 2025, colour returns: the hug, the trophy handed over, lifted together; the chant (ABD a beat behind), facepalm, both laugh |
-| 35–40s | Sunset fist bump turns to camera, an empty slot for "the third glove"; the viewer's glove completes it, SUBSCRIBE → SUBSCRIBED + bell, "Be the third glove 🤜🤛" |
+| 0–3s | Hook: 2025, tearful Kohli runs to ABD, freeze, rewind: "THIS HUG TOOK 14 YEARS…" |
+| 3–6.2s | 2011, AB joins RCB: young Kohli offers a handshake, AB offers a fist; "?", shrug, the first glove bump |
+| 6.2–8.4s | 14·05·2016, walk out, giant glove bump |
+| 8.4–10s | Gag: helmets CLONK (stars); Kohli's quiff is squashed flat, then BOING |
+| 10–15.3s | Split-screen partnership, counter to 229, "HIGHEST PARTNERSHIP IN IPL HISTORY" |
+| 15.3–16.6s | Gag: the shot hits the scoreboard, the 9 falls, Kohli catches it |
+| 16.6–18.3s | #18 109 / #17 129*: "TWO HUNDREDS. ONE INNINGS." |
+| 18.3–22.3s | Running three at illegal speed; the umpire spins, his hat flies off |
+| 22.3–31.3s | 2021: "AB SAYS GOODBYE." Kohli calls "YES!" out of habit, sprints, dives, and the other end is empty ("OLD HABITS…"); ghost AB; the empty glove bump ("This hurts my heart."); walks off ("…I love you.") |
+| 31.3–41.7s | 2025: AB trips over the boundary rope and rolls into the hug; a tear puddle; the umpire slips and flips over them (WHOOPS!); "Equally yours."; the trophy lifted together; the chant (AB a beat late); facepalm; laughter |
+| 41.7–48s | Sunset: their shadows replay the 2011 bump; fists to camera, "Be the third glove 🤜🤛", SUBSCRIBED + bell |
 
 Score (`audio_1817.py`): one melody played three ways: rock guitar (2016), solo piano in rain (2021), brass, strings and choir (2025). The 2016 riff returns for the end card and the bell ding.
 

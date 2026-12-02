@@ -16,10 +16,10 @@ gentle air shelf, soft clip.
 import sys, wave
 import numpy as np
 
-SR, DUR = 44100, 40.0
+SR, DUR = 44100, 48.0
 N = int(SR * DUR)
 rng = np.random.default_rng(1817)
-T = dict(hook=0, y16=3.0, walk=3.9, bump=4.6, split=5.2, cel=10.5, run=13.0, y21=17.0, y25=25.0, end=35.0)
+T = dict(hook=0, y11=3.0, y16=6.2, walk=7.1, bump=7.8, helmet=8.4, split=10.0, board=15.3, cel=16.6, run=18.3, y21=22.3, y25=31.3, end=41.7)
 BUS = {k: np.zeros((N, 2)) for k in ('drums', 'music', 'pads', 'fx', 'dry')}
 KICKS = []
 
@@ -190,6 +190,15 @@ def groove(start, end, bpm=128, vol=1.0, melody=True, full=True, filt=1.0, mel_v
         beat += 1; t0 += b
 
 
+# ---- gag sounds ----
+def clonk():
+    t = tv(.7); o = sum(a * np.sin(2 * np.pi * fr * t) * np.exp(-t * k) for fr, a, k in ((520, 1, 9), (1310, .6, 12), (2230, .4, 16))) * .6
+    kk = kick(.5); o[:len(kk)] += kk * .5; return o
+def boing(d=.6):
+    t = tv(d); f = 160 + 340 * np.exp(-t * 6) * (1 + .3 * np.sin(2 * np.pi * 14 * t)); return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 4) * .6
+def splash():
+    t = tv(.6); n = noise(.6); return (lp(n, 3000) - lp(n, 300)) * np.exp(-t * 7) * 1.5
+
 # ============================ SCORE ============================
 # ---- hook: cinematic swell, heartbeat, riser into the freeze, rewind ----
 add(strings([50, 57, 62, 66, 69], 2.8), 0, .9, 0, 'music', .6)
@@ -203,22 +212,40 @@ for fw in (.2, .7, 1.3): add(firework(), fw, .35, -.5 + fw * .6, 'fx')
 add(riser(1.0, .9), 1.3, .8, 0, 'fx')
 add(tape_rewind(.55), 2.45, .75, 0, 'fx')
 
+# ---- 2011: the first hello: warm, gentle; a soft lift when the gloves meet ----
+Y11 = T['y11']
+for k, m in enumerate((88, 88, 93)): add(blip(m), Y11 + .05 + k * .14, .45, .2, 'fx')
+add(strings([50, 57, 62, 66], T['y16'] - Y11 - .3), Y11 + .3, .55, 0, 'music', .5)
+b = 60 / 92
+for k, (m, ln) in enumerate(((78, 1), (76, .5), (78, .5), (81, 1.5), (79, .5), (78, 1))):
+    add(piano(m, 2.2, .75), Y11 + .65 + sum(x[1] for x in ((78, 1), (76, .5), (78, .5), (81, 1.5), (79, .5), (78, 1))[:k]) * b, 1, .15, 'music')
+add(pizz(62, .3), Y11 + 2.0, .5, -.3, 'music'); add(pizz(66, .3), Y11 + 2.2, .5, .3, 'music')        # the "?" moment
+for k, m in enumerate((74, 78, 81, 86)): add(pluck(m, .5), Y11 + 2.75 + k * .05, .55, -.3 + .2 * k, 'music')
+add(impact(.8) * .4, Y11 + 2.75, .6, 0, 'fx')
+
 # ---- 2016: date flicker, filtered intro opening up, bump impact, full groove ----
 for k, m in enumerate((88, 88, 93)): add(blip(m), T['y16'] + .05 + k * .14, .5, .2, 'fx')
 add(piano(74, 1.2, .5), T['y16'] + .4, 1, 0, 'music')
 groove(T['walk'] - .4, T['split'], 128, .9, False, False, .35)       # filtered intro under the walk-out
 add(riser(T['bump'] + .3 - T['walk'], .8), T['walk'], .7, 0, 'fx')
 add(impact(1.8), T['bump'] + .3, .9, 0, 'fx'); add(crash(), T['bump'] + .3, .6, 0, 'drums', .5)
-groove(T['split'], T['cel'] - .45, 128, 1.0, True, True, 1.0)
-cyc = (T['cel'] - T['split']) / 4
+add(clonk(), T['helmet'] + .4, .9, 0, 'fx'); add(crash(1.0) * .4, T['helmet'] + .4, .5, 0, 'drums')
+for k in range(3): add(bell(96 + k * 2, .5) * .5, T['helmet'] + .5 + k * .12, .4, -.4 + .4 * k, 'fx')
+add(boing(), T['helmet'] + 1.1, .9, 0, 'fx')
+groove(T['split'], T['board'] - .45, 128, 1.0, True, True, 1.0)
+cyc = (T['board'] - T['split']) / 4
 for k in range(4):                                                   # an accent on every shot
     tc = T['split'] + k * cyc + cyc * .55
     add(impact(.6) * .45, tc, .6, -.3 if k % 2 == 0 else .3, 'fx'); add(whoosh(.3), tc - .25, .4, 0, 'fx')
-for k in range(8): add(snare(), T['cel'] - .45 + k * .45 / 8, .25 + k * .06, 0, 'drums')   # snare build
-add(riser(.9, 1.0), T['cel'] - .9, .6, 0, 'fx')
+for k in range(8): add(snare(), T['board'] - .45 + k * .45 / 8, .25 + k * .06, 0, 'drums')   # snare build
+add(riser(.9, 1.0), T['board'] - .9, .6, 0, 'fx')
 # drop: the celebration
-groove(T['cel'], T['run'] - .1, 128, 1.0, True, True, 1.0, 1.15)
-add(impact(2.0), T['cel'], .9, 0, 'fx'); add(crash(), T['cel'], .8, 0, 'drums', .5)
+groove(T['board'], T['run'] - .1, 128, 1.0, True, True, 1.0, 1.15)
+add(impact(2.0), T['board'], .9, 0, 'fx'); add(crash(), T['board'], .8, 0, 'drums', .5)
+add(impact(.6) * .6, T['board'] + .35, .8, .3, 'fx'); add(clonk() * .6, T['board'] + .35, .5, .3, 'fx')     # ball hits the scoreboard
+add(slide_whistle(.6), T['board'] + .4, .5, 0, 'fx')                                                   # the 9 falls
+add(bell(91, 1.5), T['board'] + 1.0, .6, -.2, 'fx')                                                    # caught!
+add(crash(), T['cel'], .6, 0, 'drums', .5)
 add(choir([62, 66, 69, 74], 2.5), T['cel'], .7, 0, 'music', .5)
 add(crowd(3.0), T['cel'], .45, 0, 'fx')
 
@@ -248,6 +275,10 @@ for k, (r, ch) in enumerate(((47, [59, 62, 66]), (43, [55, 59, 62]), (38, [57, 6
     add(piano(r, 4 * b + 1.5, .55), t0 + k * 4 * b, 1, -.25, 'music')
     for i, m in enumerate(ch): add(piano(m, 4 * b + 1, .35), t0 + k * 4 * b + .02 * i + b, 1, -.1, 'music')
 
+add(slide_whistle(.35, True) * .6, Y21 + 1.45, .5, 0, 'fx')            # "YES!" sprint
+add(lp(noise(.5), 600) * np.exp(-tv(.5) * 6) * 2.2, Y21 + 2.45, .7, .3, 'fx')   # the dive / slide
+add(lp(crowd(1.2), 1500) * .4, Y21 + 1.8, .4, 0, 'fx')                 # crowd that falls silent
+
 # ---- 2025: reverse swell, the theme on orchestra, the drop for the trophy lift ----
 Y = T['y25']
 add(reverse_swell(.9), Y - .1, .9, 0, 'fx')
@@ -263,34 +294,38 @@ for k in range(2):
     add(choir(ch[1:], 4 * b), t0 + k * 4 * b, .6, 0, 'music', .4)
     for i in range(4): add(taiko(.7 if i == 0 else .4), t0 + k * 4 * b + i * b, .7, -.2 + .1 * i, 'drums')
 add(crowd(9.5), Y + 1.0, .4, 0, 'fx')
+add(slide_whistle(.4), Y + 1.33, .55, .3, 'fx'); add(kick(.6), Y + 1.4, .5, .3, 'drums')            # AB trips on the rope
+add(splash(), Y + 3.1, .8, -.3, 'fx'); add(slide_whistle(.6, True), Y + 3.1, .6, -.3, 'fx')        # the umpire slips
+add(kick(.7), Y + 3.95, .6, -.2, 'drums')
 for fw in (1.0, 1.4, 2.0, 2.6, 3.2, 4.4, 5.4, 6.4): add(firework(), Y + fw, .35, -.6 + (fw % 1.2), 'fx')
-add(riser(.9, .9), Y + 3.9, .6, 0, 'fx')
-groove(Y + 4.8, Y + 6.35, 128, 1.0, True, True, 1.0, 1.1)              # the trophy lift: everything at once
-add(impact(1.8), Y + 4.8, .85, 0, 'fx'); add(crash(), Y + 4.8, .8, 0, 'drums', .5)
-add(strings([62, 69, 74, 78], 1.6), Y + 4.8, .6, 0, 'music', .6)
+add(riser(.9, .9), Y + 4.3, .6, 0, 'fx')
+groove(Y + 5.2, Y + 6.75, 128, 1.0, True, True, 1.0, 1.1)              # the trophy lift: everything at once
+add(impact(1.8), Y + 5.2, .85, 0, 'fx'); add(crash(), Y + 5.2, .8, 0, 'drums', .5)
+add(strings([62, 69, 74, 78], 1.6), Y + 5.2, .6, 0, 'music', .6)
 # the chant: stadium claps on the beat, ABD's clap a beat behind; the groove keeps going, lighter
-groove(Y + 6.4, Y + 8.4, 128, .55, False, True, .7)
+groove(Y + 6.8, Y + 8.8, 128, .55, False, True, .7)
 for k in range(4):
-    add(clap(), Y + 6.4 + k * .5, 1.0, -.25, 'drums', .5); add(crowd(.22) * 1.6, Y + 6.4 + k * .5, .45, 0, 'fx')
-    add(clap(), Y + 6.62 + k * .5, .75, .45, 'drums')
-add(slide_whistle(.5), Y + 8.4, .5, 0, 'fx')                          # facepalm: everything stops
-for k, m in enumerate((74, 73, 72)): add(pizz(m - 12, .35), Y + 8.45 + k * .18, .7, 0, 'music')
-add(tom(50), Y + 8.95, .7, -.3, 'drums'); add(tom(45), Y + 9.05, .7, .3, 'drums')   # fill back into the laugh
-groove(Y + 9.1, T['end'] - .05, 128, .8, False, True, .9)
+    add(clap(), Y + 6.8 + k * .5, 1.0, -.25, 'drums', .5); add(crowd(.22) * 1.6, Y + 6.8 + k * .5, .45, 0, 'fx')
+    add(clap(), Y + 7.02 + k * .5, .75, .45, 'drums')
+add(slide_whistle(.5), Y + 8.8, .5, 0, 'fx')                          # facepalm: everything stops
+for k, m in enumerate((74, 73, 72)): add(pizz(m - 12, .35), Y + 8.85 + k * .18, .7, 0, 'music')
+add(tom(50), Y + 9.25, .7, -.3, 'drums'); add(tom(45), Y + 9.35, .7, .3, 'drums')   # fill back into the laugh
+groove(Y + 9.4, T['end'] - .05, 128, .8, False, True, .9)
 
 # ---- end: anthem reprise, riser into the third glove, impact, the bell ----
 E = T['end']
-groove(E, E + 2.95, 128, .95, True, True, 1.0)
-add(riser(.8, 1.0), E + 2.2, .7, 0, 'fx')
-for k in range(6): add(snare(), E + 2.65 + k * .05, .3 + k * .07, 0, 'drums')
-add(impact(2.8), E + 3.0, 1.0, 0, 'fx'); add(crash(3.0), E + 3.0, .8, 0, 'drums', .6)
-add(supersaw([62, 66, 69, 74, 78], 3.0, 3000), E + 3.0, .7, 0, 'music', .8)
-add(choir([62, 66, 69, 74], 3.0), E + 3.0, .8, 0, 'music', .5)
-add(strings([50, 62, 69, 74, 78], 3.0), E + 3.0, .7, 0, 'music', .5)
-add(subbass(38, 3.0), E + 3.0, .45, 0, 'music')
-add(blip(88, .05), E + 3.9, .4, .3, 'fx')                               # the button press
-add(bell(91, 2.0), E + 4.1, .7, .3, 'fx'); add(bell(86, 2.0), E + 4.25, .5, -.2, 'fx')
-for k, m in enumerate((74, 78, 81, 86)): add(piano(m, 1.8, .7), E + 4.2 + k * .14, 1, -.3 + .2 * k, 'music')
+groove(E, E + 3.55, 128, .95, True, True, 1.0)
+for k, m in enumerate((86, 90, 93)): add(bell(m, 1.5) * .5, E + 1.1 + k * .08, .5, -.3 + .3 * k, 'fx')   # the shadows' bump
+add(riser(.8, 1.0), E + 2.8, .7, 0, 'fx')
+for k in range(6): add(snare(), E + 3.25 + k * .05, .3 + k * .07, 0, 'drums')
+add(impact(2.8), E + 3.6, 1.0, 0, 'fx'); add(crash(3.0), E + 3.6, .8, 0, 'drums', .6)
+add(supersaw([62, 66, 69, 74, 78], 3.0, 3000), E + 3.6, .7, 0, 'music', .8)
+add(choir([62, 66, 69, 74], 3.0), E + 3.6, .8, 0, 'music', .5)
+add(strings([50, 62, 69, 74, 78], 3.0), E + 3.6, .7, 0, 'music', .5)
+add(subbass(38, 3.0), E + 3.6, .45, 0, 'music')
+add(blip(88, .05), E + 4.5, .4, .3, 'fx')                               # the button press
+add(bell(91, 2.0), E + 4.7, .7, .3, 'fx'); add(bell(86, 2.0), E + 4.85, .5, -.2, 'fx')
+for k, m in enumerate((74, 78, 81, 86)): add(piano(m, 1.8, .7), E + 4.8 + k * .14, 1, -.3 + .2 * k, 'music')
 
 # ============================ MIX ============================
 t_all = np.arange(N) / SR
