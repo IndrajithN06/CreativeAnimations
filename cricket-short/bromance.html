@@ -45,7 +45,7 @@ function bigBoard(text, flipU = 1, sub = '') {
   const sy = Math.max(.04, Math.abs(Math.cos(Math.PI * (1 - clamp(flipU)))));
   return `<g transform="translate(540,760) scale(1,${f(sy * 100) / 100})"><rect x="-420" y="-170" width="840" height="340" rx="26" fill="#0d1226" stroke="#2a3b7a" stroke-width="12"/>
     <rect x="-396" y="-146" width="792" height="292" rx="16" fill="none" stroke="#ffd84a" stroke-width="4" opacity=".5"/>
-    <text x="0" y="${sub ? 30 : 64}" font-family="JetBrains Mono, monospace" font-weight="800" font-size="${sub ? 150 : 190}" text-anchor="middle" fill="#ffd84a">${text}</text>
+    <text x="0" y="${sub ? 30 : 64}" font-family="JetBrains Mono, monospace" font-weight="800" font-size="${sub ? 150 : (text.length > 6 ? 136 : 190)}" text-anchor="middle" fill="#ffd84a">${text}</text>
     ${sub ? `<text x="0" y="118" font-family="JetBrains Mono, monospace" font-weight="800" font-size="56" text-anchor="middle" fill="#7fd6ff">${sub}</text>` : ''}</g>`;
 }
 function drapeArm(fromX, toX, y, sc, p) {   // an arm over a friend's far shoulder (drawn on top of both)
@@ -317,10 +317,36 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
   <filter id="warmFreeze"><feColorMatrix type="matrix" values="1.1 .1 0 0 .04  .05 1 0 0 .02  0 0 .8 0 0  0 0 0 1 0"/></filter>
   <filter id="ghost2" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .75  0 0 0 0 .9  0 0 0 0 1  0 0 0 .9 0" result="c"/><feGaussianBlur in="c" stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="c"/></feMerge></filter>
 </defs>`;
+/* cinematic subtitles: fade + slight rise; quotes in an italic serif */
+const SUBS = [
+  [.35, 2.3, 'THIS HUG TOOK 9 YEARS…', 300],
+  [3.15, 3.9, 'THE NIGHT THEY OWNED BENGALURU', 1080],
+  [9.6, 10.5, 'HIGHEST PARTNERSHIP IN IPL HISTORY', 470],
+  [10.9, 12.9, 'TWO HUNDREDS. ONE INNINGS.', 620],
+  [13.3, 16.8, 'RUNNING BETWEEN WICKETS: ILLEGAL SPEED', 330],
+  [18.2, 21.4, '2021. AB SAYS GOODBYE.', 330],
+  [21.6, 23.3, '“This hurts my heart.”', 1450, 'q'],
+  [23.5, 24.9, '“…I love you.”  — Virat', 1650, 'q'],
+  [26.0, 27.2, '4 YEARS LATER. RCB WIN THE IPL.', 330],
+  [28.7, 29.9, '“Equally yours.”', 640, 'q'],
+  [31.5, 33.3, 'LESSON 1: “EE SALA CUP NAMDU”', 330],
+];
+function subs(t) {
+  let o = '';
+  SUBS.forEach(([a, b, text, y, kind]) => {
+    if (t < a || t > b) return;
+    const op = Math.min(1, (t - a) / .25, (b - t) / .25), dy = (1 - Math.min(1, (t - a) / .35)) * 18;
+    const q = kind === 'q', size = q ? 70 : f(Math.min(54, 940 / (text.length * .7)));
+    o += `<g opacity="${f(op * 100) / 100}" transform="translate(0,${f(dy)})">
+      <rect x="${f(540 - text.length * size * (q ? .25 : .33) - 40)}" y="${f(y - size * 1.05)}" width="${f(text.length * size * (q ? .5 : .66) + 80)}" height="${f(size * 1.5)}" rx="${f(size * .3)}" fill="#05030c" opacity=".42"/>
+      <text x="540" y="${y}" font-family="${q ? 'Caladea, Charter, serif' : 'Inter'}" font-weight="${q ? 700 : 800}" ${q ? 'font-style="italic"' : `letter-spacing="${f(size * .06)}"`} font-size="${size}" text-anchor="middle" fill="${q ? '#ffe7b0' : '#fff'}" stroke="#05030c" stroke-width="${f(size * .08)}" paint-order="stroke">${text}</text></g>`;
+  });
+  return o;
+}
 function overlay(t) {
   let a = 0;
   [T.y16, T.walk, T.bump, T.split, T.cel, T.run, T.y25 + 2.2, T.end, T.end + 1.6].forEach(c => { if (t >= c && t < c + .14) a = Math.max(a, 1 - prog(t, c, c + .14)); });
-  let o = a > 0 ? `<rect width="1080" height="1920" fill="#fff" opacity="${f(a * 100) / 100}"/>` : '';
+  let o = subs(t) + (a > 0 ? `<rect width="1080" height="1920" fill="#fff" opacity="${f(a * 100) / 100}"/>` : '');
   [T.y21, T.y21 + 1.0, T.y21 + 4.5, T.y21 + 6.4].forEach(c => { if (t >= c && t < c + .5) o += `<rect width="1080" height="1920" fill="#000" opacity="${f((1 - prog(t, c, c + .5)) * 100) / 100}"/>`; });
   if (t > DURATION - .4) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .4, DURATION) * 100) / 100}"/>`;
   if (t < T.end + 2.9) o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="${INK}" stroke-width="4" paint-order="stroke">parody / fan animation</text>`;
