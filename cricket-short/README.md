@@ -70,6 +70,28 @@ the ~0.08s lightning stumping, the helicopter shot, and a 2011-final-style "4 to
 ./build_dhoni.sh   # -> out/dhoni_review_system_short.mp4
 ```
 
+---
+
+# Episode 11: "KING'S CITY 18" (open-world game parody)
+
+41s. Kohli as the hero of an original open-world crime-game parody. The title, HUD, city and synthwave score are all our own, with no game or league assets.
+
+| Time | Beat |
+|---|---|
+| 0–3s | Painted loading screen: Kohli in shades, loading bar stuck at 18% |
+| 3–11s | Mission 1, gully cricket: cover drive smashes a window, AUNTY ALERT, chase |
+| 11–19s | Mission 2: traffic jam, auto ride, running between wickets, hop over a cow, stadium gate |
+| 19–26s | Mission 3: "Easy wicket…" sledge, IGNORE / ROAR prompt, aggression stars overflow |
+| 26–31s | Cheat code ABD17: "PLAYER 2 HAS JOINED" |
+| 31–37s | 6 off 1, slow-mo cover drive, SIX!, MISSION COMPLETE, + AURA 1,000,000 |
+| 37–41s | Pause menu: SUBSCRIBE ✓, DIFFICULTY: CAPTAIN COOL, Dhoni with chai |
+
+```bash
+./build_kingscity.sh   # -> out/kings_city_18_short.mp4
+```
+This episode also upgrades Kohli's head in `lib.js`: almond eyes with iris gradients and lashes, tapered brows,
+a strand-textured beard and hair, nose and lip shading. Every episode that uses `KOHLI` gets the new look.
+
 ## Shared character library
 `lib.js` holds the rig, poses and backgrounds shared by episodes 2 and 3:
 `KOHLI`, `DHONI` and `ROHIT` have custom caricature heads (`kohliHead`, `dhoniHead`, `rohitHead`), plus `DHONI_KEEPER`, `DHONI_BAT`, `UMPIRE` and `BATTER`.
