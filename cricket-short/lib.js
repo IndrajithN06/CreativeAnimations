@@ -910,8 +910,18 @@ function player(p, s) {
   if (!p.noStripes) o += `<path d="M-100,-520 Q-106,-470 -96,-440" fill="none" stroke="#ffffff" stroke-width="8"/><path d="M100,-520 Q106,-470 96,-440" fill="none" stroke="#21a038" stroke-width="8"/>`;
   if (s.back) o += `<path d="M-40,-574 Q0,-556 40,-574" fill="none" stroke="${j2}" stroke-width="12" stroke-linecap="round"/><text x="0" y="-488" font-family="Inter" font-weight="900" font-size="34" text-anchor="middle" fill="${j2}" stroke="${INK}" stroke-width="4" paint-order="stroke">${p.name || ''}</text>`;
   else o += `<path d="M-38,-574 L0,-528 L38,-574 Z" fill="${j2}" ${OL}/>`;
-  o += `<text x="0" y="-418" font-family="Inter" font-weight="900" font-size="66" text-anchor="middle" fill="${j2}" stroke="${INK}" stroke-width="5" paint-order="stroke">${p.num}</text>`;
+  if (!p.thug) o += `<text x="0" y="-418" font-family="Inter" font-weight="900" font-size="66" text-anchor="middle" fill="${j2}" stroke="${INK}" stroke-width="5" paint-order="stroke">${p.num}</text>`;
   if (p.stetho) o += `<path d="M-44,-572 Q-70,-470 -20,-440 M44,-572 Q70,-470 20,-440" fill="none" stroke="#3a3f4a" stroke-width="9" stroke-linecap="round"/><path d="M-20,-440 Q0,-420 20,-440" fill="none" stroke="#3a3f4a" stroke-width="9"/><circle cx="0" cy="-410" r="20" fill="#c9ced6" ${OL}/>`;
+  if (p.thug) {                          // open-world street look: white vest under an open palm-print shirt, heavy gold
+    o += `<path d="M-46,-572 Q-58,-470 -50,-376 L50,-376 Q58,-470 46,-572 Q0,-540 -46,-572 Z" fill="#f4f1ea" ${OL}/>`;
+    o += `<path d="M-46,-572 L-26,-512 L-58,-500 Z M46,-572 L26,-512 L58,-500 Z" fill="${mixHex(j, '#000000', .25)}" ${OL}/>`;
+    const fl = [[-84, -520], [-70, -450], [-92, -410], [80, -530], [72, -460], [90, -405], [-60, -390], [64, -392]];
+    fl.forEach(([x, y], i) => { const c = i % 2 ? '#ffd84a' : '#ff5fa2';
+      o += `<g transform="translate(${x},${y}) rotate(${i * 37})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-9" rx="6" ry="10" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="#fff6c8"/></g>`; });
+    o += `<path d="M-74,-548 Q-96,-500 -84,-470 M78,-470 Q96,-500 74,-548" fill="none" stroke="#1d6b4a" stroke-width="7" stroke-linecap="round"/>`;
+    o += `<path d="M-48,-574 Q0,-430 48,-574" fill="none" stroke="#e6b422" stroke-width="12" stroke-dasharray="12 4"/><path d="M-44,-574 Q0,-480 44,-574" fill="none" stroke="#ffd84a" stroke-width="8" stroke-dasharray="9 3"/>`;
+    o += `<circle cx="0" cy="-446" r="22" fill="#ffd84a" ${OL}/><text x="0" y="-438" font-family="Inter" font-weight="900" font-size="22" text-anchor="middle" fill="${INK}">$</text>`;
+  }
   if (p.chain) o += `<path d="M-40,-574 Q0,-470 40,-574" fill="none" stroke="#e6b422" stroke-width="9" stroke-dasharray="10 4"/><circle cx="0" cy="-512" r="14" fill="#ffd84a" ${OL}/>`;
   o += front;
   // head

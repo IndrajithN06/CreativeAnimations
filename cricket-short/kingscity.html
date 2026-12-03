@@ -24,6 +24,7 @@ const DURATION = 41.0;
 const T = { load: 0, m1: 3.0, m2: 11.0, m3: 19.0, cheat: 26.0, fin: 31.0, pause: 37.0 };
 const RCBK = { ...KOHLI, jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', noStripes: true, helmet: '#1c1c1c' };
 const K_BAT = { ...RCBK, pads: true }, A_BAT = { ...ABD, pads: true };
+const GTAGAYLE = { ...GAYLE, thug: true, chain: false, jersey: '#14a89a', jersey2: '#0e7a70', num: '' };
 const CSK = { ...DHONI, jersey: '#fcd116', jersey2: '#1f4ea0', trousers: '#1f4ea0', noStripes: true };
 const HUDF = 'Inter';
 const MONO = 'JetBrains Mono, monospace';
@@ -203,7 +204,7 @@ function sM2(t) {
     const run = Math.sin(t * 16);
     if (lt < GATE) o += `<g transform="translate(0,${f(-hop)})">${player(RCBK, { x: x - 300 * (1 - k) * 0 + (k < .1 ? 0 : 0), y: 1600 - Math.abs(run) * 16, scale: .62, pose: 'rest', bat: true, shades: true, stride: t * 18, expr: 'angry', mouth: 'tight', look: 1, t })}</g>`;
     for (let i = 0; i < 6; i++) o += `<line x1="${f(x - 320)}" y1="${1260 + i * 60 - hop}" x2="${f(x - 70)}" y2="${1260 + i * 60 - hop}" stroke="#fff" stroke-width="6" opacity=".4"/>`;
-    o += `<rect x="190" y="300" width="700" height="80" rx="12" fill="#1fa855"/><text x="540" y="356" font-family="${HUDF}" font-weight="900" font-size="40" text-anchor="middle" fill="#fff" letter-spacing="3">RUNNING-BETWEEN-WICKETS MODE</text>`;
+    o += `<rect x="40" y="300" width="1000" height="80" rx="12" fill="#1fa855"/><text x="540" y="356" font-family="${HUDF}" font-weight="900" font-size="38" text-anchor="middle" fill="#fff" letter-spacing="3">RUNNING-BETWEEN-WICKETS MODE</text>`;
     if (lt > GATE - .3) o += `<rect width="1080" height="1920" fill="#fff" opacity="${f(prog(lt, GATE - .3, GATE + .2) * 100) / 100}"/>`;
   }
   o += hud(t, { stars: 3, label: 'MISSION 2', minimap: 'traffic', eta: lt < OUT ? 'ETA TO STADIUM: 3 HRS 47 MIN' : `ETA: ${Math.max(0, Math.ceil((1 - prog(lt, OUT, GATE)) * 9))} SEC` });
@@ -319,14 +320,20 @@ function sPause(t) {
     const y = 760 + i * 150, on = i === sel;
     o += `<rect x="${on ? 120 : 140}" y="${y - 70}" width="${on ? 840 : 800}" height="110" rx="14" fill="${on ? (i === 2 ? (clicked ? '#555' : '#ff1e2d') : '#ff2e7e') : '#1a1030'}" opacity="${on ? 1 : .8}"/>`;
     o += `<text x="200" y="${y + 6}" font-family="${HUDF}" font-weight="900" font-size="60" fill="#fff" letter-spacing="4">${i === 2 && clicked ? 'SUBSCRIBED ✓' : it}</text>`;
-    if (i === 1 && sel === 1) o += `<text x="940" y="${y + 2}" font-family="${HUDF}" font-weight="800" font-size="24" text-anchor="end" fill="#fff" opacity=".85">DIFFICULTY: CAPTAIN COOL</text>`;
+    if (i === 1 && sel === 1) o += `<text x="940" y="${y + 2}" font-family="${HUDF}" font-weight="800" font-size="24" text-anchor="end" fill="#fff" opacity=".85">DIFFICULTY: UNIVERSE BOSS</text>`;
   });
   if (clicked) { const k = prog(lt, 2.1, 2.5); o += `<circle cx="540" cy="1066" r="${f(40 + k * 500)}" fill="none" stroke="#fff" stroke-width="${f(20 * (1 - k))}" opacity="${f(1 - k)}"/>`;
     o += `<g transform="translate(910,1056) rotate(${f(Math.sin(t * 30) * 18)})"><path d="M-40,24 Q-40,-40 0,-46 Q40,-40 40,24 L52,36 L-52,36 Z" fill="#ffd84a" stroke="${INK}" stroke-width="7"/><circle cx="0" cy="46" r="11" fill="#ffd84a" stroke="${INK}" stroke-width="6"/></g>`; }
-  o += txt(540, 1300, CONFIG.channel, 60, '#ffcc33');
-  // Dhoni, chilling in the corner of the settings
-  o += player(CSK, { x: 870, y: 1880, scale: .55, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: -1, t });
-  o += `<text x="870" y="1340" font-family="${HUDF}" font-weight="900" font-size="30" text-anchor="middle" fill="#ffcc33" opacity="${lt > .9 ? 1 : .4}">CAPTAIN COOL MODE</text>`;
+  o += txt(540, 1210, CONFIG.channel, 60, '#ffcc33');
+  // Gayle, the Universe Boss, in full street fit: thug-life shades drop in
+  o += player(GTAGAYLE, { x: 800, y: 1890, scale: .7, pose: 'flex', expr: 'smug', mouth: 'grin', look: -1, t });
+  const dk = easeOut(prog(lt, 1.0, 1.8)), hy = 1890 - 742 * .7;
+  if (lt > .95) { let px = ''; const P = 11, rows = ['0111111011111110', '1222211122221111', '0122100012210000', '0011000001100000'];
+    rows.forEach((r, ry) => [...r].forEach((c, cx) => { if (c !== '0') px += `<rect x="${cx * P}" y="${ry * P}" width="${P}" height="${P}" fill="${c === '2' ? '#3a3a44' : '#000'}"/>`; }));
+    o += `<g transform="translate(${f(800 - 8 * P - 6)},${f(lerp(hy - 420, hy - 62, dk))})">${px}</g>`; }
+  if (lt > 1.8) { const pk = easeOut(prog(lt, 1.8, 2.05));
+    o += `<g transform="translate(330,1600) rotate(-6) scale(${f(.6 + .4 * pk)})" opacity="${f(pk)}"><rect x="-210" y="-50" width="420" height="86" fill="#000"/><text x="0" y="14" font-family="'Courier New', monospace" font-weight="900" font-size="62" text-anchor="middle" fill="#fff" letter-spacing="4">THUG LIFE</text></g>`; }
+  else o += `<text x="330" y="1600" font-family="${HUDF}" font-weight="900" font-size="38" text-anchor="middle" fill="#ffcc33" opacity="${lt > .9 ? 1 : .4}">UNIVERSE BOSS MODE</text>`;
   return o + vignette();
 }
 

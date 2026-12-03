@@ -270,7 +270,7 @@ Score (`audio_1817.py`): one melody played three ways: rock guitar (2016), solo 
 | 19–26s | Mission 3: "Easy wicket…" sledge, IGNORE / ROAR prompt, aggression stars overflow |
 | 26–31s | Cheat code ABD17: "PLAYER 2 HAS JOINED" |
 | 31–37s | 6 off 1, slow-mo cover drive, SIX!, MISSION COMPLETE, + AURA 1,000,000 |
-| 37–41s | Pause menu: SUBSCRIBE ✓, DIFFICULTY: CAPTAIN COOL, Dhoni with chai |
+| 37–41s | Pause menu: SUBSCRIBE ✓, DIFFICULTY: UNIVERSE BOSS, Gayle in a street fit gets the THUG LIFE shades drop |
 
 ```bash
 ./build_kingscity.sh   # -> out/kings_city_18_short.mp4

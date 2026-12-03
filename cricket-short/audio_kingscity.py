@@ -365,6 +365,8 @@ add(ui_beep(81, .06), P + .9, .6, 0, 'fx'); add(ui_beep(81, .06), P + 1.5, .6, 0
 add(ui_beep(88, .1), P + 2.1, .8, 0, 'fx'); add(key_click() * 2, P + 2.1, .8, 0, 'fx'); add(bell(91, 2.2), P + 2.15, .8, .3, 'fx')
 add(whistle([(0, 84, .5), (.5, 82, .5), (1, 79, 2)], 60 / 92), P + 2.3, .5, .15, 'music', .3)
 
+add(whoosh(.5), P + 1.2, .6, 0, 'fx'); add(eight08(31, 1.6, 12), P + 1.8, .9, 0, 'music'); add(kick(1.3), P + 1.8, .8, 0, 'drums')   # thug-life shades drop
+
 # ============================ MIX ============================
 t_all = np.arange(N) / SR
 pump = np.ones(N)                                         # sidechain the pads to the kick
