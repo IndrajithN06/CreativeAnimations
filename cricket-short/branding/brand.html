@@ -94,10 +94,37 @@ function banner() {
   return o;
 }
 
+
+/* v2 profile picture: matches the recent shorts (night stadium, gold rays, upgraded Kohli, ball mascot sidekick) */
+function dp() {
+  const K = { ...KOHLI, jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', noStripes: true, num: 18 };
+  let o = `<defs>${fxDefs()}
+    <radialGradient id="dpBg" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".45" stop-color="#a3123a"/><stop offset="1" stop-color="#1a0730"/></radialGradient>
+    <radialGradient id="dpGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd84a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient></defs>`;
+  o += `<g clip-path="url(#logoClip)"><rect width="800" height="800" fill="url(#dpBg)"/>`;
+  for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10, b = a + Math.PI / 20;
+    o += `<path d="M400,330 L${400 + Math.cos(a) * 800},${330 + Math.sin(a) * 800} L${400 + Math.cos(b) * 800},${330 + Math.sin(b) * 800} Z" fill="#ffcc33" opacity=".13"/>`; }
+  o += `<circle cx="400" cy="330" r="330" fill="url(#dpGlow)" opacity=".55"/>`;
+  const r = rng(5); for (let i = 0; i < 40; i++) o += `<circle cx="${f(r() * 800)}" cy="${f(r() * 420)}" r="${f(1.5 + r() * 3)}" fill="#fff" opacity="${f(.3 + r() * .5)}"/>`;
+  // Kohli bust
+  o += `<g filter="url(#charFx)">${player(K, { x: 400, y: 1225, scale: 1.15, pose: 'rest', expr: 'angry', mouth: 'grin', look: 0, t: 0, noBlink: true })}</g>`;
+  // crown floating above
+  o += `<g transform="translate(395,118) rotate(-9) scale(.9)"><path d="M-88,40 L-100,-34 L-50,4 L0,-52 L50,4 L100,-34 L88,40 Z" fill="url(#gold)" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><circle cx="0" cy="-58" r="11" fill="#ff2e5a" stroke="${INK}" stroke-width="6"/><circle cx="-100" cy="-40" r="9" fill="#ffe14d" stroke="${INK}" stroke-width="5"/><circle cx="100" cy="-40" r="9" fill="#ffe14d" stroke="${INK}" stroke-width="5"/><rect x="-88" y="28" width="176" height="18" rx="5" fill="url(#goldDark)" stroke="${INK}" stroke-width="7"/></g>`;
+  // mascot sidekick + bat
+  o += mascot(668, 530, 84);
+  o += bolt(118, 230, .8, -14) + bolt(705, 250, .6, 18);
+  // name plate
+  o += `<path d="M128,606 L672,606 L696,650 L672,694 L128,694 L104,650 Z" fill="#e0001b" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>`;
+  o += `<path d="M138,615 L662,615 L680,638 L120,638 Z" fill="#ffffff" opacity=".18"/>`;
+  o += `<text x="400" y="671" font-family="Inter" font-weight="900" font-size="56" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="6" paint-order="stroke" letter-spacing="1">CRIC<tspan fill="#ffe14d">ANIME</tspan>BUZZ</text>`;
+  o += `</g><circle cx="400" cy="400" r="384" fill="none" stroke="url(#gold)" stroke-width="18"/><circle cx="400" cy="400" r="394" fill="none" stroke="${INK}" stroke-width="6"/>`;
+  return o;
+}
+
 const mode = new URLSearchParams(location.search).get('mode') || 'logo';
 const svg = document.getElementById('stage');
 if (mode === 'banner') { svg.setAttribute('width', 2560); svg.setAttribute('height', 1440); svg.setAttribute('viewBox', '0 0 2560 1440'); svg.innerHTML = DEFS + banner(); }
-else { svg.setAttribute('width', 800); svg.setAttribute('height', 800); svg.setAttribute('viewBox', '0 0 800 800'); svg.innerHTML = DEFS + logo(mode === 'logo'); }
+else { svg.setAttribute('width', 800); svg.setAttribute('height', 800); svg.setAttribute('viewBox', '0 0 800 800'); svg.innerHTML = DEFS + (mode === 'dp' ? dp() : logo(mode === 'logo')); }
 </script>
 </body>
 </html>
