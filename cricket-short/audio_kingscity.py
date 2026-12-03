@@ -231,12 +231,72 @@ def synthwave(start, end, bpm=96, vol=1.0, filt=1.0, hats=True, arp=True, eight=
             for k in range(2): add(pluck(SW_ARP[(beat * 2 + k) % 6] + (ch[0] - 57), .28, 1500 + 3200 * filt), t0 + k * b / 2, .75 * vol, -.4 + .8 * k, 'music')
         beat += 1; t0 += b
 
+
+# ---- open-world crime-game style theme (original): swung hip-hop beat, 808 slides, Rhodes, whistle lead ----
+def rhodes(midis, d, bright=1.0):
+    t = tv(d); o = np.zeros(len(t))
+    for m in midis:
+        f = mtof(m)
+        o += (np.sin(2 * np.pi * f * t + .8 * bright * np.sin(2 * np.pi * f * t) * np.exp(-t * 3)) +
+              .25 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 2))
+    trem = 1 + .18 * np.sin(2 * np.pi * 4.2 * t)
+    return o / len(midis) * env(d, .006, .4) * np.exp(-t * .55) * trem * .55
+def whistle(notes, b):        # [(beat, midi, dur_beats)] -> gliding sine lead with vibrato + breath
+    last = notes[-1]; d = (last[0] + last[2]) * b + .3; t = tv(d)
+    f = np.full(len(t), mtof(notes[0][1])); a = np.zeros(len(t)); prev = mtof(notes[0][1])
+    for bt, m, du in notes:
+        i, j = int(bt * b * SR), min(len(t), int((bt + du) * b * SR)); tt = t[i:j] - t[i]
+        f[i:j] = prev + (mtof(m) - prev) * np.minimum(1, tt / .06); prev = mtof(m)
+        a[i:j] = np.minimum(1, tt / .03) * np.minimum(1, (du * b - tt) / .05).clip(0)
+    vib = 1 + .009 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t / .4)
+    x = np.sin(2 * np.pi * np.cumsum(f * vib) / SR) + .06 * np.sin(4 * np.pi * np.cumsum(f * vib) / SR)
+    return (x + hp(noise(d), 3000) * .03) * smooth(a, 200)[:len(t)] * .4
+def crackle(d):
+    x = np.zeros(len(tv(d))); idx = rng.integers(0, len(x), int(d * 40)); x[idx] = rng.uniform(-1, 1, len(idx))
+    return hp(x, 1500) * .5 + lp(noise(d), 200) * .04
+
+GF_PROG = [[60, 63, 67, 70], [56, 60, 63, 65], [55, 58, 62, 65], [55, 59, 62, 65]]   # Cm7 Fm7/Ab Gm7 G7
+GF_ROOT = [36, 41, 43, 43]
+GF_808 = [[(0, 36, 1.5, 0), (1.75, 36, .5, 0), (2.5, 34, 1.5, 2)], [(0, 41, 2.5, 0), (2.75, 39, 1.0, 0)],
+          [(0, 43, 1.5, 0), (2.0, 38, .75, 0), (3.0, 43, 1.0, 0)], [(0, 43, 2.0, 0), (2.5, 31, 1.5, 12)]]
+GF_LEAD = [[(0, 79, 1.5), (1.5, 82, .5), (2, 84, 1), (3, 82, .5), (3.5, 79, .5)],
+           [(0, 80, 2), (2, 77, 1), (3, 75, 1)],
+           [(0, 74, .5), (.5, 77, .5), (1, 79, 1.5), (2.5, 82, .5), (3, 79, 1)],
+           [(0, 78, 1.5), (1.5, 79, .5), (2, 74, 2)]]
+def synthwave(start, end, bpm=92, vol=1.0, filt=1.0, hats=True, arp=True, eight=True, chase=False):
+    bpm = 92; b = 60 / bpm; sw = b / 4 * .16              # one tempo for the whole theme, swung 16ths
+    t0, beat = start, 0
+    add(crackle(end - start), start, .5 * vol, 0, 'fx', .6)
+    while t0 < end - .02:
+        bar, bb = beat // 4, beat % 4
+        if bb == 0 or (bb == 1 and bar % 2 == 0) or (bb == 2 and bar % 2):
+            tk = t0 + (b * .75 if bb == 1 else 0)
+            if tk < end: KICKS.append(tk); add(kick(1.1), tk, .6 * vol, 0, 'drums')
+        if bb in (1, 3):
+            add(snare(), t0, .75 * vol, 0, 'drums', .3); add(clap(), t0 + .012, .55 * vol, 0, 'drums', .5)
+        if hats:
+            n = 4 if (chase or (bar % 4 == 3 and bb == 3)) else 2
+            if chase and bb == 3 and bar % 2: n = 8
+            for k in range(n):
+                off = k * b / n + (sw if (n == 4 and k % 2) else 0)
+                add(hat(v=.75 if k % 2 == 0 else .4), t0 + off, .45 * vol * (.6 + .4 * filt), .35, 'drums')
+            if bb == 3 and bar % 2 == 0: add(hat(True, .5), t0 + b / 2, .3 * vol, -.3, 'drums')
+        ch = GF_PROG[bar % 4]
+        if bb == 0:
+            add(lp(rhodes(ch, 4 * b, .6 + .4 * filt), 900 + 3000 * filt), t0, .9 * vol, 0, 'music', .7)
+            if eight:
+                for bt, m, du, gl in GF_808[bar % 4]:
+                    if t0 + bt * b < end: add(eight08(m + 12, du * b, gl), t0 + bt * b, .42 * vol, 0, 'music')
+            if arp and bar % 4 in (0, 1, 2, 3) and t0 + 4 * b <= end + .3:
+                add(lp(whistle(GF_LEAD[bar % 4], b), 2500 + 4000 * filt), t0, .5 * vol, .15, 'music', .3)
+        beat += 1; t0 += b
+
 # ============================ SCORE ============================
 # ---- loading screen ----
 add(impact(1.8), 0.02, .8, 0, 'fx')
-add(supersaw([57, 64, 69, 72], 3.0, 1500), .05, .7, 0, 'music', .8)
-add(choir([57, 64, 69], 2.8), .1, .5, 0, 'music', .5)
-for k, m in enumerate((69, 72, 76, 79, 81, 84)): add(pluck(m, .4, 2500), .4 + k * .25, .5, -.4 + .16 * k, 'music')
+add(rhodes([48, 60, 63, 67, 70], 3.0), .05, 1.0, 0, 'music', .8); add(lp(eight08(36, 2.6, 0), 3000), .05, .5, 0, 'music')
+add(choir([60, 67, 72], 2.8), .1, .5, 0, 'music', .5)
+add(whistle([(0, 79, 1), (1, 82, .5), (1.5, 84, 2)], 60 / 92), .5, .5, .15, 'music', .3)
 add(riser(1.2, .8), 1.6, .6, 0, 'fx')
 add(ui_beep(88), 2.75, .6, 0, 'fx'); add(ui_beep(93, .12), 2.85, .6, 0, 'fx')
 
@@ -248,7 +308,7 @@ add(lp(bat_crack(), 6000), M1 + 2.0, .45, -.2, 'fx'); add(whoosh(.5), M1 + 2.1, 
 add(glass(), M1 + 2.8, .6, .4, 'fx'); add(impact(.8) * .5, M1 + 2.8, .45, .3, 'fx')
 add(siren(1.2), M1 + 3.0, .7, 0, 'fx')
 add(growl(.8) * .6, M1 + 3.2, .5, .4, 'fx')
-synthwave(M1 + 4.0, T['m2'] - .1, 132, 1.0, 1.0)                     # the chase
+synthwave(M1 + 4.0, T['m2'] - .1, 132, 1.0, 1.0, chase=True)                     # the chase
 for k in range(16): add(kick(.35), M1 + 4.0 + k * .24, .3, -.4 if k % 2 else .4, 'drums')   # running feet
 
 # ---- mission 2: traffic ----
@@ -258,14 +318,14 @@ synthwave(M2, M2 + 3.5, 96, .55, .35, True, False)
 for k, (tt, m, p) in enumerate(((.5, 60, -.6), (.9, 64, .5), (1.4, 58, 0), (1.8, 67, -.3), (2.3, 62, .6), (2.7, 60, -.5), (3.1, 65, .2))): add(horn(m), M2 + tt, .8, p, 'fx')
 add(lp(noise(3.5), 300) * .4, M2, .6, 0, 'fx')
 add(riser(.6, .9), M2 + 2.9, .6, 0, 'fx')
-synthwave(M2 + 3.5, T['m3'] - .1, 132, 1.0, 1.0)
+synthwave(M2 + 3.5, T['m3'] - .1, 132, 1.0, 1.0, chase=True)
 add(moo(), M2 + 4.7, .8, .3, 'fx'); add(boing(), M2 + 4.75, .7, 0, 'fx')
 add(whoosh(.6), M2 + 7.0, .9, .4, 'fx'); add(impact(1.2), M2 + 7.4, .8, 0, 'fx')
 
 # ---- mission 3: the sledge, the choice, the roar ----
 M3 = T['m3']
 add(whoosh(.4), M3 - .1, .5, -.3, 'fx'); add(ui_beep(81, .12), M3 + .1, .4, 0, 'fx')
-add(strings([45, 52, 57], 2.6, 900), M3 + .1, .7, 0, 'music', .5)
+add(strings([48, 55, 60], 2.6, 900), M3 + .1, .7, 0, 'music', .5)
 for k in range(5): add(taiko(.4), M3 + .3 + k * .5, .5, 0, 'drums')
 add(ui_beep(76, .1), M3 + .8, .4, .3, 'fx')
 add(ui_beep(72, .15), M3 + 2.6, .7, 0, 'fx'); add(ui_beep(79, .15), M3 + 2.75, .7, 0, 'fx')
@@ -273,29 +333,29 @@ for k in range(int((4.4 - 3.1) * 12)): add(key_click(), M3 + 3.1 + k / 12, .7, .
 add(riser(1.0, 1.0), M3 + 3.4, .7, 0, 'fx')
 R0 = M3 + 4.4
 add(impact(2.4), R0, 1.0, 0, 'fx'); add(crash(), R0, .8, 0, 'drums', .5); add(growl(1.6), R0, .9, 0, 'fx'); add(crowd(2.5), R0, .5, 0, 'fx')
-synthwave(R0, T['cheat'] - .05, 132, 1.0, 1.0)
+synthwave(R0, T['cheat'] - .05, 132, 1.0, 1.0, chase=True)
 for k, m in enumerate((72, 76, 79, 84, 88, 91)): add(ui_beep(m, .07), R0 + 1.2 + k * .06, .55, 0, 'fx')   # KINGMODE
 
 # ---- cheat code + player 2 ----
 C = T['cheat']
 add(lp(noise(2.4), 500) * .2, C, .5, 0, 'fx')
-add(strings([57, 64, 69], 2.4, 1200), C, .45, 0, 'music', .5)
+add(strings([60, 67, 72], 2.4, 1200), C, .45, 0, 'music', .5)
 for k in range(5): add(key_click() * 1.5, C + .3 + k * .3, .9, 0, 'fx'); add(ui_beep(84, .05), C + .3 + k * .3, .3, 0, 'fx')
 for k, m in enumerate((79, 84, 88)): add(ui_beep(m, .12), C + 2.0 + k * .1, .6, 0, 'fx')
-add(impact(1.6), C + 2.4, .8, 0, 'fx'); add(bell(91, 2.0), C + 2.45, .6, .3, 'fx'); add(choir([64, 69, 72], 2.0), C + 2.4, .6, 0, 'music', .5)
+add(impact(1.6), C + 2.4, .8, 0, 'fx'); add(bell(91, 2.0), C + 2.45, .6, .3, 'fx'); add(choir([67, 72, 75], 2.0), C + 2.4, .6, 0, 'music', .5)
 synthwave(C + 2.4, T['fin'] - .05, 120, .95, 1.0)
 
 # ---- final mission: last ball, slow-mo, six, mission complete ----
 F = T['fin']
 add(whoosh(.4), F - .1, .5, -.3, 'fx'); add(ui_beep(81, .12), F + .1, .4, 0, 'fx')
-add(strings([45, 52, 57, 60], 2.0, 1200), F, .7, 0, 'music', .5)
+add(strings([48, 55, 60, 63], 2.0, 1200), F, .7, 0, 'music', .5)
 for k in range(4): add(heartbeat(), F + .2 + k * .45, .8, 0, 'drums')
 add(lp(reverse_swell(.8), 5000), F + 1.2, .6, 0, 'fx')
 add(lp(bat_crack(), 6000), F + 2.0, .5, 0, 'fx'); add(impact(2.4), F + 2.0, .75, 0, 'fx'); add(crowd(4.5), F + 2.05, .6, 0, 'fx')
 add(whoosh(.6), F + 2.1, .8, .5, 'fx')
 synthwave(F + 2.6, T['pause'] + 4.0, 120, 1.0, 1.0)
-add(crash(), F + 2.6, .8, 0, 'drums', .5); add(choir([57, 64, 69, 72], 2.5), F + 2.6, .7, 0, 'music', .5)
-for k, m in enumerate((72, 76, 79, 84)): add(brass([m, m - 12], .3 if k < 3 else 1.0), F + 3.4 + k * .14, .55, 0, 'music')   # mission complete fanfare
+add(crash(), F + 2.6, .8, 0, 'drums', .5); add(choir([60, 67, 72, 75], 2.5), F + 2.6, .7, 0, 'music', .5)
+for k, m in enumerate((75, 79, 82, 87)): add(brass([m, m - 12], .3 if k < 3 else 1.0), F + 3.4 + k * .14, .55, 0, 'music')   # mission complete fanfare
 for k in range(14): add(ui_beep(96, .03), F + 3.7 + k * .075, .25, .4, 'fx')                                             # aura counter
 
 # ---- pause menu ----
@@ -303,7 +363,7 @@ P = T['pause']
 add(whoosh(.35)[::-1], P - .3, .5, 0, 'fx'); add(ui_beep(74, .15), P, .7, 0, 'fx')
 add(ui_beep(81, .06), P + .9, .6, 0, 'fx'); add(ui_beep(81, .06), P + 1.5, .6, 0, 'fx')
 add(ui_beep(88, .1), P + 2.1, .8, 0, 'fx'); add(key_click() * 2, P + 2.1, .8, 0, 'fx'); add(bell(91, 2.2), P + 2.15, .8, .3, 'fx')
-for k, m in enumerate((76, 81, 84, 88)): add(pluck(m, .5, 3000), P + 2.3 + k * .12, .5, -.3 + .2 * k, 'music')
+add(whistle([(0, 84, .5), (.5, 82, .5), (1, 79, 2)], 60 / 92), P + 2.3, .5, .15, 'music', .3)
 
 # ============================ MIX ============================
 t_all = np.arange(N) / SR

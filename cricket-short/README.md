@@ -260,7 +260,7 @@ Score (`audio_1817.py`): one melody played three ways: rock guitar (2016), solo 
 
 # Episode 11: "KING'S CITY 18" (open-world game parody)
 
-41s. Kohli as the hero of an original open-world crime-game parody. The title, HUD, city and synthwave score are all our own, with no game or league assets.
+41s. Kohli as the hero of an original open-world crime-game parody. The title, HUD, city and score are all our own, with no game or league assets. The score is an original West Coast hip-hop theme: swung beat, sliding 808s, Rhodes chords and a whistle-synth lead.
 
 | Time | Beat |
 |---|---|
@@ -275,5 +275,5 @@ Score (`audio_1817.py`): one melody played three ways: rock guitar (2016), solo 
 ```bash
 ./build_kingscity.sh   # -> out/kings_city_18_short.mp4
 ```
-This episode also upgrades Kohli's head in `lib.js`: almond eyes with iris gradients and lashes, tapered brows,
+This episode also upgrades Kohli's head in `lib.js`: almond eyes with iris gradients and a clean lid line (no lash flick), tapered brows,
 a strand-textured beard and hair, nose and lip shading. Every episode that uses `KOHLI` gets the new look.

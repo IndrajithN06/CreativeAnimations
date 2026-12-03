@@ -90,7 +90,7 @@ function kohliEye(ex, side, lk, squint, iy) {      // almond eye, brown iris wit
   o += `<g clip-path="url(#ke${side > 0 ? 'r' : 'l'}${Math.round(squint * 10)})"><circle cx="${f(ex + lk)}" cy="${iy}" r="11.5" fill="url(#kIris) #5a3420"/><circle cx="${f(ex + lk)}" cy="${iy}" r="5.6" fill="#120806"/>
     <circle cx="${f(ex + lk + 4)}" cy="${iy - 4}" r="3.2" fill="#fff"/><circle cx="${f(ex + lk - 3)}" cy="${iy + 4}" r="1.4" fill="#fff" opacity=".8"/>
     <path d="M${ex - 26},${f(top + 6)} Q${ex},${f(top - 4)} ${ex + 26},${f(top + 6)}" fill="none" stroke="#000" stroke-width="7" opacity=".14"/></g>`;
-  o += `<path d="M${ex - 26},-739 Q${ex},${f(top - 1)} ${ex + 26},-739" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/><path d="M${ex + side * 25},-740 L${ex + side * 32},-747" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  o += `<path d="M${ex - 26},-739 Q${ex},${f(top - 1)} ${ex + 26},-739" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`;
   o += `<path d="M${ex - 16},${f(bot + 2)} Q${ex},${f(bot + 6)} ${ex + 16},${f(bot + 2)}" fill="none" stroke="#7a4a36" stroke-width="2" opacity=".4"/>`;
   return o;
 }
