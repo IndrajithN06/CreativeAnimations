@@ -153,7 +153,6 @@ function kohliHead(p, s, skin) {
   o += `<path d="M-6,-748 L-16,-694 Q-14,-680 0,-682 Q12,-680 16,-692" fill="${skin}" stroke="${INK}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
   o += `<path d="M2,-746 L-4,-712" stroke="#fff" stroke-width="4" opacity=".35" stroke-linecap="round"/>`;
   o += `<path d="M-11,-689 Q-6,-684 -2,-689 M4,-689 Q8,-684 13,-689" stroke="${INK}" stroke-width="3" fill="none"/>`;
-  if (p.hardik) o += `<path d="M-16,-694 Q-26,-688 -18,-680 M16,-694 Q26,-688 18,-680" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`;
   // eyes + brows
   [-1, 1].forEach(side => {
     const ex = side * 38;
