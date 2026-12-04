@@ -121,9 +121,46 @@ function dp() {
   return o;
 }
 
+/* v2 banner: matches the v2 profile picture (night-stadium red/purple, gold rays, crowned Kohli DP) */
+function banner2() {
+  const W = 2560, H = 1440;
+  let o = `<defs><radialGradient id="b2Bg" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".4" stop-color="#a3123a"/><stop offset="1" stop-color="#14052a"/></radialGradient>
+    <radialGradient id="b2Glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd84a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="b2Crowd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f3a"/><stop offset="1" stop-color="#0c0418"/></linearGradient></defs>`;
+  o += `<rect width="${W}" height="${H}" fill="url(#b2Bg)"/>`;
+  for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18, b = a + Math.PI / 36;
+    o += `<path d="M1280,720 L${1280 + Math.cos(a) * 3000},${720 + Math.sin(a) * 3000} L${1280 + Math.cos(b) * 3000},${720 + Math.sin(b) * 3000} Z" fill="#ffcc33" opacity=".09"/>`; }
+  o += `<ellipse cx="1280" cy="720" rx="1000" ry="520" fill="url(#b2Glow)" opacity=".6"/>`;
+  const r = rng(21);
+  for (let i = 0; i < 180; i++) o += `<circle cx="${f(r() * W)}" cy="${f(r() * 560)}" r="${f(1.5 + r() * 3.5)}" fill="#fff" opacity="${f(.25 + r() * .6)}"/>`;
+  [[200, 120], [2360, 120]].forEach(([x, y]) => {
+    o += `<ellipse cx="${x}" cy="${y + 60}" rx="460" ry="300" fill="url(#spot)"/>`;
+    o += `<rect x="${x - 120}" y="${y}" width="240" height="120" rx="14" fill="#2c2448" stroke="${INK}" stroke-width="7"/>`;
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) o += `<circle cx="${x - 84 + a * 56}" cy="${y + 32 + b * 56}" r="20" fill="#fffbe0"/>`; });
+  // crowd silhouettes with phone lights
+  o += `<path d="M0,1130 ${Array.from({ length: 65 }, (_, i) => `Q${i * 40 + 20},${1080 - (i % 3) * 14} ${i * 40 + 40},1130`).join(' ')} L${W},${H} L0,${H} Z" fill="url(#b2Crowd)"/>`;
+  for (let i = 0; i < 90; i++) o += `<circle cx="${f(r() * W)}" cy="${f(1150 + r() * 260)}" r="${f(2 + r() * 3)}" fill="${['#ffe14d', '#fff', '#ff5fa2'][i % 3]}" opacity="${f(.4 + r() * .5)}"/>`;
+  // gold confetti
+  for (let i = 0; i < 90; i++) { const x = r() * W, y = r() * H;
+    o += `<rect x="${f(x)}" y="${f(y)}" width="14" height="26" fill="${['#ffd21f', '#ff3b30', '#fff', '#ffb000'][i % 4]}" opacity=".75" transform="rotate(${f(r() * 360)} ${f(x + 7)} ${f(y + 13)})"/>`; }
+  // safe area (1546 x 423 centred): new DP + title + tagline
+  o += `<g transform="translate(570,522) scale(.49)">${dp()}</g>`;
+  o += `<text x="1000" y="735" font-family="Inter" font-weight="900" font-size="128" fill="#fff" stroke="${INK}" stroke-width="24" stroke-linejoin="round" paint-order="stroke" letter-spacing="-2">Cric<tspan fill="#ffe14d">Anime</tspan><tspan fill="#ff4d5e">Buzz</tspan></text>`;
+  o += `<g transform="translate(1005,785)"><rect x="0" y="0" width="1010" height="88" rx="44" fill="#e0001b" stroke="${INK}" stroke-width="8"/><rect x="12" y="8" width="986" height="30" rx="15" fill="#fff" opacity=".16"/>
+        <text x="505" y="60" font-family="Inter" font-weight="900" font-size="40" text-anchor="middle" fill="#fff" letter-spacing="2">FUNNY CRICKET CARTOONS &amp; PARODIES</text></g>`;
+  // the cast on the outer edges (desktop / TV)
+  const GTAGAYLE = { ...GAYLE, thug: true, chain: false, jersey: '#14a89a', jersey2: '#0e7a70', num: '' };
+  o += player(DHONI, { x: 180, y: 1520, scale: .92, pose: 'chai', expr: 'sleepy', mouth: 'smile', look: 1, t: .3 });
+  o += player(ROHIT_IND, { x: 410, y: 1540, scale: .9, pose: 'clap', expr: 'happy', mouth: 'grin', look: 1, t: .3 });
+  o += player(ABD, { x: 2140, y: 1540, scale: .9, pose: 'thumb', mouth: 'grin', look: -1, t: .3 });
+  o += player(GTAGAYLE, { x: 2390, y: 1520, scale: .95, pose: 'flex', expr: 'smug', mouth: 'grin', look: -1, t: .3 });
+  o += bolt(2470, 360, 1.1, 15) + bolt(90, 420, 1.0, -15);
+  return o;
+}
+
 const mode = new URLSearchParams(location.search).get('mode') || 'logo';
 const svg = document.getElementById('stage');
-if (mode === 'banner') { svg.setAttribute('width', 2560); svg.setAttribute('height', 1440); svg.setAttribute('viewBox', '0 0 2560 1440'); svg.innerHTML = DEFS + banner(); }
+if (mode === 'banner' || mode === 'banner2') { svg.setAttribute('width', 2560); svg.setAttribute('height', 1440); svg.setAttribute('viewBox', '0 0 2560 1440'); svg.innerHTML = DEFS + (mode === 'banner2' ? banner2() : banner()); }
 else { svg.setAttribute('width', 800); svg.setAttribute('height', 800); svg.setAttribute('viewBox', '0 0 800 800'); svg.innerHTML = DEFS + (mode === 'dp' ? dp() : logo(mode === 'logo')); }
 </script>
 </body>
