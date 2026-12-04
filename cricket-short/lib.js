@@ -195,13 +195,20 @@ function kohliHead(p, s, skin) {
     }
   });
   if (p.hardik) {                             // Hardik: short textured crop, high skin fade, sharp line-up, diamond stud
-    const top = 'M-90,-800 Q-96,-842 -82,-870 Q-54,-912 4,-916 Q62,-914 84,-878 Q98,-844 90,-800 Q84,-824 70,-834 Q30,-848 -14,-846 Q-58,-844 -76,-828 Q-86,-816 -90,-800 Z';
+    let top = 'M-90,-800 Q-96,-836 -88,-858';     // spiky textured crop: tufts flicking up and forward
+    const tufts = [[-88, -858], [-74, -890, -94, -884], [-58, -900, -64, -914], [-38, -914, -48, -930], [-18, -920, -24, -940], [4, -924, -2, -944], [26, -920, 22, -942], [46, -912, 46, -934], [64, -900, 68, -920], [80, -882, 86, -898], [90, -850, 96, -866]];
+    tufts.slice(1).forEach(tp => { top += tp.length === 4 ? ` Q${tp[2]},${tp[3]} ${tp[0]},${tp[1]}` : ` L${tp[0]},${tp[1]}`; });
+    top += ' Q98,-830 90,-800 Q84,-824 70,-834 Q30,-848 -14,-846 Q-58,-844 -76,-828 Q-86,-816 -90,-800 Z';
     o += `<path d="M-92,-800 Q-94,-760 -90,-736 L-84,-736 Q-84,-776 -80,-818 Z M92,-800 Q94,-760 90,-736 L84,-736 Q84,-776 80,-818 Z" fill="${hc}" opacity=".22"/>`;
     o += `<path d="M-91,-818 Q-92,-790 -90,-772 L-82,-772 Q-82,-796 -80,-824 Z M91,-818 Q92,-790 90,-772 L82,-772 Q82,-796 80,-824 Z" fill="${hc}" opacity=".45"/>`;
-    o += `<path d="${top}" fill="url(#kHair) ${hc}" ${OL}/>`;
+    const tc = p.topColor || hc;
+    o += `<linearGradient id="hTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixHex(tc, '#ffffff', .5)}"/><stop offset=".7" stop-color="${tc}"/><stop offset="1" stop-color="${mixHex(tc, '#6a6258', .45)}"/></linearGradient>`;
+    o += `<path d="${top}" fill="url(#hTop)" ${OL}/>`;
     o += `<clipPath id="hHairClip"><path d="${top}"/></clipPath><g clip-path="url(#hHairClip)">`;
-    o += `<path d="M-60,-872 Q-30,-904 10,-908 M-40,-860 Q-6,-892 40,-902 M-74,-846 Q-56,-880 -22,-896 M20,-856 Q46,-886 78,-878 M-10,-852 Q20,-890 62,-898 M50,-848 Q66,-868 84,-862" fill="none" stroke="#56443a" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
-    o += `<path d="M-40,-896 Q0,-914 46,-904" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".2"/></g>`;
+    o += `<path d="M-60,-872 Q-30,-904 10,-908 M-40,-860 Q-6,-892 40,-902 M-74,-846 Q-56,-880 -22,-896 M20,-856 Q46,-886 78,-878 M-10,-852 Q20,-890 62,-898 M50,-848 Q66,-868 84,-862" fill="none" stroke="${p.topColor ? '#9c968c' : '#56443a'}" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+    o += `<path d="M-40,-896 Q0,-914 46,-904" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="${p.topColor ? .6 : .2}"/>`;
+    if (p.topColor) o += `<path d="M-92,-820 Q-80,-846 -40,-856 Q0,-862 40,-856 Q80,-846 92,-820" fill="none" stroke="#4a3f36" stroke-width="20" opacity=".5"/>`;
+    o += `</g>`;
     o += `<path d="${top}" fill="none" ${OL}/>`;
     o += `<path d="M-76,-830 Q-60,-846 -30,-848" fill="none" stroke="#000" stroke-width="3" opacity=".5"/>`;   // crisp front line-up
     o += `<path d="M104,-706 l7,7 l-7,7 l-7,-7 Z" fill="#e8f6ff" stroke="${INK}" stroke-width="2.5"/><circle cx="102" cy="-702" r="2" fill="#fff"/>`;   // stud
@@ -1011,7 +1018,7 @@ function player(p, s) {
 
 /* ---------- cast ---------- */
 const KOHLI = { kohli: true, skin: '#dba57c', hairStyle: 'undercut', hairColor: '#1a1210', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 18, headW: 1.02, chin: 10, beard: true, moustache: true };
-const HARDIK = { kohli: true, hardik: true, skin: '#ae7650', hairStyle: 'undercut', hairColor: '#141010', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 33, headW: 1.06, chin: 4, beard: true, moustache: true };
+const HARDIK = { kohli: true, hardik: true, skin: '#ae7650', hairStyle: 'undercut', hairColor: '#141010', topColor: '#e6e2da', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 33, headW: 1.06, chin: 4, beard: true, moustache: true };
 const DHONI = { dhoni: true, skin: '#c48a5c', hairStyle: 'shaggy', hairColor: '#4a2f1c', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 7, headW: 1.06, chin: 6, beard: 'stubble', moustache: true };
 const DHONI_KEEPER = { ...DHONI, keeper: true, pads: true };
 const DHONI_BAT = { ...DHONI, pads: true };
