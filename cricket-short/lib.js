@@ -968,8 +968,20 @@ function player(p, s) {
   // head
   const w = p.headW || 1, chin = (p.chin || 0) + (s.mouth === 'roar' ? 55 * (s.open == null ? 1 : s.open) : 0);
   o += `<g transform="translate(${f(s.headX || 0)},0)">`;
+  if (s.back && p.hardik) {             // back of Hardik's head: skin fade up from the nape, bleached crop on top, ears, neck crease
+    const hp_ = headPath(w, 0), sk = skin, dk = mixHex(skin, '#3a1a10', .35);
+    o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${sk}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${sk}" ${OL}/>`;
+    o += `<path d="M-40,-640 Q-42,-600 -46,-568 L46,-568 Q42,-600 40,-640 Z" fill="${sk}" ${OL}/><path d="M-24,-596 Q0,-586 24,-596" fill="none" stroke="${dk}" stroke-width="4" opacity=".6"/>`;
+    o += `<linearGradient id="hFadeBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1814" stop-opacity=".95"/><stop offset=".45" stop-color="#2a2018" stop-opacity=".75"/><stop offset=".8" stop-color="#2a2018" stop-opacity=".18"/><stop offset="1" stop-color="#2a2018" stop-opacity="0"/></linearGradient>`;
+    o += `<path d="${hp_}" fill="${sk}" ${OL}/><path d="${hp_}" fill="url(#hFadeBack)"/>`;
+    o += `<path d="M-62,-618 Q0,-596 62,-618" fill="none" stroke="#2a2018" stroke-width="3" opacity=".45"/>`;      // nape line-up
+    o += `<path d="M-84,-700 Q-70,-660 -50,-640 M84,-700 Q70,-660 50,-640" fill="none" stroke="${dk}" stroke-width="4" opacity=".35"/>`;
+    const tc = p.topColor || '#ddd';
+    o += `<path d="M-98,-800 Q-108,-900 -40,-922 Q-20,-940 0,-926 Q20,-942 42,-922 Q108,-900 98,-800 Q60,-828 0,-832 Q-60,-828 -98,-800 Z" fill="${tc}" ${OL}/>`;
+    o += `<path d="M-70,-860 Q-30,-890 20,-886 M-50,-832 Q0,-858 60,-846 M-80,-820 Q-60,-846 -30,-856 M30,-900 Q60,-890 84,-860" fill="none" stroke="#9c968c" stroke-width="5" stroke-linecap="round"/>`;
+    o += `<path d="M-50,-900 Q0,-920 50,-906" fill="none" stroke="#fff" stroke-width="7" opacity=".5" stroke-linecap="round"/>`;
+  } else
   if (s.back) o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><path d="${headPath(w, 0)}" fill="${p.backHair || p.hairColor}" ${OL}/><path d="M-60,-880 Q0,-900 60,-880" fill="none" stroke="#ffffff30" stroke-width="8" stroke-linecap="round"/>`;
-  if (s.back && p.topColor) o += `<path d="M-92,-800 Q-100,-900 0,-918 Q100,-900 92,-800 Q60,-822 0,-826 Q-60,-822 -92,-800 Z" fill="${p.topColor}" ${OL}/><path d="M-60,-880 Q-20,-900 30,-896 M-40,-850 Q10,-872 60,-860" fill="none" stroke="#9c968c" stroke-width="5" stroke-linecap="round"/>`;
   else if (p.hardik) o += `<g transform="translate(0,-590) scale(1.04,.95) translate(0,590)">${kohliHead(p, s, skin)}</g>`;
   else if (p.kohli) o += kohliHead(p, s, skin);
   else if (p.dhoni) o += dhoniHead(p, s, skin);

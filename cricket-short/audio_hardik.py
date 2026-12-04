@@ -323,6 +323,7 @@ def trap(start, end, bpm=140, vol=1.0):          # half-time trap: 808, snappy s
         beat += 1; t0 += b
 
 # ---- 0: the boos (hook) ----
+for k in range(3): add(chime(76 + k * 4, .4) * .6, .5 + k * .06, .35, .3, 'fx')        # teaser pill pops in
 add(impact(1.6), 0.0, .9, 0, 'fx')
 add(boo_crowd(4.6), 0.0, 1.0, -.2, 'fx', .6); add(boo_crowd(4.6, 18), .05, .8, .3, 'fx', .6)
 add(crowd(5.0) * .4, 0.0, .5, 0, 'fx')
@@ -375,6 +376,8 @@ Cg = T['caught']
 add(impact(2.0), Cg, 1.0, 0, 'fx'); add(crash(), Cg, .8, 0, 'drums', .5); add(crowd(1.0) * 1.3, Cg, .9, 0, 'fx')
 add(brass([62, 69, 74], .6), Cg, .6, 0, 'music')
 # ---- 17: the win: tears + the crowd flips ----
+for k in range(10): add(chime(79 + k, .25), T['win'] + k * .15, .22, (-1) ** k * .3, 'fx')   # LOVE meter filling up
+add(chime(98, 1.0), T['win'] + 1.6, .4, 0, 'fx')
 W = T['win']
 add(crowd(5.0) * 1.2, W, .8, 0, 'fx', .5)
 chords = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61]]

@@ -297,7 +297,7 @@ a strand-textured beard and hair, nose and lip shading. Every episode that uses 
 
 | Time | Beat |
 |---|---|
-| 0–2.2s | Hook: "BOOOO!!!" with BOO bubbles raining on Hardik and bouncing off his hair |
+| 0–2.2s | Hook: "BOOOO!!!" with BOO bubbles raining on Hardik; "wait for the hair check..." teaser; a BOO METER at the top that flips to a LOVE METER at the win |
 | 2.2–5s | "April 2024. Hardik's response?" Shades drop on, boos bounce away |
 | 5–9s | TRAINING ARC: gym flex, bowling at one stump, slow-motion hair flip |
 | 9–11s | World Cup final, 16 needed off 6: eye close-up, ball in hand, heartbeat |
