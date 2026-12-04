@@ -971,6 +971,7 @@ function player(p, s) {
   const w = p.headW || 1, chin = (p.chin || 0) + (s.mouth === 'roar' ? 55 * (s.open == null ? 1 : s.open) : 0);
   o += `<g transform="translate(${f(s.headX || 0)},0)">`;
   if (s.back) o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><path d="${headPath(w, 0)}" fill="${p.backHair || p.hairColor}" ${OL}/><path d="M-60,-880 Q0,-900 60,-880" fill="none" stroke="#ffffff30" stroke-width="8" stroke-linecap="round"/>`;
+  if (s.back && p.topColor) o += `<path d="M-92,-800 Q-100,-900 0,-918 Q100,-900 92,-800 Q60,-822 0,-826 Q-60,-822 -92,-800 Z" fill="${p.topColor}" ${OL}/><path d="M-60,-880 Q-20,-900 30,-896 M-40,-850 Q10,-872 60,-860" fill="none" stroke="#9c968c" stroke-width="5" stroke-linecap="round"/>`;
   else if (p.hardik) o += `<g transform="translate(0,-590) scale(1.04,.95) translate(0,590)">${kohliHead(p, s, skin)}</g>`;
   else if (p.kohli) o += kohliHead(p, s, skin);
   else if (p.dhoni) o += dhoniHead(p, s, skin);

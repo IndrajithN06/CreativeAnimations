@@ -288,3 +288,27 @@ Score (`audio_1817.py`): one melody played three ways: rock guitar (2016), solo 
 ```
 This episode also upgrades Kohli's head in `lib.js`: almond eyes with iris gradients and a clean lid line (no lash flick), tapered brows,
 a strand-textured beard and hair, nose and lip shading. Every episode that uses `KOHLI` gets the new look.
+
+---
+
+# Episode 12: "BOOED → BELOVED" (Hardik's comeback arc)
+
+28s, made under the new rules: the hook lands in the first second.
+
+| Time | Beat |
+|---|---|
+| 0–2.2s | Hook: "BOOOO!!!" with BOO bubbles raining on Hardik and bouncing off his hair |
+| 2.2–5s | "April 2024. Hardik's response?" Shades drop on, boos bounce away |
+| 5–9s | TRAINING ARC: gym flex, bowling at one stump, slow-motion hair flip |
+| 9–11s | World Cup final, 16 needed off 6: eye close-up, ball in hand, heartbeat |
+| 11–13s | Right-arm delivery from behind, the batter lofts it towards long-off |
+| 13–17s | Surya on the rope: catch, toss up over the rope, step back in, catch. CAUGHT!!! |
+| 17–22s | Hardik on his knees in tears; the BOO bubbles flip into hearts; "HARDIK! HARDIK!" |
+| 22–26s | Selfie hair check: "Hair status: PERFECT ✓" |
+| 26–28s | BOOED (crossed out) → BELOVED, subscribe |
+
+```bash
+./build_hardik.sh   # -> out/booed_to_beloved_short.mp4
+```
+`HARDIK` in `lib.js`: bleached textured crop with a dark skin fade, a trimmed beard on the jaw, an ear stud,
+sleeve tattoos on both forearms, a paw-print neck tattoo and a chunky watch. Generic India-style kit, #33.
