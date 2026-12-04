@@ -362,9 +362,13 @@ Cc = T['catch']
 for k in range(12): add(strings([50 + (k % 4 == 3) * 2, 57], .22, 2500) * .8, Cc + k * .25, .45, (-1) ** k * .3, 'music')
 for k in range(12): add(kick(.6), Cc + k * .25, .25, 0, 'drums')
 add(crowd(3.4) * 1.1, Cc, .8, 0, 'fx')
-add(thud(), Cc + 1.0, .9, .3, 'fx'); add(pop() * .4, Cc + 1.0, .4, .3, 'fx')
-add(whoosh(.5), Cc + 1.25, .6, .3, 'fx')
+add(whoosh(.4), Cc + .72, .6, 0, 'fx')                                   # the leap
+add(thud(), Cc + .95, .9, .3, 'fx'); add(pop() * .4, Cc + .95, .4, .3, 'fx')
+add(thud() * .6, Cc + 1.08, .6, .3, 'fx')                                # lands inside
+add(whoosh(.3), Cc + 1.18, .5, .2, 'fx')                                 # toss
+add(whoosh(.4), Cc + 1.25, .6, .4, 'fx'); add(thud() * .6, Cc + 1.55, .6, .5, 'fx')   # jump out, land
 add(riser(1.0, 1.0), Cc + 1.45, .6, 0, 'fx')
+add(whoosh(.4), Cc + 1.9, .6, -.2, 'fx'); add(thud() * .6, Cc + 2.22, .6, 0, 'fx')    # jump back in
 add(thud(), Cc + 2.45, 1.0, 0, 'fx')
 # ---- 16.2: CAUGHT ----
 Cg = T['caught']

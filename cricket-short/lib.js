@@ -170,8 +170,6 @@ function kohliHead(p, s, skin) {
       o += `<path d="M${ex - 22},-748 L${ex + 4 * side},-738 L${ex - 22},-728" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="${side > 0 ? `scale(-1,1) translate(${-2 * ex},0)` : ''}"/>`;
       o += `<path d="M${ex + side * 30},-770 L${ex - side * 22},-794" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
       const tt = s.t || 0;
-      // wet streak running down the cheek
-      o += `<path d="M${ex - side * 4},-726 Q${ex + side * 6},-690 ${ex - side * 2},-650" fill="none" stroke="#9fe0ff" stroke-width="9" stroke-linecap="round" opacity=".85"/>`;
       // teardrops arcing out of the eyes: round end leads, pointed tail trails behind
       for (let i = 0; i < 6; i++) { const ph = (tt * 2.2 + i / 6) % 1;
         const x = ex + side * (24 + ph * 190), y = -738 - Math.sin(ph * Math.PI) * 90 + ph * 140;
@@ -963,8 +961,8 @@ function player(p, s) {
   if (p.chain) o += `<path d="M-40,-574 Q0,-470 40,-574" fill="none" stroke="#e6b422" stroke-width="9" stroke-dasharray="10 4"/><circle cx="0" cy="-512" r="14" fill="#ffd84a" ${OL}/>`;
   if (p.hardik && !s.back) {
     const paw = (x, y, sc) => `<g transform="translate(${x},${y}) scale(${sc})" fill="#2a2232" opacity=".7"><ellipse cx="0" cy="3" rx="5" ry="4"/><circle cx="-5" cy="-4" r="2"/><circle cx="-1.5" cy="-6.5" r="2"/><circle cx="2.5" cy="-6.5" r="2"/><circle cx="6" cy="-4" r="2"/></g>`;
-    o += `<path d="M-58,-640 Q-64,-600 -70,-568 L70,-568 Q64,-600 58,-640 Z" fill="${skin}" ${OL}/><path d="M30,-600 Q48,-596 62,-572" fill="none" stroke="${mixHex(skin, '#3a1a10', .35)}" stroke-width="5" opacity=".5"/>`;
-    o += paw(50, -592, 1.15) + paw(58, -576, 1) + `<path d="M44,-610 l2,4 l4,0 l-3,3 l1,4 l-4,-2 l-4,2 l1,-4 l-3,-3 l4,0 Z" fill="#2a2232" opacity=".65"/>`;
+    o += `<path d="M-40,-640 Q-42,-600 -46,-568 L46,-568 Q42,-600 40,-640 Z" fill="${skin}" ${OL}/>`;
+    o += paw(30, -590, .95) + paw(36, -576, .8) + `<path d="M26,-606 l2,4 l4,0 l-3,3 l1,4 l-4,-2 l-4,2 l1,-4 l-3,-3 l4,0 Z" fill="#2a2232" opacity=".65"/>`;
   }
   o += front;
   // head

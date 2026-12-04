@@ -172,29 +172,40 @@ function sCatch(t) {
   o += `<rect y="1220" width="1080" height="120" fill="#1a56c4"/><rect y="1340" width="1080" height="580" fill="url(#grassNight)"/>`;
   o += cap(540, 380, 'SURYA ON THE ROPE', 60, '#ffcc33', prog(lt, 0, .3));
   [[120], [960]].forEach(([x]) => { o += `<ellipse cx="${x}" cy="330" rx="240" ry="170" fill="url(#lightGlow)"/><rect x="${x - 70}" y="290" width="140" height="80" rx="8" fill="#38425f" stroke="${INK}" stroke-width="5"/>`; });
-  const ropeX = 760;
-  o += `<path d="M${ropeX},1340 Q${ropeX - 30},1600 ${ropeX - 60},1920" fill="none" stroke="#fff" stroke-width="18"/><path d="M${ropeX},1340 Q${ropeX - 30},1600 ${ropeX - 60},1920" fill="none" stroke="#ff2e5a" stroke-width="8" stroke-dasharray="30 30"/>`;
+  const ropeX = 790;
+  o += `<path d="M${ropeX},1340 Q${ropeX - 10},1600 ${ropeX - 25},1920" fill="none" stroke="#fff" stroke-width="18"/><path d="M${ropeX},1340 Q${ropeX - 10},1600 ${ropeX - 25},1920" fill="none" stroke="#ff2e5a" stroke-width="8" stroke-dasharray="30 30"/>`;
   // SKY: sprint in from the left, catch, toss up while stepping over the rope, step back, catch again
-  const C1 = 1.0, TOSS = 1.25, OUT = 1.45, BACK = 2.05, C2 = 2.45;
-  let sx, pose = 'rest', ext = .7;
-  if (lt < C1) sx = lerp(80, 640, easeOut(prog(lt, 0, C1)));
-  else if (lt < OUT) sx = lerp(640, 840, prog(lt, C1, OUT));
-  else if (lt < BACK) sx = 840 + Math.sin(prog(lt, OUT, BACK) * Math.PI) * 30;
-  else sx = lerp(860, 660, easeOut(prog(lt, BACK, C2)));
-  if (lt > C1 - .35 && lt < TOSS) pose = 'reach';
-  if (lt > C2 - .3) pose = 'reach';
-  const bob = Math.abs(Math.sin(lt * 14)) * (lt < C1 ? 16 : 6);
-  o += player(SKY, { x: sx, y: 1760 - bob, scale: .95, pose, expr: lt > C2 ? 'happy' : 'normal', mouth: lt > C2 ? 'roar' : 'o', open: .6, dir: 1, ext: 1, hand: 'open', look: 1, step: lt < C1 ? Math.abs(Math.sin(lt * 7)) : 0, t });
+  // real sequence: leaping catch inside the rope, ball tossed up before he crosses, jump out, jump back in, catch again
+  const RUN = .75, C1 = .95, LAND = 1.08, TOSS = 1.18, J1 = 1.25, OUT = 1.55, J2 = 1.9, IN = 2.22, C2 = 2.45;
+  const arc = (a, b) => Math.sin(Math.PI * prog(lt, a, b));
+  let sx, air = 0, pose = 'rest';
+  if (lt < RUN) sx = lerp(60, 500, prog(lt, 0, RUN));
+  else if (lt < LAND) { sx = lerp(500, 600, prog(lt, RUN, LAND)); air = arc(RUN, LAND) * 170; }      // the leap
+  else if (lt < J1) sx = 600 + prog(lt, LAND, J1) * 15;                                                    // lands inside, momentum
+  else if (lt < OUT) { sx = lerp(615, 930, prog(lt, J1, OUT)); air = arc(J1, OUT) * 150; }                 // jumps OVER the rope
+  else if (lt < J2) sx = 930;                                                                              // outside, not touching the ball
+  else if (lt < IN) { sx = lerp(930, 600, prog(lt, J2, IN)); air = arc(J2, IN) * 150; }                    // jumps back in
+  else sx = 600;
+  if ((lt > RUN - .1 && lt < TOSS) || lt > C2 - .3) pose = 'reach';
+  const bob = lt < RUN ? Math.abs(Math.sin(lt * 14)) * 16 : 0;
+  const gy = 1760;
+  // dust puffs at take-off and landing
+  [[RUN, 500], [LAND, 600], [J1, 615], [OUT, 930], [J2, 930], [IN, 600]].forEach(([tt, x]) => { const k = prog(lt, tt, tt + .3);
+    if (k > 0 && k < 1) for (let i = -1; i <= 1; i += 2) o += `<circle cx="${f(x + i * (30 + k * 60))}" cy="${f(gy - 10 - k * 20)}" r="${f(14 + k * 20)}" fill="#cfe8c0" opacity="${f((1 - k) * .7)}"/>`; });
+  if (air > 5) o += `<ellipse cx="${f(sx)}" cy="${gy}" rx="${f(90 - air * .25)}" ry="14" fill="#000" opacity=".25"/>`;
+  o += player(SKY, { x: sx, y: gy - bob - air, scale: .95, pose, expr: lt > C2 ? 'happy' : 'normal', mouth: lt > C2 ? 'roar' : 'o', open: .6, dir: 1, ext: 1, hand: 'open', look: 1, step: lt < RUN ? Math.abs(Math.sin(lt * 7)) : 0, t });
   // the ball
-  const handY = 1760 - 520 * .95, HX = 290 * .95;
+  const HX = 290 * .95, HY = 520 * .95;
   let bx, by;
-  if (lt < C1) { const k = prog(lt, 0, C1); bx = lerp(1000, 640 + HX, k); by = lerp(-80, handY, k * k); }
-  else if (lt < TOSS) { bx = sx + HX; by = handY - (1760 - (1760 - Math.abs(Math.sin(lt * 14)) * 6)); }
-  else if (lt < C2) { const k = prog(lt, TOSS, C2); bx = lerp(840 + HX * .3, 660 + HX, k); by = handY - Math.sin(Math.PI * k) * 520; }
-  else { bx = sx + HX; by = handY; }
+  if (lt < C1) { const k = prog(lt, 0, C1); const hx = 500 + 100 * prog(C1, RUN, LAND) + HX, hy = gy - Math.sin(Math.PI * prog(C1, RUN, LAND)) * 170 - HY; bx = lerp(1020, hx, k); by = lerp(-80, hy, k * k); }
+  else if (lt < TOSS) { bx = sx + HX; by = gy - air - HY; }
+  else if (lt < C2) { const k = prog(lt, TOSS, C2); bx = lerp(615 + HX, 600 + HX, k); by = gy - HY - Math.sin(Math.PI * k) * 620; }
+  else { bx = sx + HX; by = gy - HY; }
   o += ball(bx, by, 24, lt * 1200);
-  if (lt > OUT && lt < BACK) o += cap(700, 560, 'OUT OF BOUNDS...', 56, '#ff6b6b', .95);
-  if (lt > BACK && lt < C2) o += cap(540, 560, '...AND BACK IN!', 62, '#3dff8a', .95);
+  if (lt > C1 - .05 && lt < C1 + .12) o += burst(bx, by, 70, 10, '#fff7b0');
+  if (lt > TOSS - .02 && lt < OUT) o += cap(540, 560, 'TOSS!', 70, '#fff', .95);
+  if (lt > OUT && lt < J2 + .1) o += cap(700, 560, 'OUT OF BOUNDS...', 56, '#ff6b6b', .95);
+  if (lt > J2 + .1 && lt < C2) o += cap(540, 560, '...AND BACK IN!', 62, '#3dff8a', .95);
   if (lt > C2 && lt < C2 + .15) o += burst(bx, by, 100, 12, '#fff7b0');
   return o + vignette();
 }
