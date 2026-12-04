@@ -202,8 +202,9 @@ function kohliHead(p, s, skin) {
     o += `<path d="M-92,-800 Q-94,-760 -90,-736 L-84,-736 Q-84,-776 -80,-818 Z M92,-800 Q94,-760 90,-736 L84,-736 Q84,-776 80,-818 Z" fill="${hc}" opacity=".22"/>`;
     o += `<path d="M-91,-818 Q-92,-790 -90,-772 L-82,-772 Q-82,-796 -80,-824 Z M91,-818 Q92,-790 90,-772 L82,-772 Q82,-796 80,-824 Z" fill="${hc}" opacity=".45"/>`;
     const tc = p.topColor || hc;
-    o += `<linearGradient id="hTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixHex(tc, '#ffffff', .5)}"/><stop offset=".7" stop-color="${tc}"/><stop offset="1" stop-color="${mixHex(tc, '#6a6258', .45)}"/></linearGradient>`;
-    o += `<path d="${top}" fill="url(#hTop)" ${OL}/>`;
+    const gid = 'hTop' + tc.replace('#', '');
+    o += `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixHex(tc, '#ffffff', .25)}"/><stop offset=".7" stop-color="${tc}"/><stop offset="1" stop-color="${mixHex(tc, '#6a6258', .45)}"/></linearGradient>`;
+    o += `<path d="${top}" fill="url(#${gid})" ${OL}/>`;
     o += `<clipPath id="hHairClip"><path d="${top}"/></clipPath><g clip-path="url(#hHairClip)">`;
     o += `<path d="M-60,-872 Q-30,-904 10,-908 M-40,-860 Q-6,-892 40,-902 M-74,-846 Q-56,-880 -22,-896 M20,-856 Q46,-886 78,-878 M-10,-852 Q20,-890 62,-898 M50,-848 Q66,-868 84,-862" fill="none" stroke="${p.topColor ? '#9c968c' : '#56443a'}" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
     o += `<path d="M-40,-896 Q0,-914 46,-904" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="${p.topColor ? .6 : .2}"/>`;
