@@ -116,8 +116,9 @@ function kohliHead(p, s, skin) {
   o += `<path d="M-91,-806 Q-92,-760 -88,-728 L-80,-728 Q-80,-770 -78,-812 Z" fill="${hc}" opacity=".4"/><path d="M91,-806 Q92,-760 88,-728 L80,-728 Q80,-770 78,-812 Z" fill="${hc}" opacity=".4"/>`;
   // beard: gradient, sharp cheek line, strand texture, stubble edge; none for young Kohli
   if (!p.young) {
+    const bd = p.hardik ? -6 : 0;            // Hardik keeps it shorter and boxed
     o += `<path d="M-90,-736 L-82,-736 Q-74,-690 -48,-668 Q-20,-676 0,-672 Q20,-676 48,-668 Q74,-690 82,-736 L90,-736
-          Q96,-680 84,-640 Q70,${-596 + ch} 30,${-574 + ch} Q0,${-560 + ch} -30,${-574 + ch} Q-70,${-596 + ch} -84,-640 Q-96,-680 -90,-736 Z" fill="url(#kBeard) ${hc}" ${OL}/>`;
+          Q96,-680 ${84 + bd * .2},-640 Q${70 + bd * .3},${-596 + ch + bd * .4} ${30 + bd * .6},${-574 + ch + bd} Q0,${-562 + ch + bd} ${-30 - bd * .6},${-574 + ch + bd} Q${-70 - bd * .3},${-596 + ch + bd * .4} ${-84 - bd * .2},-640 Q-96,-680 -90,-736 Z" fill="url(#kBeard) ${hc}" ${OL}/>`;
     const r = rng(7);
     for (let i = 0; i < 46; i++) {
       const u = r() * 2 - 1, x = u * 82, topY = -736 + (1 - Math.abs(u)) * 64 + (Math.abs(u) < .55 ? 4 : 0), botY = lerp(-640, -566 + ch, Math.pow(1 - Math.abs(u), 1.3));
@@ -139,7 +140,7 @@ function kohliHead(p, s, skin) {
   } else if (s.mouth === 'frown') {
     o += `<path d="M-28,-628 Q0,-648 28,-628" fill="none" stroke="#7a2a22" stroke-width="7" stroke-linecap="round"/>`;
   } else {
-    o += `<ellipse cx="0" cy="-632" rx="17" ry="6" fill="#b06258" opacity=".75"/>`;
+    o += `<ellipse cx="0" cy="-632" rx="${p.hardik ? 22 : 17}" ry="${p.hardik ? 9 : 6}" fill="${p.hardik ? '#8a4a3e' : '#b06258'}" opacity=".75"/>`;
     o += `<path d="M-26,-640 Q0,${s.mouth === 'tight' ? -646 : -636} 26,-640" fill="none" stroke="#6a221c" stroke-width="6" stroke-linecap="round"/>`;
   }
   // moustache (joined to beard) with strands
@@ -152,6 +153,7 @@ function kohliHead(p, s, skin) {
   o += `<path d="M-6,-748 L-16,-694 Q-14,-680 0,-682 Q12,-680 16,-692" fill="${skin}" stroke="${INK}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
   o += `<path d="M2,-746 L-4,-712" stroke="#fff" stroke-width="4" opacity=".35" stroke-linecap="round"/>`;
   o += `<path d="M-11,-689 Q-6,-684 -2,-689 M4,-689 Q8,-684 13,-689" stroke="${INK}" stroke-width="3" fill="none"/>`;
+  if (p.hardik) o += `<path d="M-16,-694 Q-26,-688 -18,-680 M16,-694 Q26,-688 18,-680" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`;
   // eyes + brows
   [-1, 1].forEach(side => {
     const ex = side * 38;
@@ -184,11 +186,27 @@ function kohliHead(p, s, skin) {
       o += big ? `<path d="M${ex - 26},-740 Q${ex},-772 ${ex + 26},-740 Q${ex},-718 ${ex - 26},-740 Z" fill="#fff" ${OL}/><circle cx="${ex}" cy="-742" r="5" fill="#2a170c"/>`
                : `<path d="M${ex - 22},-738 L${ex + 22},-738" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
       o += `<path d="M${ex - side * 28},${big ? -792 : -758} L${ex + side * 24},${big ? -786 : -748}" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
+    } else if (p.hardik) {
+      o += kohliEye(ex, side, clamp(s.look || 0, -1, 1) * 7, .22, -742);
+      o += kohliBrow(ex, side, -766, -770, 1, 19);
     } else {
       o += kohliEye(ex, side, clamp(s.look || 0, -1, 1) * 7, 0, -743);
       o += kohliBrow(ex, side, -768, -774, 4, 15);
     }
   });
+  if (p.hardik) {                             // Hardik: short textured crop, high skin fade, sharp line-up, diamond stud
+    const top = 'M-90,-800 Q-96,-842 -82,-870 Q-54,-912 4,-916 Q62,-914 84,-878 Q98,-844 90,-800 Q84,-824 70,-834 Q30,-848 -14,-846 Q-58,-844 -76,-828 Q-86,-816 -90,-800 Z';
+    o += `<path d="M-92,-800 Q-94,-760 -90,-736 L-84,-736 Q-84,-776 -80,-818 Z M92,-800 Q94,-760 90,-736 L84,-736 Q84,-776 80,-818 Z" fill="${hc}" opacity=".22"/>`;
+    o += `<path d="M-91,-818 Q-92,-790 -90,-772 L-82,-772 Q-82,-796 -80,-824 Z M91,-818 Q92,-790 90,-772 L82,-772 Q82,-796 80,-824 Z" fill="${hc}" opacity=".45"/>`;
+    o += `<path d="${top}" fill="url(#kHair) ${hc}" ${OL}/>`;
+    o += `<clipPath id="hHairClip"><path d="${top}"/></clipPath><g clip-path="url(#hHairClip)">`;
+    o += `<path d="M-60,-872 Q-30,-904 10,-908 M-40,-860 Q-6,-892 40,-902 M-74,-846 Q-56,-880 -22,-896 M20,-856 Q46,-886 78,-878 M-10,-852 Q20,-890 62,-898 M50,-848 Q66,-868 84,-862" fill="none" stroke="#56443a" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+    o += `<path d="M-40,-896 Q0,-914 46,-904" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".2"/></g>`;
+    o += `<path d="${top}" fill="none" ${OL}/>`;
+    o += `<path d="M-76,-830 Q-60,-846 -30,-848" fill="none" stroke="#000" stroke-width="3" opacity=".5"/>`;   // crisp front line-up
+    o += `<path d="M104,-706 l7,7 l-7,7 l-7,-7 Z" fill="#e8f6ff" stroke="${INK}" stroke-width="2.5"/><circle cx="102" cy="-702" r="2" fill="#fff"/>`;   // stud
+    return o;
+  }
   // hair: textured quiff swept up and to screen-left, side part on screen-right
   const qf = s.quiff == null ? 1 : s.quiff;
   o += `<g transform="translate(0,-806) scale(${f((2 - qf) * 100) / 100},${f(qf * 100) / 100}) translate(0,806)">`;
@@ -721,7 +739,13 @@ function player(p, s) {
       tt += `<g transform="translate(${f(x)},${f(y)}) rotate(${f(ang)})" opacity=".72">` + (m === 'c' ? `<circle r="7" fill="none" stroke="#2c2a3a" stroke-width="2.6"/><circle r="2" fill="#2c2a3a"/>`
         : m === 'w' ? `<path d="M-10,-4 L-5,4 L0,-4 L5,4 L10,-4" fill="none" stroke="#2c2a3a" stroke-width="2.6"/>` : `<path d="M-9,0 L9,0 M0,-8 L0,8" stroke="#2c2a3a" stroke-width="2.6"/>`) + `</g>`; });
     return tt; };
-  const arm = (a, b, c) => (lastArm = [b, c], '') + limb([a, b], p.kohli || p.dhoni || p.rohit ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.kohli && a === sh.r ? tattoo(b, c) : '');
+  const hSleeve = (b, c) => { const at = k => [lerp(b[0], c[0], k), lerp(b[1], c[1], k)], r = rng(Math.round(b[0] * 7 + c[1]));
+    let o2 = `<path d="M${f(at(.05)[0])},${f(at(.05)[1])} L${f(at(.82)[0])},${f(at(.82)[1])}" stroke="#2a2232" stroke-width="22" stroke-linecap="round" opacity=".22"/>`;
+    for (let i = 0; i < 9; i++) { const [x, y] = at(.1 + i * .08); o2 += `<path d="M${f(x - 9 + r() * 4)},${f(y - 4)} q${f(6 + r() * 6)},${f(-6 + r() * 12)} ${f(14 + r() * 4)},${f(r() * 8 - 4)}" fill="none" stroke="#2a2232" stroke-width="2.4" opacity=".55"/>`; }
+    return o2; };
+  const watch = (b, c) => { const k = .9, x = lerp(b[0], c[0], k), y = lerp(b[1], c[1], k), ang = Math.atan2(c[1] - b[1], c[0] - b[0]) * 180 / Math.PI;
+    return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(ang)})"><rect x="-9" y="-22" width="18" height="44" rx="4" fill="#2b2b30" ${OL}/><rect x="-13" y="-14" width="26" height="28" rx="6" fill="#3a3a42" stroke="${INK}" stroke-width="4"/><rect x="-8" y="-9" width="16" height="18" rx="3" fill="#121216"/><circle r="2.5" fill="#ff3b30"/></g>`; };
+  const arm = (a, b, c) => (lastArm = [b, c], '') + limb([a, b], p.kohli || p.dhoni || p.rohit ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.hardik ? hSleeve(b, c) + tattoo(b, c) + (a === sh.l ? watch(b, c) : '') : p.kohli && a === sh.r ? tattoo(b, c) : '');
   let front = '', props = '', under = '';
   if (pose === 'rest') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332) + arm(sh.r, [122, -452], [124, -350]) + hand(124, -332);
@@ -928,6 +952,7 @@ function player(p, s) {
   const w = p.headW || 1, chin = (p.chin || 0) + (s.mouth === 'roar' ? 55 * (s.open == null ? 1 : s.open) : 0);
   o += `<g transform="translate(${f(s.headX || 0)},0)">`;
   if (s.back) o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><path d="${headPath(w, 0)}" fill="${p.backHair || p.hairColor}" ${OL}/><path d="M-60,-880 Q0,-900 60,-880" fill="none" stroke="#ffffff30" stroke-width="8" stroke-linecap="round"/>`;
+  else if (p.hardik) o += `<g transform="translate(0,-590) scale(1.06,.9) translate(0,590)">${kohliHead(p, s, skin)}</g>`;
   else if (p.kohli) o += kohliHead(p, s, skin);
   else if (p.dhoni) o += dhoniHead(p, s, skin);
   else if (p.rohit) o += rohitHead(p, s, skin);
@@ -986,6 +1011,7 @@ function player(p, s) {
 
 /* ---------- cast ---------- */
 const KOHLI = { kohli: true, skin: '#dba57c', hairStyle: 'undercut', hairColor: '#1a1210', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 18, headW: 1.02, chin: 10, beard: true, moustache: true };
+const HARDIK = { kohli: true, hardik: true, skin: '#ae7650', hairStyle: 'undercut', hairColor: '#141010', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 33, headW: 1.06, chin: 4, beard: true, moustache: true };
 const DHONI = { dhoni: true, skin: '#c48a5c', hairStyle: 'shaggy', hairColor: '#4a2f1c', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 7, headW: 1.06, chin: 6, beard: 'stubble', moustache: true };
 const DHONI_KEEPER = { ...DHONI, keeper: true, pads: true };
 const DHONI_BAT = { ...DHONI, pads: true };
