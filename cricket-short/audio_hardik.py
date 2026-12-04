@@ -6,7 +6,7 @@ import numpy as np
 SR, DUR = 44100, 28.0
 N = int(SR * DUR)
 rng = np.random.default_rng(3333)
-T = dict(boo=0, shades=2.2, train=5.0, final=9.0, ball=11.0, catch=13.0, caught=16.2, win=17.0, hair=22.0, sub=26.0)
+T = dict(boo=0, troll=1.8, train=4.0, setup=7.0, last=10.0, ball=11.2, catch=13.0, caught=15.8, win=16.4, hug=17.8, parade=20.0, hair=22.2, sub=25.5)
 BUS = {k: np.zeros((N, 2)) for k in ('drums', 'music', 'pads', 'fx', 'dry')}
 KICKS = []
 
@@ -325,39 +325,48 @@ def trap(start, end, bpm=140, vol=1.0):          # half-time trap: 808, snappy s
 # ---- 0: the boos (hook) ----
 for k in range(3): add(chime(76 + k * 4, .4) * .6, .5 + k * .06, .35, .3, 'fx')        # teaser pill pops in
 add(impact(1.6), 0.0, .9, 0, 'fx')
-add(boo_crowd(4.6), 0.0, 1.0, -.2, 'fx', .6); add(boo_crowd(4.6, 18), .05, .8, .3, 'fx', .6)
-add(crowd(5.0) * .4, 0.0, .5, 0, 'fx')
-add(strings([38, 45, 50], 5.0, 700), 0.0, .7, 0, 'pads', .5)
-for k in range(5): add(taiko(.5), .1 + k * .55, .45, 0, 'drums')
-add(thud(), .5, .8, 0, 'fx'); add(pop(), .6, .6, -.3, 'fx')
-# ---- 2.2: shades on, boos bounce off ----
-S = T['shades']
-add(whoosh(.5), S + .05, .7, 0, 'fx')
-add(eight08(26, 1.4, 12), S + .6, .8, 0, 'music'); add(kick(1.3), S + .6, .7, 0, 'drums')
-for i in range(3): add(boing(.4), S + 1.0 + i * .5, .5, (-1) ** i * .5, 'fx')
-add(chime(84), S + 1.2, .4, .4, 'fx')
-add(rhodes([50, 57, 60, 65], 2.4), S + .6, .7, 0, 'music', .6)
-# ---- 5: training arc ----
+add(boo_crowd(3.0), 0.0, 1.0, -.2, 'fx', .6); add(boo_crowd(3.0, 18), .05, .8, .3, 'fx', .6)
+add(crowd(3.0) * .4, 0.0, .5, 0, 'fx')
+add(strings([38, 45, 50], 4.0, 700), 0.0, .7, 0, 'pads', .5)
+for k in range(4): add(taiko(.5), .1 + k * .45, .45, 0, 'drums')
+add(thud(), .5, .8, 0, 'fx'); add(pop(), .6, .6, -.3, 'fx'); add(brass([50, 57], .3), .4, .4, 0, 'music')   # captain badge
+# ---- 1.8: trolled online ----
+Tr = T['troll']
+for k in range(6): add(ui_beep(84 + (k % 3) * 2, .07), Tr + .05 + k * .13, .55, (-1) ** k * .3, 'fx'); add(key_click(), Tr + .05 + k * .13, .4, 0, 'fx')
+add(lp(boo_crowd(1.2), 500) * .5, Tr, .5, 0, 'fx')
+add(whoosh(.4), Tr + 1.05, .7, 0, 'fx')                                       # phone locked, shades drop
+add(eight08(26, 1.4, 12), Tr + 1.45, .8, 0, 'music'); add(kick(1.3), Tr + 1.45, .7, 0, 'drums')
+add(rhodes([50, 57, 60, 65], 1.2), Tr + 1.45, .7, 0, 'music', .6)
+for i in range(2): add(boing(.4), Tr + 1.5 + i * .3, .5, (-1) ** i * .5, 'fx')
+# ---- 4: training arc ----
 R = T['train']
 add(impact(1.4), R, .9, 0, 'fx'); add(crash(), R, .7, 0, 'drums', .5)
-trap(R, T['final'] - .05, 140, 1.0)
-for c in (1.33, 2.66): add(whoosh(.35), R + c - .1, .6, 0, 'fx')
-add(glass() * .5, R + 1.33 + .95, .5, 0, 'fx'); add(thud(), R + 1.33 + .95, .7, 0, 'fx')
-for k in range(6): add(chime(88 + k % 3 * 3, .6), R + 2.7 + k * .2, .25, (-1) ** k * .4, 'fx')
-# ---- 9: the final: silence + heartbeat ----
-Fn = T['final']
-add(reverse_swell(.6), Fn - .6, .5, 0, 'fx')
-add(lp(crowd(2.0), 500) * .5, Fn, .5, 0, 'fx')
-add(strings([38, 45], 2.0, 500), Fn, .6, 0, 'pads', .4)
-for k in range(4): add(heartbeat(), Fn + .1 + k * .5, 1.0, 0, 'drums')
-add(bell(86, 1.5), Fn + 1.0, .35, .3, 'fx')
-# ---- 11: the delivery ----
+trap(R, T['setup'] - .05, 140, 1.0)
+for c in (1.0, 2.0): add(whoosh(.3), R + c - .1, .6, 0, 'fx')
+add(glass() * .5, R + 1.78, .5, 0, 'fx'); add(thud(), R + 1.78, .7, 0, 'fx')
+for k in range(5): add(chime(88 + k % 3 * 3, .5), R + 2.1 + k * .17, .25, (-1) ** k * .4, 'fx')
+# ---- 7: the final: their danger man on fire, then the big wicket ----
+Su = T['setup']
+add(crowd(1.3) * .9, Su, .7, 0, 'fx'); add(strings([38, 44, 50], 1.3, 1200), Su, .6, 0, 'pads', .5)
+for k in range(2): add(lp(bat_crack(), 6000), Su + .15 + k * .62, .5, (-1) ** k * .3, 'fx'); add(whoosh(.5), Su + .2 + k * .62, .5, (-1) ** k * .4, 'fx')
+for k in range(4): add(taiko(.6), Su + k * .32, .5, 0, 'drums')
+add(heartbeat(), Su + 1.35, .9, 0, 'drums'); add(heartbeat(), Su + 1.8, .9, 0, 'drums')
+add(whoosh(.3), Su + 1.7, .5, 0, 'fx'); add(lp(bat_crack(), 3000) * .6, Su + 1.95, .5, 0, 'fx')       # the edge
+add(impact(1.6), Su + 2.2, 1.0, 0, 'fx'); add(crash(), Su + 2.2, .7, 0, 'drums', .5); add(growl(.8), Su + 2.2, .6, 0, 'fx')
+add(brass([50, 57, 62], .6), Su + 2.2, .55, 0, 'music'); add(crowd(.8) * 1.2, Su + 2.2, .7, 0, 'fx')
+# ---- 10: last over: silence + heartbeat ----
+L = T['last']
+add(reverse_swell(.5), L - .5, .5, 0, 'fx')
+add(strings([38, 45], 1.2, 500), L, .6, 0, 'pads', .4)
+for k in range(3): add(heartbeat(), L + .05 + k * .4, 1.0, 0, 'drums')
+add(bell(86, 1.2), L + .6, .35, .3, 'fx')
+# ---- 11.2: the delivery ----
 B = T['ball']
 for k in range(6): add(thud() * .5, B + k * .15, .5, -.2, 'fx')
 add(whoosh(.4), B + .85, .7, .2, 'fx')
 add(lp(bat_crack(), 6000), B + 1.35, .6, .2, 'fx'); add(impact(1.0) * .5, B + 1.35, .5, 0, 'fx')
-add(crowd(2.2), B + 1.4, .7, 0, 'fx'); add(riser(1.0, .8), B + 1.2, .5, 0, 'fx')
-add(whoosh(.7), B + 1.4, .6, .4, 'fx')
+add(crowd(1.6), B + 1.4, .7, 0, 'fx'); add(riser(.6, .8), B + 1.2, .5, 0, 'fx')
+add(whoosh(.5), B + 1.4, .6, .4, 'fx')
 # ---- 13: the boundary catch ----
 Cc = T['catch']
 for k in range(12): add(strings([50 + (k % 4 == 3) * 2, 57], .22, 2500) * .8, Cc + k * .25, .45, (-1) ** k * .3, 'music')
@@ -371,32 +380,35 @@ add(whoosh(.4), Cc + 1.25, .6, .4, 'fx'); add(thud() * .6, Cc + 1.55, .6, .5, 'f
 add(riser(1.0, 1.0), Cc + 1.45, .6, 0, 'fx')
 add(whoosh(.4), Cc + 1.9, .6, -.2, 'fx'); add(thud() * .6, Cc + 2.22, .6, 0, 'fx')    # jump back in
 add(thud(), Cc + 2.45, 1.0, 0, 'fx')
-# ---- 16.2: CAUGHT ----
+# ---- 15.8: CAUGHT ----
 Cg = T['caught']
-add(impact(2.0), Cg, 1.0, 0, 'fx'); add(crash(), Cg, .8, 0, 'drums', .5); add(crowd(1.0) * 1.3, Cg, .9, 0, 'fx')
-add(brass([62, 69, 74], .6), Cg, .6, 0, 'music')
-# ---- 17: the win: tears + the crowd flips ----
-for k in range(10): add(chime(79 + k, .25), T['win'] + k * .15, .22, (-1) ** k * .3, 'fx')   # LOVE meter filling up
-add(chime(98, 1.0), T['win'] + 1.6, .4, 0, 'fx')
+add(impact(2.0), Cg, 1.0, 0, 'fx'); add(crash(), Cg, .8, 0, 'drums', .5); add(crowd(.7) * 1.3, Cg, .9, 0, 'fx')
+add(brass([62, 69, 74], .5), Cg, .6, 0, 'music')
+# ---- 16.4: India win -> the hug -> the home crowd flips ----
 W = T['win']
-add(crowd(5.0) * 1.2, W, .8, 0, 'fx', .5)
-chords = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61]]
-for i, ch in enumerate(chords): add(subbass(ch[0] - 12, 1.25, 1.0), W + i * 1.25, .7, 0, 'music'); add(taiko(.6), W + i * 1.25, .4, 0, 'drums'); add(strings(ch, 1.4, 3000), W + i * 1.25, .8, 0, 'pads', .6); add(piano(ch[-1] + 12, 1.2, .8), W + i * 1.25, .55, .2, 'music')
-add(choir([62, 66, 69], 5.0), W + .2, .7, 0, 'music', .5)
-for m, tt in ((74, 0.0), (76, .6), (78, 1.25), (81, 2.5), (79, 3.1), (78, 3.75)): add(piano(m, 1.0, .9), W + tt, .5, -.2, 'music')
-for k in range(14): add(pop() * .5, W + .7 + k * .16, .35, (-1) ** k * .5, 'fx')
-for k in range(9): add(clap(), W + 2.0 + k * .33 * (1 if k % 3 < 2 else 1), .55, 0, 'drums', .6)
-# ---- 22: hair check ----
+add(impact(1.6), W, .8, 0, 'fx'); add(crowd(5.8) * 1.2, W, .8, 0, 'fx', .5)
+for k in range(10): add(chime(79 + k, .25), W + k * .15, .22, (-1) ** k * .3, 'fx')   # LOVE meter filling up
+chords = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61], [50, 57, 62, 66]]
+for i, ch in enumerate(chords): add(subbass(ch[0] - 12, 1.15, 1.0), W + i * 1.15, .7, 0, 'music'); add(taiko(.6), W + i * 1.15, .4, 0, 'drums'); add(strings(ch, 1.3, 3000), W + i * 1.15, .8, 0, 'pads', .6); add(piano(ch[-1] + 12, 1.1, .8), W + i * 1.15, .55, .2, 'music')
+add(choir([62, 66, 69], 5.6), W + .2, .7, 0, 'music', .5)
+for m, tt in ((74, 0.0), (76, .55), (78, 1.15), (81, 2.3), (79, 2.85), (78, 3.45), (74, 4.6)): add(piano(m, 1.0, .9), W + tt, .5, -.2, 'music')
+Hg = T['hug']
+add(whoosh(.5), Hg + .1, .5, .4, 'fx'); add(thud() * .5, Hg + .55, .5, 0, 'fx'); add(chime(91, 1.2), Hg + 1.0, .45, 0, 'fx')
+P = T['parade']
+for k in range(14): add(pop() * .5, P + .25 + k * .08, .35, (-1) ** k * .5, 'fx')
+for k in range(9): add(clap(), P + .6 + k * .17, .55, 0, 'drums', .6)
+add(brass([74, 78, 81], .8), P, .5, 0, 'music'); add(choir([66, 69, 74], 2.0), P, .5, 0, 'music', .5)
+# ---- 22.2: hair check ----
 H = T['hair']
 for k, m in enumerate((74, 78, 81, 78, 83, 81)): add(pizz(m, .3), H + .2 + k * .25, 1.0, (-1) ** k * .3, 'music')
 add(shutter(), H + 1.05, .9, .3, 'fx')
 add(chime(88, 1.5), H + 1.75, .6, .3, 'fx'); add(chime(93, 1.5), H + 1.85, .5, -.3, 'fx')
-add(rhodes([50, 57, 62, 66], 3.0), H + .1, 1.1, 0, 'music', .6); add(rhodes([47, 54, 59, 62], 1.0), H + 3.0, 1.0, 0, 'music', .6)
-for k in range(8):
+add(rhodes([50, 57, 62, 66], 3.0), H + .1, 1.1, 0, 'music', .6)
+for k in range(6):
     add(kick(.8), H + k * .5, .5, 0, 'drums'); KICKS.append(H + k * .5); add(hat(v=.6), H + k * .5 + .25, .4, .3, 'drums')
     if k % 2: add(clap(), H + k * .5, .45, 0, 'drums', .5)
-    if k % 2 == 0: add(eight08(38 + 12 if k < 6 else 35 + 12, .45, 0), H + k * .5, .4, 0, 'music')
-# ---- 26: booed -> beloved, subscribe ----
+    if k % 2 == 0: add(eight08(50, .45, 0), H + k * .5, .4, 0, 'music')
+# ---- 25.5: booed -> beloved, subscribe ----
 Sb = T['sub']
 add(impact(1.4), Sb, .8, 0, 'fx'); add(crash(), Sb, .6, 0, 'drums', .5)
 trap(Sb, DUR - .2, 140, .9)

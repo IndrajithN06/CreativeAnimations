@@ -297,15 +297,18 @@ a strand-textured beard and hair, nose and lip shading. Every episode that uses 
 
 | Time | Beat |
 |---|---|
-| 0–2.2s | Hook: "BOOOO!!!" with BOO bubbles raining on Hardik; "wait for the hair check..." teaser; a BOO METER at the top that flips to a LOVE METER at the win |
-| 2.2–5s | "April 2024. Hardik's response?" Shades drop on, boos bounce away |
-| 5–9s | TRAINING ARC: gym flex, bowling at one stump, slow-motion hair flip |
-| 9–11s | World Cup final, 16 needed off 6: eye close-up, ball in hand, heartbeat |
-| 11–13s | Right-arm delivery from behind, the batter lofts it towards long-off |
-| 13–17s | Surya on the rope: catch, toss up over the rope, step back in, catch. CAUGHT!!! |
-| 17–22s | Hardik on his knees in tears; the BOO bubbles flip into hearts; "HARDIK! HARDIK!" |
-| 22–26s | Selfie hair check: "Hair status: PERFECT ✓" |
-| 26–28s | BOOED (crossed out) → BELOVED, subscribe |
+| 0–1.8s | Hook: "BOOOO!!!" at the new captain (C badge); "wait for the hair check..." teaser; BOO METER (flips to LOVE METER at the win) |
+| 1.8–4s | Phone full of hate notifications, "Trolled. Everywhere."; then shades on, "His reply? Silence." |
+| 4–7s | TRAINING ARC in 1s cuts: gym, one-stump bowling, slow-mo hair flip |
+| 7–10s | World Cup final, 30 off 30, their best batter on fire → Hardik bowls the 17th over → edge, CAUGHT BEHIND |
+| 10–11.2s | LAST OVER, 16 off 6: eye close-up, heartbeat |
+| 11.2–13s | Right-arm delivery from behind, batter lofts it |
+| 13–16.4s | Surya leaps at the rope: catch, toss, out, back in, catch. CAUGHT!!! |
+| 16.4–17.8s | INDIA WIN BY 7 RUNS, Hardik on his knees in tears |
+| 17.8–20s | "Then... THE HUG." from his captain |
+| 20–22.2s | "Same crowd. 3 months later." BOOs flip to hearts, trophy, "HARDIK! HARDIK!" |
+| 22.2–25.5s | Selfie hair check: "Hair status: PERFECT ✓" |
+| 25.5–28s | BOOED (crossed out) → BELOVED, comment prompt, subscribe |
 
 ```bash
 ./build_hardik.sh   # -> out/booed_to_beloved_short.mp4
