@@ -17,6 +17,17 @@ node preview.js sheet.png 1 8.6 13.25 18.6   # quick contact sheet of chosen tim
 ```
 Needs Node + Playwright (Chromium), Python 3 + numpy, and ffmpeg.
 
+
+## Rules for every new Short (from channel results)
+1. **Hook in the first 1–2 seconds.** Open on the funniest or most dramatic action, never a slow intro, title card or loading screen.
+2. **Keep it 25–30 seconds.** Cut anything that doesn't add a laugh or an emotion.
+3. **Post at 7–8 PM IST** (weekends: around noon or 7–10 PM). Never near midnight.
+4. **Space uploads at least 3–4 hours apart.**
+5. **Pin a short comment** and reply to comments in the first 30 minutes.
+6. **Ride the news:** post the same day as big cricket moments when possible.
+
+Why: King's City 18 (41s, slow loading-screen opening, posted at 12 AM) got 316 views and 33% stayed to watch.
+
 ## Customise
 In `scene.html`, edit the `CONFIG` block at the top for your channel handle and captions.
 Edit `CAST` / `HERO` for character looks (skin, hair style, jersey colours, number, pose).
