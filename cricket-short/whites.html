@@ -1,0 +1,322 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Whites: A Memory</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg>
+<script src="lib.js"></script>
+<script src="batrig.js"></script>
+<script>
+/* =====================================================================
+   EPISODE 13: "WHITES. A MEMORY." — Kohli's Test era as an emotional, aggressive flashback (fan animation)
+   No jokes: a memory reel. Verified facts only:
+   Adelaide 2014 first Test as captain, 115 & 141; fitness culture; pace attack;
+   254* vs South Africa, Pune 2019 (career best); 2018-19 first Test series win in Australia (2-1);
+   68 Tests as captain, 40 wins (most by an Indian); No.1 Test side 2016-2021 (5 straight years as
+   ICC mace holder); WTC final 2021 lost (rain-hit, Southampton); gave up Test captaincy Jan 2022;
+   retired from Test cricket May 2025.
+   Rules: hook in the first second, 28s, generic whites, no team or league logos.
+   ===================================================================== */
+FX.shade = FX.rim = FX.blink = true;
+const CONFIG = { channel: '@CricAnimeBuzz' };
+const DURATION = 28.0;
+const T = { hook: 0, adel: 2.0, grind: 5.0, army: 8.0, drive: 11.0, aus: 14.0, era: 17.0, pain: 20.0, bye: 23.0, end: 26.0 };
+const WH = { jersey: '#f6f4ec', jersey2: '#1a56c4', trousers: '#efede4', noStripes: true };
+const KT = { ...KOHLI, ...WH, name: 'KOHLI' };
+const KT_BAT = { ...KT, pads: true, helmet: '#16244a' };
+const BUM = { ...BUMRAH, ...WH, name: '' };
+const PACE2 = { skin: '#b9845a', hairStyle: 'short', hairColor: '#1a1210', ...WH, num: 11, headW: 1.02, chin: 8, beard: true, moustache: true };
+const PACE3 = { skin: '#9a6a44', hairStyle: 'undercut', hairColor: '#141010', ...WH, num: 19, headW: 1.0, chin: 6, beard: 'stubble' };
+const F = 'Inter', SERIF = 'Caladea, Charter, serif';
+
+function shake(t, a) { return `translate(${f(Math.sin(t * 87) * a)},${f(Math.cos(t * 71) * a)})`; }
+function cap(x, y, s, size = 54, fill = '#fff', op = 1) {
+  return `<text x="${x}" y="${y}" font-family="${F}" font-weight="900" font-size="${size}" text-anchor="middle" fill="${fill}" stroke="#000" stroke-width="${size * .2}" stroke-linejoin="round" paint-order="stroke" opacity="${f(clamp(op) * 100) / 100}">${s}</text>`;
+}
+function slam(x, y, s, size, fill, lt, at, rot = -4) {   // stamped caption with overshoot
+  if (lt < at) return '';
+  const k = backOut(prog(lt, at, at + .22));
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${f(k * 100) / 100})">${cap(0, 0, s, size, fill)}</g>`;
+}
+function chip(label, lt) {   // memory tag: ◉ MEMORY n · year
+  const k = easeOut(prog(lt, 0, .3));
+  return `<g transform="translate(${f(lerp(-400, 60, k))},210)"><rect x="0" y="-44" width="${label.length * 23 + 80}" height="66" rx="10" fill="#000" opacity=".7" stroke="#e6c25a" stroke-width="3"/>
+    <circle cx="34" cy="-11" r="11" fill="#ff3b3b" opacity="${Math.sin(lt * 8) > 0 ? 1 : .3}"/><text x="58" y="1" font-family="${F}" font-weight="800" font-size="34" fill="#f4e6c4" letter-spacing="3">${label}</text></g>`;
+}
+function board(top, main, col = '#e6c25a', y = 420) {
+  return `<g transform="translate(540,${y})"><rect x="-400" y="-100" width="800" height="190" rx="16" fill="#0c1424" opacity=".92" stroke="${col}" stroke-width="6"/>
+    <text x="0" y="-36" font-family="${F}" font-weight="900" font-size="38" text-anchor="middle" fill="${col}" letter-spacing="8">${top}</text>
+    <text x="0" y="60" font-family="${F}" font-weight="900" font-size="96" text-anchor="middle" fill="#fff">${main}</text></g>`;
+}
+function stump(x, y, s = 1, flying = 0) {
+  const fl = clamp(flying);
+  return `<g transform="translate(${x},${y}) scale(${s})"><g transform="rotate(${f(fl * 80)} 0 0) translate(${f(fl * 120)},${f(-fl * 160)})"><rect x="-8" y="-150" width="16" height="150" rx="6" fill="#f4e6c4" stroke="#000" stroke-width="5"/></g>
+    <rect x="-24" y="-160" width="48" height="10" rx="4" fill="#f4e6c4" stroke="#000" stroke-width="4" transform="translate(${f(-fl * 200)},${f(-fl * 260)}) rotate(${f(-fl * 400)} 0 -155)"/></g>`;
+}
+function cBadge(x, y, k, fall = 0) {
+  if (k <= 0) return '';
+  return `<g transform="translate(${f(x)},${f(y + fall * 700)}) rotate(${f(fall * 140)}) scale(${f(k)})" opacity="${f((1 - fall) * 100) / 100}"><circle r="36" fill="#e6c25a" stroke="#000" stroke-width="6"/><text x="0" y="14" font-family="${F}" font-weight="900" font-size="42" text-anchor="middle" fill="#000">C</text></g>`;
+}
+function embers(t, n = 40, seed = 6, c = '#ffb02e') {
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) { const x = r() * 1080 + Math.sin(t * 1.5 + i) * 30, sp = 120 + r() * 220, y = 1960 - ((t * sp + r() * 1960) % 1960);
+    o += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 5)}" fill="${c}" opacity="${f(.4 + .5 * Math.abs(Math.sin(t * 3 + i)))}"/>`; }
+  return o;
+}
+function rain(t, n = 140) {
+  const r = rng(31); let o = '';
+  for (let i = 0; i < n; i++) { const x = r() * 1180 - 50, sp = 1800 + r() * 900, y = ((t * sp + r() * 2000) % 2000) - 80;
+    o += `<line x1="${f(x)}" y1="${f(y)}" x2="${f(x - 14)}" y2="${f(y + 70)}" stroke="#b9c8e0" stroke-width="3" opacity=".45"/>`; }
+  return o;
+}
+function jersey(x, y, s, swing = 0) {   // white #18 shirt on a hanger
+  return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(swing)}) scale(${s})">
+    <path d="M0,-40 Q0,-70 20,-70" fill="none" stroke="#c9a35a" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-150,0 L0,-30 L150,0" fill="none" stroke="#5a3418" stroke-width="12" stroke-linecap="round"/>
+    <path d="M-60,-24 Q0,10 60,-24 L150,10 L210,140 L140,170 L120,120 L120,380 L-120,380 L-120,120 L-140,170 L-210,140 L-150,10 Z" fill="#f6f4ec" stroke="#000" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M-60,-24 Q0,30 60,-24" fill="none" stroke="#1a56c4" stroke-width="9"/>
+    <path d="M-150,14 L-205,134 M150,14 L205,134" stroke="#1a56c4" stroke-width="6" opacity=".7"/>
+    <text x="0" y="120" font-family="${F}" font-weight="900" font-size="48" text-anchor="middle" fill="#1a56c4" letter-spacing="4">KOHLI</text>
+    <text x="0" y="290" font-family="${F}" font-weight="900" font-size="170" text-anchor="middle" fill="#1a56c4">18</text></g>`;
+}
+function grain(t) {   // film grain, scratches and gate flicker for the memories
+  const r = rng(Math.floor(t * 24) + 3); let o = '';
+  for (let i = 0; i < 140; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(r() * 1920)}" r="${f(1 + r() * 2.6)}" fill="${r() > .5 ? '#fff' : '#000'}" opacity="${f(.12 + r() * .25)}"/>`;
+  for (let i = 0; i < 2; i++) { const x = r() * 1080; if (r() > .4) o += `<line x1="${f(x)}" y1="0" x2="${f(x + r() * 20 - 10)}" y2="1920" stroke="#fff6dc" stroke-width="${f(1 + r() * 2)}" opacity=".18"/>`; }
+  o += `<rect width="1080" height="1920" fill="#fff3d0" opacity="${f(r() * .05)}"/>`;
+  o += `<rect width="1080" height="1920" fill="url(#leak)" opacity="${f(.25 + .2 * Math.sin(t * 1.7))}" style="mix-blend-mode:screen"/>`;
+  return o;
+}
+
+/* ---------------- 0: HOOK: a white jersey falls, then the roar ---------------- */
+function sHook(t) {
+  const lt = t - T.hook;
+  let o;
+  if (lt < .8) {
+    o = `<rect width="1080" height="1920" fill="#030306"/><path d="M440,-40 L640,-40 L900,1920 L180,1920 Z" fill="url(#beamGrad)" opacity=".5"/>`;
+    const k = easeOut(prog(lt, 0, .8));
+    o += jersey(540, lerp(-200, 820, k), 1.25, Math.sin(lt * 5) * 8 * (1 - k)) + dust(t, 25, 3);
+  } else {
+    const ll = lt - .8;
+    o = rageBg(t, 1) + aura(540, 1860, 1.3, t);
+    o += stumpsSvg(860, 1500, 1.4, 1, 18 * easeOut(prog(ll, 0, .3)));
+    if (ll < .2) o += burst(860, 1240, 160, 12, '#fff7b0');
+    o += `<g transform="${shake(t, 9 * (1 - prog(ll, 0, 1.0)))}">${player(KT, { x: 520, y: 1880, scale: 1.18, pose: 'flex', expr: 'angry', mouth: 'roar', open: 1, rage: .5, t })}</g>`;
+    o += shockwave(520, 900, prog(ll, 0, .5), '#fff');
+  }
+  o += cap(540, 380, 'Remember him?', 104, '#fff', prog(lt, .1, .35));
+  if (lt > .9) o += `<g opacity="${f(prog(lt, .9, 1.2) * 100) / 100}">${cap(540, 490, 'THE WHITE JERSEY ERA', 56, '#e6c25a')}</g>`;
+  return o + vignette();
+}
+/* ---------------- 1: Adelaide 2014 ---------------- */
+function sAdel(t) {
+  const lt = t - T.adel;
+  let o = goldenBg(t, 860) + dust(t, 20, 4);
+  if (lt < 1.0) {
+    const push = 1 + .06 * lt;
+    o += `<g transform="translate(540,1880) scale(${f(push * 1000) / 1000}) translate(-540,-1880)">${player(KT, { x: 540, y: 1880, scale: 1.15, pose: 'rest', expr: 'angry', mouth: 'tight', noBlink: true, t })}${cBadge(540 - 70 * 1.15, 1880 - 500 * 1.15, backOut(prog(lt, .2, .45)))}</g>`;
+    o += cap(540, 400, 'First Test as captain.', 66, '#fff', prog(lt, .1, .35));
+  } else {
+    const ll = lt - 1.0;
+    o += aura(540, 1880, 1.2, t, '#ff8c1a', '#ffd84a');
+    o += player(KT_BAT, { x: 540, y: 1880, scale: 1.1, pose: 'celebrate', expr: 'angry', mouth: 'roar', open: .8, t });
+    o += slam(300, 980, '115', 150, '#ffd84a', ll, .15, -8);
+    o += slam(790, 1000, '141', 150, '#ffd84a', ll, .75, 7);
+    if (ll > .15 && ll < .3) o += burst(300, 930, 120, 10, '#fff');
+    if (ll > .75 && ll < .9) o += burst(790, 950, 120, 10, '#fff');
+    o += cap(540, 400, '100 in BOTH innings.', 74, '#fff', prog(ll, 1.0, 1.25));
+  }
+  return o + chip('MEMORY 1 · ADELAIDE 2014', lt) + vignette();
+}
+/* ---------------- 2: dawn, the grind ---------------- */
+function sGrind(t) {
+  const lt = t - T.grind;
+  let o = goldenBg(t, 1150) + `<rect width="1080" height="1920" fill="#0a1030" opacity=".45"/>`;
+  if (lt < 1.4) {    // sprinting towards us through an empty stadium at dawn
+    const k = easeIn2(prog(lt, 0, 1.4)), sc = lerp(.45, 1.25, k), bob = Math.abs(Math.sin(lt * 16)) * 26 * sc;
+    o += `<rect y="1300" width="1080" height="620" fill="#1f4a2a" opacity=".6"/>`;
+    o += player(KT, { x: 540 + Math.sin(lt * 16) * 10, y: lerp(1500, 2050, k) - bob, scale: sc, pose: 'clap', expr: 'angry', mouth: 'tight', t, squash: Math.sin(lt * 32) * .02 });
+    for (let i = 0; i < 4; i++) { const kk = (lt * 2 + i / 4) % 1; o += `<path d="M${f(420 + i * 80)},${f(900 + kk * 200)} q8,14 0,24 q-8,-10 0,-24 Z" fill="#9fe0ff" stroke="#1f6fb3" stroke-width="3" opacity="${f(1 - kk)}"/>`; }
+    o += cap(540, 400, 'He changed the culture.', 64, '#fff', prog(lt, .1, .35));
+  } else {
+    const ll = lt - 1.4;
+    o += rays(540, 1000, t * .6, '#1a0a30', '#3a1a10', 22) + aura(540, 1860, 1.25, t, '#ff5a1f', '#ffd21f');
+    o += player(KT, { x: 540, y: 1860, scale: 1.15, pose: 'flex', expr: 'angry', mouth: 'tight', t, squash: Math.sin(ll * 18) * .02 });
+    for (let i = 0; i < 5; i++) { const kk = (ll * 1.6 + i / 5) % 1; o += `<path d="M${f(360 + i * 90)},${f(820 + kk * 160)} q8,14 0,24 q-8,-10 0,-24 Z" fill="#9fe0ff" stroke="#1f6fb3" stroke-width="3" opacity="${f(1 - kk)}"/>`; }
+    o += slam(540, 360, 'FITNESS.', 84, '#fff', ll, 0, -3);
+    o += slam(540, 480, 'FIRE.', 104, '#ff8c1a', ll, .4, 2);
+    o += slam(540, 600, 'NO EXCUSES.', 84, '#fff', ll, .8, -2);
+  }
+  return o + chip('MEMORY 2 · THE GRIND', lt) + vignette();
+}
+/* ---------------- 3: the pace army ---------------- */
+function sArmy(t) {
+  const lt = t - T.army;
+  let o;
+  if (lt < 1.6) {   // three quicks walk at us in shades, fire behind
+    o = rageBg(t, .6) + flames(t, 1500, 1.0, .9);
+    const k = easeOut(prog(lt, 0, 1.6)), y = lerp(1780, 1880, k), sc = lerp(.82, .9, k);
+    [[230, PACE2], [850, PACE3]].forEach(([x, p]) => o += player(p, { x, y: y - 30, scale: sc * .92, pose: 'rest', ball: true, expr: 'angry', mouth: 'tight', shades: true, t }));
+    o += player(BUM, { x: 540, y, scale: sc, pose: 'rest', expr: 'angry', mouth: 'tight', shades: true, t });
+    o += cap(540, 400, 'He built a pace attack...', 62, '#fff', prog(lt, .1, .35));
+  } else {          // stump cartwheels; the captain roars from slip
+    const ll = lt - 1.6;
+    o = rageBg(t, 1) + speedLines(t, 540, 1100, '#fff', 30);
+    if (ll < .25) o += ball(lerp(1200, 560, prog(ll, 0, .25)), lerp(700, 1180, prog(ll, 0, .25)), 40, ll * 900);
+    o += stump(540, 1450, 2.4, prog(ll, .25, .9));
+    if (ll > .25 && ll < .45) o += burst(540, 1150, 220, 14, '#fff7b0') + shockwave(540, 1150, prog(ll, .25, .7));
+    if (ll > .4) { const k = easeOut(prog(ll, .4, .7)); o += `<g transform="${shake(t, 6)}">${player(KT, { x: lerp(-200, 300, k), y: 1900, scale: 1.05, pose: 'flex', expr: 'angry', mouth: 'roar', open: 1, t })}</g>`; }
+    o += slam(540, 400, '...that feared NO ONE.', 66, '#ffcc33', ll, .3, -3);
+  }
+  return o + chip('MEMORY 3 · THE PACE ARMY', lt) + vignette();
+}
+function speedLines(t, cx, cy, c = '#fff', n = 40) {
+  const r = rng(Math.floor(t * 20)); let o = '';
+  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, r0 = 380 + r() * 200;
+    o += `<path d="M${f(cx + Math.cos(a) * r0)},${f(cy + Math.sin(a) * r0)} L${f(cx + Math.cos(a) * 1400)},${f(cy + Math.sin(a) * 1400)}" stroke="${c}" stroke-width="${f(3 + r() * 8)}" opacity=".45"/>`; }
+  return o;
+}
+/* ---------------- 4: the cover drive -> 254* ---------------- */
+function sDrive(t) {
+  const lt = t - T.drive, HIT = 1.3;
+  let o = goldenBg(t, 900);
+  if (lt < 2.0) {
+    const uAt = d => d < HIT ? (d < .5 ? 0 : lerp(.28, KF.kohliDriveContact, prog(d, .5, HIT))) : lerp(KF.kohliDriveContact, 1, easeOut(prog(d, HIT, HIT + .45)));
+    const slow = lt > .7 && lt < HIT + .3;
+    if (slow) o += `<rect width="1080" height="1920" fill="#2a0a00" opacity=".3"/>`;
+    o += `<rect y="1500" width="1080" height="420" fill="#2f6a34" opacity=".55"/>`;
+    const ox = 380, oy = 1860, sc = 1.12;
+    o += batRig(KT_BAT, { view: 'point', x: ox, y: oy, scale: sc, keys: KF.kohliDrive, u: uAt(lt), expr: 'angry', mouth: 'tight', t });
+    const [cx, cy] = rigContact(KT_BAT, KF.kohliDrive, KF.kohliDriveContact, 'point', ox, oy, sc);
+    if (lt > .3 && lt < HIT) { const k = prog(lt, .3, HIT); o += ball(lerp(1150, cx, k), lerp(cy - 220, cy, k) - Math.sin(Math.PI * k) * 60, 22, lt * 900); }
+    if (lt > HIT) { const k = prog(lt, HIT, 2.0); o += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(lerp(cx, 1200, k))}" y2="${f(lerp(cy, cy + 120, k))}" stroke="#fff" stroke-width="14" opacity=".55" stroke-linecap="round"/>` + ball(lerp(cx, 1200, k), lerp(cy, cy + 120, k), lerp(22, 40, k), lt * 2000); if (lt < HIT + .12) o += burst(cx, cy, 170, 12, '#fff7b0'); }
+    if (slow) o += `<text x="60" y="330" font-family="${F}" font-weight="800" font-size="38" fill="#fff" opacity=".85" letter-spacing="4">SLOW MOTION</text>`;
+    o += cap(540, 1500 - 1100, 'Pure dominance.', 70, '#fff', prog(lt, .1, .35));
+  } else {
+    const ll = lt - 2.0;
+    o += aura(540, 1880, 1.2, t, '#ff8c1a', '#ffd84a');
+    o += player(KT_BAT, { x: 540, y: 1880, scale: 1.1, pose: 'celebrate', expr: 'calm', mouth: 'smile', t });
+    const k = backOut(prog(ll, 0, .25));
+    o += `<g transform="translate(0,${f((1 - k) * -300)})">${board('PUNE · 2019 · CAREER BEST', '254*')}</g>`;
+  }
+  return o + chip('MEMORY 4 · PUNE 2019', lt) + vignette();
+}
+/* ---------------- 5: Australia 2018-19 ---------------- */
+function sAus(t) {
+  const lt = t - T.aus;
+  let o = goldenBg(t, 860) + rays(540, 1100, t * .3, '#ffb000', '#ffd84a', 20).replace(/opacity="[^"]*"/g, 'opacity=".18"');
+  o += player(PACE2, { x: 190, y: 1860, scale: .85, pose: 'clap', expr: 'happy', mouth: 'roar', open: .6, t });
+  o += player(BUM, { x: 890, y: 1860, scale: .85, pose: 'clap', expr: 'happy', mouth: 'grin', t });
+  o += player(KT, { x: 540, y: 1940, scale: .98, pose: 'trophy', expr: 'happy', mouth: 'roar', open: .8, t });
+  for (let i = 0; i < 40; i++) { const r = rng(i + 50), x = r() * 1080, y = -40 + ((lt * (260 + r() * 260) + r() * 1900) % 1960);
+    o += `<rect x="${f(x)}" y="${f(y)}" width="16" height="28" fill="${['#e6c25a', '#fff', '#1a56c4', '#ff8c1a'][i % 4]}" transform="rotate(${f(lt * 300 + i * 40)} ${f(x)} ${f(y)})"/>`; }
+  o += cap(540, 340, 'First Test series win', 66, '#fff', prog(lt, .1, .35));
+  o += cap(540, 425, 'in Australia.', 66, '#fff', prog(lt, .3, .55));
+  if (lt > 1.1) { const k = backOut(prog(lt, 1.1, 1.35)); o += `<g transform="translate(540,555) rotate(-6) scale(${f(k * 100) / 100})"><rect x="-260" y="-80" width="520" height="140" rx="16" fill="url(#gold)" stroke="#000" stroke-width="9"/>${cap(0, 30, 'EVER.', 100, '#fff')}</g>`; }
+  return o + chip('MEMORY 5 · AUSTRALIA 2018-19', lt) + vignette();
+}
+/* ---------------- 6: the era: 40 wins, No.1 ---------------- */
+function sEra(t) {
+  const lt = t - T.era, cut = Math.min(2, Math.floor(lt / 1.0)), ll = lt - cut;
+  let o = rageBg(t, cut === 2 ? 1 : .7);
+  if (cut === 0) o += `<g transform="${shake(t, 7)}">${player(KT, { x: 540, y: 1940, scale: 1.0, pose: 'flex', expr: 'angry', mouth: 'roar', open: 1, t })}</g>`;
+  else if (cut === 1) o += `<g transform="${shake(t, 5)}">${player(KT, { x: 540, y: 1940, scale: 1.0, pose: 'clap', expr: 'angry', mouth: 'roar', open: .9, t })}</g>`;
+  else o += `<g transform="translate(540,${f(3240 + ll * 40)}) scale(3.1)">${player(KT, { x: 0, y: 0, scale: 1, pose: 'rest', expr: 'angry', mouth: 'tight', noBlink: true, t })}</g><rect y="0" width="1080" height="560" fill="#000"/><rect y="1360" width="1080" height="560" fill="#000"/>`;
+  const wins = Math.round(40 * easeOut(prog(lt, 0, 2.2)));
+  o += `<g transform="translate(540,${cut === 2 ? 1560 : 720})"><text x="0" y="0" font-family="${F}" font-weight="900" font-size="190" text-anchor="middle" fill="#ffd84a" stroke="#000" stroke-width="18" paint-order="stroke">${wins}</text>${cap(0, 80, 'TEST WINS AS CAPTAIN', 50, '#fff')}</g>`;
+  if (cut === 2) o += `<g transform="translate(540,1800)">${cap(0, 0, 'Most by any Indian captain.', 48, '#ffcc33')}</g>`;
+  if (lt > .9) { const k = backOut(prog(lt, .9, 1.15)); o += `<g transform="translate(540,${cut === 2 ? 470 : 420}) scale(${f(k * 100) / 100})"><rect x="-370" y="-70" width="740" height="130" rx="65" fill="#0c1424" stroke="#e6c25a" stroke-width="6"/><text x="0" y="22" font-family="${F}" font-weight="900" font-size="58" text-anchor="middle" fill="#fff">WORLD <tspan fill="#ffd84a">No.1</tspan> · 5 YEARS</text></g>`; }
+  return o + chip('MEMORY 6 · 2014-2022', lt) + vignette();
+}
+/* ---------------- 7: the pain ---------------- */
+function sPain(t) {
+  const lt = t - T.pain;
+  let o = nightBg(t, 0) + `<rect width="1080" height="1920" fill="#0a1424" opacity=".55"/><rect y="1300" width="1080" height="620" fill="#183024"/>`;
+  const drop = lt > 1.5 ? easeIn2(prog(lt, 1.6, 2.6)) : 0;
+  o += player(KT, { x: 540, y: 1880, scale: 1.15, pose: 'rest', expr: 'sad', mouth: 'frown', look: 0, noBlink: true, t, headX: 0 });
+  o += cBadge(540 - 70 * 1.15, 1880 - 500 * 1.15, 1, drop);
+  o += rain(t) + `<rect width="1080" height="1920" fill="#1a2a4a" opacity=".2"/>`;
+  if (lt < 1.5) o += board('2021 · WTC FINAL', 'LOST', '#ff5a5a', 600);
+  else o += board('2022', 'CAPTAINCY · GIVEN UP', '#9fb4d8', 600).replace('font-size="96"', 'font-size="64"');
+  o += cap(540, 380, 'Some battles...', 70, '#fff', prog(lt, .2, .5));
+  o += cap(540, 470, '...he lost.', 70, '#9fb4d8', prog(lt, .8, 1.1));
+  return o + chip(lt < 1.5 ? 'MEMORY 7 · SOUTHAMPTON 2021' : 'MEMORY 8 · JANUARY 2022', lt < 1.5 ? lt : lt - 1.5) + vignette();
+}
+/* ---------------- 8: present day: the jersey on the hook ---------------- */
+function sBye(t) {
+  const lt = t - T.bye;
+  let o = `<rect width="1080" height="1920" fill="url(#room)"/>`;
+  o += `<g><clipPath id="win"><rect x="560" y="420" width="420" height="640" rx="10"/></clipPath><g clip-path="url(#win)">${goldenBg(t, 1000)}</g>
+    <rect x="560" y="420" width="420" height="640" rx="10" fill="none" stroke="#2a1608" stroke-width="18"/><path d="M770,420 L770,1060 M560,740 L980,740" stroke="#2a1608" stroke-width="12"/></g>`;
+  o += `<path d="M560,1060 L-200,1920 L700,1920 L980,1060 Z" fill="#ffcf8a" opacity=".18"/>`;
+  o += `<rect y="1500" width="1080" height="420" fill="#3a2414"/><rect x="0" y="1480" width="1080" height="30" fill="#2a1608"/>`;
+  o += jersey(380, 1030, .95, Math.sin(t * 1.2) * 1.5) + dust(t, 25, 9);
+  const k = easeOut(prog(lt, 0, 1.0));
+  o += player(KT, { x: lerp(940, 760, k), y: 1900, scale: 1.0, pose: lt > .8 ? 'reach' : 'rest', dir: -1, ext: 1, hand: 'open', expr: 'cry', mouth: 'frown', look: -1, t });
+  o += cap(540, 300, 'May 2025.', 84, '#fff', prog(lt, .2, .5));
+  o += cap(540, 400, 'He walked away from whites.', 58, '#ffe0a8', prog(lt, .9, 1.3));
+  return o + vignette();
+}
+/* ---------------- 9: but the fire never left ---------------- */
+function sEnd(t) {
+  const lt = t - T.end;
+  let o = `<rect width="1080" height="1920" fill="#0a0406"/>` + flames(t, 1920, 1.1, .9) + embers(t, 60);
+  o += aura(540, 1880, 1.25, t, '#ff3b1f', '#ffd21f');
+  o += player(KT_BAT, { x: 540, y: 1880, scale: 1.08, pose: 'celebrate', expr: 'angry', mouth: 'tight', t });
+  o += cap(540, 330, 'But the fire...', 76, '#fff', prog(lt, 0, .25));
+  o += slam(540, 450, '...NEVER LEFT.', 100, '#ff8c1a', lt, .45, -3);
+  o += cap(540, 600, 'Comment: your favourite Kohli Test memory?', 38, '#fff', prog(lt, .8, 1.1));
+  const k = backOut(prog(lt, 1.0, 1.3));
+  o += `<g transform="translate(540,1720) scale(${f(k * 100) / 100})"><rect x="-300" y="-70" width="600" height="130" rx="65" fill="#ff1e2d" stroke="#000" stroke-width="8"/><text x="-30" y="22" font-family="${F}" font-weight="900" font-size="60" text-anchor="middle" fill="#fff">SUBSCRIBE</text>
+    <g transform="translate(220,-6) rotate(${f(Math.sin(t * 22) * 16)})"><path d="M-30,18 Q-30,-30 0,-34 Q30,-30 30,18 L40,28 L-40,28 Z" fill="#ffd84a" stroke="#000" stroke-width="6"/><circle cx="0" cy="36" r="8" fill="#ffd84a" stroke="#000" stroke-width="5"/></g></g>`;
+  o += cap(540, 1600, CONFIG.channel, 52, '#e6c25a', prog(lt, 1.1, 1.4));
+  return o + vignette();
+}
+
+const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
+  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1f"/><stop offset=".55" stop-color="#1a1240"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+  <linearGradient id="goldDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf3a"/><stop offset="1" stop-color="#b36b00"/></linearGradient>
+  <linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a14"/><stop offset=".7" stop-color="#5a3a26"/></linearGradient>
+  <radialGradient id="leak" cx=".1" cy=".15" r=".7"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+  <filter id="memory" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".70 .38 .09 0 .02  .17 .82 .08 0 .01  .13 .26 .55 0 0  0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope="1.08" intercept="-.03"/><feFuncG type="linear" slope="1.08" intercept="-.04"/><feFuncB type="linear" slope="1.02" intercept="-.03"/></feComponentTransfer></filter>
+</defs>`;
+const CUTS = [T.hook + .8, T.adel, T.adel + 1.0, T.grind, T.grind + 1.4, T.army, T.army + 1.6, T.drive, T.drive + 2.0, T.aus, T.era, T.era + 1, T.era + 2, T.pain, T.pain + 1.5, T.bye, T.end];
+function overlay(t) {
+  let a = 0;
+  CUTS.forEach(c => { if (t >= c && t < c + .12) a = Math.max(a, 1 - prog(t, c, c + .12)); });
+  let o = a > 0 ? `<rect width="1080" height="1920" fill="${t >= T.pain && t < T.bye ? '#000' : '#fff'}" opacity="${f(a * 100) / 100}"/>` : '';
+  if (t > DURATION - .35) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .35, DURATION) * 100) / 100}"/>`;
+  o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="#000" stroke-width="4" paint-order="stroke">fan animation</text>`;
+  return o;
+}
+function renderFrame(t) {
+  let b;
+  if (t < T.adel) b = sHook(t);
+  else if (t < T.grind) b = sAdel(t);
+  else if (t < T.army) b = sGrind(t);
+  else if (t < T.drive) b = sArmy(t);
+  else if (t < T.aus) b = sDrive(t);
+  else if (t < T.era) b = sAus(t);
+  else if (t < T.pain) b = sEra(t);
+  else if (t < T.bye) b = sPain(t);
+  else if (t < T.end) b = sBye(t);
+  else b = sEnd(t);
+  let z = 1; CUTS.forEach(c => { if (t >= c && t < c + .3) z = Math.max(z, 1 + .07 * (1 - easeOut(prog(t, c, c + .3)))); });
+  if (z > 1) b = `<g transform="translate(540,960) scale(${f(z * 1000) / 1000}) translate(-540,-960)">${b}</g>`;
+  const memory = t >= T.adel && t < T.bye;          // the past is faded film; the present is in full colour
+  if (memory) b = `<g filter="url(#memory)">${b}</g>` + grain(t);
+  document.getElementById('stage').innerHTML = DEFS() + b + overlay(t);
+}
+window.renderFrame = renderFrame;
+window.DURATION = DURATION;
+renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '1.2'));
+</script>
+</body>
+</html>

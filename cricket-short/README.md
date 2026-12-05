@@ -315,3 +315,31 @@ a strand-textured beard and hair, nose and lip shading. Every episode that uses 
 ```
 `HARDIK` in `lib.js`: bleached textured crop with a dark skin fade, a trimmed beard on the jaw, an ear stud,
 sleeve tattoos on both forearms, a paw-print neck tattoo and a chunky watch. Generic India-style kit, #33.
+
+## Episode 13: "WHITES. A MEMORY." (Kohli's Test era, 28s)
+
+Build: `./build_whites.sh` → `out/whites_a_memory_short.mp4`. No jokes: an emotional, aggressive memory reel. The past is shown as faded film with grain, gate flicker and a "MEMORY n" tag; the present day is in full colour.
+
+| Time | Beat |
+|---|---|
+| 0–2s | Hook: a white #18 jersey falls in a spotlight with a heartbeat, then a BRAAM and Kohli roaring as the stumps shatter. "Remember him?" |
+| 2–5s | Memory 1, Adelaide 2014: first Test as captain, 115 and 141 slammed on screen |
+| 5–8s | Memory 2, the grind: dawn sprint, then FITNESS. FIRE. NO EXCUSES. |
+| 8–11s | Memory 3, the pace army: three quicks in shades, a stump cartwheels, "...that feared NO ONE." |
+| 11–14s | Memory 4, Pune 2019: slow-motion cover drive, then 254* career best |
+| 14–17s | Memory 5, Australia 2018-19: first Test series win there. EVER. |
+| 17–20s | Memory 6, the era: 3 aggressive cuts, a win counter to 40, WORLD No.1 · 5 YEARS |
+| 20–23s | Memories 7–8: WTC final 2021 lost in the rain, captaincy given up in 2022 (the C badge falls) |
+| 23–26s | Present: May 2025, he touches the #18 jersey on the hook, tears |
+| 26–28s | "But the fire... NEVER LEFT.", comment prompt, subscribe |
+
+Score (`audio_whites.py`): an original cinematic score in D minor at 120 bpm.
+- One piano motif runs through every chapter:
+  - soft piano in the memories
+  - strings and brass in the pace-army section
+  - a broken solo in the rain
+  - sung by a cello at the goodbye
+  - the full orchestra at the end
+- Spiccato string ostinato, taiko ensemble, trailer braams on the cuts, choir, harp and celesta.
+- Projector clicks under the memories; rain and thunder in the pain section.
+- Mixed with a low-shelf and presence EQ so it holds up on phone speakers.
