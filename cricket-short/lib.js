@@ -238,7 +238,9 @@ function kohliHead(p, s, skin) {
    trimmed salt-and-pepper beard + moustache. */
 function dhoniBackHair(p, s) {
   const hc = p.hairColor, sway = Math.sin((s.t || 0) * 2.2) * 6;
-  if (p.look === 'short') return `<path d="M-112,-790 Q-128,-912 0,-922 Q128,-912 112,-790 L108,-700 L-108,-700 Z" fill="${hc}" ${OL}/>`;
+  if (p.look === 'short') return `<path d="M-108,-790 Q-124,-900 0,-912 Q124,-900 108,-790 L104,-730 L-104,-730 Z" fill="${hc}" ${OL}/>
+    <ellipse cx="-104" cy="-724" rx="18" ry="30" fill="${p.skin}" ${OL}/><ellipse cx="104" cy="-724" rx="18" ry="30" fill="${p.skin}" ${OL}/>
+    <path d="M-106,-738 Q-98,-724 -104,-708 M106,-738 Q98,-724 104,-708" fill="none" stroke="${INK}" stroke-width="3.5" opacity=".45"/>`;
   if (p.look === 'long') {   // 2004-05: long, layered, sun-streaked hair past the shoulders
     const hl = p.hairLight || '#b07a3e';
     return `<path d="M-118,-800 Q-140,-920 0,-934 Q140,-920 118,-800 Q140,-700 ${f(150 + sway)},-600 Q${f(160 + sway)},-520 ${f(132 + sway)},-470 Q120,-500 108,-480 Q98,-540 84,-560 L-84,-560 Q-98,-540 -108,-480 Q-120,-500 ${f(-132 + sway)},-470 Q${f(-160 + sway)},-520 ${f(-150 + sway)},-600 Q-140,-700 -118,-800 Z" fill="${hc}" ${OL}/>
@@ -252,9 +254,19 @@ function dhoniHead(p, s, skin) {
   const open = m === 'roar' ? (s.open == null ? 1 : s.open) : 0, ch = open * 50;
   let o = '';
   // broad, square-ish face
-  o += `<path d="M-100,-784 Q-108,-704 -98,-660 Q-86,-612 -50,${-590 + ch} Q0,${-574 + ch} 50,${-590 + ch} Q86,-612 98,-660 Q108,-704 100,-784 Q96,-884 0,-890 Q-96,-884 -100,-784 Z" fill="${skin}" ${OL}/>`;
+  if (p.look === 'short') o += `<path d="M-96,-790 Q-102,-712 -90,-664 Q-74,-614 -40,${-588 + ch} Q0,${-570 + ch} 40,${-588 + ch} Q74,-614 90,-664 Q102,-712 96,-790 Q92,-884 0,-890 Q-92,-884 -96,-790 Z" fill="${skin}" ${OL}/>`;
+  else o += `<path d="M-100,-784 Q-108,-704 -98,-660 Q-86,-612 -50,${-590 + ch} Q0,${-574 + ch} 50,${-590 + ch} Q86,-612 98,-660 Q108,-704 100,-784 Q96,-884 0,-890 Q-96,-884 -100,-784 Z" fill="${skin}" ${OL}/>`;
+  if (p.look === 'short') {   // stubble along the jaw, darker on the chin, plus sideburns
+    const bc = p.beardColor || hc;
+    o += `<path d="M-94,-750 Q-94,-690 -80,-650 Q-62,-612 -36,${-596 + ch} Q0,${-582 + ch} 36,${-596 + ch} Q62,-612 80,-650 Q94,-690 94,-750 L84,-748 Q84,-690 66,-660 Q36,-640 0,-646 Q-36,-640 -66,-660 Q-84,-690 -84,-748 Z" fill="${bc}" opacity=".42"/>`;
+    o += `<path d="M-34,-628 Q0,-622 34,-628 Q30,${-590 + ch} 0,${-580 + ch} Q-30,${-590 + ch} -34,-628 Z" fill="${bc}" opacity=".55"/>`;
+    const sr = rng(21);
+    for (let i = 0; i < 46; i++) { const a2 = Math.PI * (.08 + sr() * .84), rr = 60 + sr() * 30, x = Math.cos(a2) * rr * 1.2, y = -690 + Math.sin(a2) * rr * .95 + ch * .5;
+      o += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.6 + sr() * 1.4)}" fill="${bc}" opacity=".7"/>`; }
+    o += `<path d="M-95,-796 Q-94,-770 -91,-750 Q-87,-760 -86,-796 Z M95,-796 Q94,-770 91,-750 Q87,-760 86,-796 Z" fill="${hc}" opacity=".7"/>`;
+  }
   // trimmed beard with grey flecks
-  if (p.look !== 'long') o += `<path d="M-98,-708 Q-92,-640 -52,${-602 + ch} Q0,${-582 + ch} 52,${-602 + ch} Q92,-640 98,-708 L88,-700 Q80,-664 44,-650 Q0,-656 -44,-650 Q-80,-664 -88,-700 Z" fill="${p.beardColor || hc}" opacity="${p.look === 'short' ? .55 : .85}" ${OL}/>`;
+  if (!p.look) o += `<path d="M-98,-708 Q-92,-640 -52,${-602 + ch} Q0,${-582 + ch} 52,${-602 + ch} Q92,-640 98,-708 L88,-700 Q80,-664 44,-650 Q0,-656 -44,-650 Q-80,-664 -88,-700 Z" fill="${p.beardColor || hc}" opacity="${p.look === 'short' ? .55 : .85}" ${OL}/>`;
   const r = rng(13);
   if (!p.look) for (let i = 0; i < 9; i++) { const a = Math.PI * (0.15 + r() * 0.7), rr = 74 + r() * 14, x = Math.cos(a) * rr * 1.05, y = -680 + Math.sin(a) * rr * .9 + ch * .6;
     o += `<path d="M${f(x)},${f(y)} l3,7" stroke="#a89f96" stroke-width="3" stroke-linecap="round"/>`; }
@@ -301,8 +313,9 @@ function dhoniHead(p, s, skin) {
     }
   });
   if (p.look === 'short') {   // 2011: short, neat crop with a soft fringe
-    o += `<path d="M-108,-780 Q-116,-906 -4,-916 Q112,-912 108,-780 Q100,-840 70,-858 Q30,-850 0,-866 Q-30,-850 -70,-858 Q-100,-840 -108,-780 Z" fill="${hc}" ${OL}/>`;
-    o += `<path d="M-60,-884 Q-30,-900 0,-886 M14,-890 Q44,-902 70,-882" fill="none" stroke="#3a2618" stroke-width="5" stroke-linecap="round"/>`;
+    // short, messy, spiky crop (gelled spikes on top, tight on the sides)
+    o += `<path d="M-100,-790 Q-112,-850 -98,-884 L-106,-906 L-80,-904 L-78,-930 L-54,-914 L-42,-946 L-22,-920 L-2,-954 L16,-922 L40,-950 L52,-916 L80,-934 L82,-904 L106,-900 L98,-872 Q112,-832 100,-790 Q94,-830 70,-848 Q40,-838 14,-856 Q-6,-842 -30,-850 Q-64,-844 -84,-826 Q-96,-812 -100,-790 Z" fill="${hc}" ${OL}/>`;
+    o += `<path d="M-60,-880 L-46,-922 M-18,-884 L-4,-930 M24,-884 L38,-926 M60,-870 L76,-908" fill="none" stroke="#4a3a30" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
     return o;
   }
   if (p.look === 'long') {    // 2004-05: centre-parted long hair falling past the ears, streaked
