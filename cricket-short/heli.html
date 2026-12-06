@@ -35,6 +35,8 @@ const D_07 = { ...D_LONG, jersey: '#8cc8ee', jersey2: '#1a56c4', trousers: '#1a3
 const D_SHORT = { ...DHONI, look: 'short', skin: '#b67a4e', hairColor: '#141010', beardColor: '#1e1612' };
 const D_SHORT_BAT = { ...D_SHORT, pads: true };
 const D_KEEP = { ...D_SHORT, keeper: true, pads: true };
+// a slightly bigger ball everywhere in this Short, so it reads on a phone screen
+const _ball = ball; ball = (x, y, r, rot) => _ball(x, y, r * 1.35, rot);
 const D_NOW = { ...DHONI };
 const D_NOW_BAT = { ...D_NOW, pads: true };
 const F = 'Inter';
