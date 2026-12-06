@@ -26,7 +26,13 @@ Needs Node + Playwright (Chromium), Python 3 + numpy, and ffmpeg.
 5. **Pin a short comment** and reply to comments in the first 30 minutes.
 6. **Ride the news:** post the same day as big cricket moments when possible.
 
+7. **Emotion + aggression beats jokes** for legend stories: tell them as a memory or flashback (rise → glory → pain → goodbye → "the fire never left").
+8. **Open with a question or symbol** ("Remember him?", the #18 jersey), then a loud payoff in the first second.
+9. **Premium cinematic score:** one recurring melody that builds chapter by chapter, with braams and taikos on the cuts. Balance it for phone speakers.
+10. **End with an easy comment prompt** ("your favourite ___ memory?").
+
 Why: King's City 18 (41s, slow loading-screen opening, posted at 12 AM) got 316 views and 33% stayed to watch.
+Best so far: "Whites. A Memory." (28s, emotional memory reel, cinematic score) got 3.1k views and 58 likes.
 
 ## Customise
 In `scene.html`, edit the `CONFIG` block at the top for your channel handle and captions.
