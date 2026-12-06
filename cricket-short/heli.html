@@ -118,7 +118,9 @@ function heliU(lt, HIT) {
   if (lt < HIT - .55) return 0;
   if (lt < HIT - .3) return lerp(0, .26, easeInOut(prog(lt, HIT - .55, HIT - .3)));
   if (lt < HIT) return lerp(.26, KF.dhoniHeliContact, easeIn2(prog(lt, HIT - .3, HIT)));
-  return lerp(KF.dhoniHeliContact, 1, easeOut(prog(lt, HIT, HIT + .75)));
+  if (lt < HIT + .6) return lerp(KF.dhoniHeliContact, KF.dhoniHeliFinish, easeOut(prog(lt, HIT, HIT + .6)));
+  if (lt < HIT + .75) return KF.dhoniHeliFinish;                      // a beat at the top of the loop
+  return lerp(KF.dhoniHeliFinish, 1, easeInOut(prog(lt, HIT + .75, HIT + 1.15)));   // the bat comes down, on the go
 }
 function heliShot(p, x, y, sc, lt, HIT, t, expr = 'focus') {
   const u = heliU(lt, HIT);
