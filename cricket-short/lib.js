@@ -282,12 +282,21 @@ function dhoniHead(p, s, skin) {
       o += `<path d="M${ex - 20},-734 Q${ex},-754 ${ex + 20},-734" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
       o += `<path d="M${ex - side * 26},-776 Q${ex},-790 ${ex + side * 26},-780" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
     } else if (e === 'focus' || e === 'normal') {
-      o += `<ellipse cx="${ex}" cy="-738" rx="21" ry="17" fill="#fff" ${OL}/><circle cx="${ex + lk}" cy="-738" r="8" fill="#2a170c"/><circle cx="${ex + lk + 3}" cy="-741" r="2.5" fill="#fff"/>`;
+      // almond eyes: flat-ish lower lid, heavy upper lid, iris tucked under it
+      const eye = `M${ex - 24},-736 Q${ex - 6},-752 ${ex + 24},-738 Q${ex + 4},-726 ${ex - 24},-736 Z`;
+      o += `<clipPath id="dEye${side}${Math.round(ex)}"><path d="${eye}"/></clipPath><path d="${eye}" fill="#fff"/>`;
+      o += `<g clip-path="url(#dEye${side}${Math.round(ex)})"><circle cx="${ex + lk}" cy="-739" r="9.5" fill="#2a170c"/><circle cx="${ex + lk + 3}" cy="-742" r="2.5" fill="#fff"/></g>`;
+      o += `<path d="${eye}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>`;
+      o += `<path d="M${ex - 26},-737 Q${ex - 6},-755 ${ex + 26},-739" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+      o += `<path d="M${ex - 20},-756 Q${ex},-762 ${ex + 20},-754" fill="none" stroke="${INK}" stroke-width="3" opacity=".35" stroke-linecap="round"/>`;
       o += `<path d="M${ex - side * 28},${e === 'focus' ? -770 : -778} Q${ex},-786 ${ex + side * 26},${e === 'focus' ? -764 : -778}" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
     } else {  // sleepy / calm: half-lidded, unbothered
-      o += `<ellipse cx="${ex}" cy="-736" rx="21" ry="15" fill="#fff" ${OL}/><circle cx="${ex + lk}" cy="-732" r="7.5" fill="#2a170c"/>`;
-      o += `<path d="M${ex - 24},-736 Q${ex},-756 ${ex + 24},-736 L${ex + 24},-754 L${ex - 24},-754 Z" fill="${skin}"/>`;
-      o += `<path d="M${ex - 23},-737 Q${ex},-742 ${ex + 23},-737" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+      const eye = `M${ex - 24},-734 Q${ex - 4},-744 ${ex + 24},-736 Q${ex + 4},-726 ${ex - 24},-734 Z`;
+      o += `<clipPath id="dEyeS${side}${Math.round(ex)}"><path d="${eye}"/></clipPath><path d="${eye}" fill="#fff"/>`;
+      o += `<g clip-path="url(#dEyeS${side}${Math.round(ex)})"><circle cx="${ex + lk}" cy="-733" r="9" fill="#2a170c"/></g>`;
+      o += `<path d="${eye}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>`;
+      o += `<path d="M${ex - 26},-734 Q${ex - 4},-747 ${ex + 26},-737" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+      o += `<path d="M${ex - 20},-752 Q${ex},-758 ${ex + 20},-750" fill="none" stroke="${INK}" stroke-width="3" opacity=".35" stroke-linecap="round"/>`;
       o += `<path d="M${ex - side * 28},-770 Q${ex},-780 ${ex + side * 26},-772" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
     }
   });
