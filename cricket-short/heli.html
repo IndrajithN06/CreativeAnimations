@@ -11,6 +11,7 @@
 <body>
 <svg id="stage" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg>
 <script src="lib.js"></script>
+<script src="batrig.js"></script>
 <script>
 /* =====================================================================
    EPISODE 14: "THE HELICOPTER EXPRESS" — MS Dhoni's journey, told as a train ride (fan animation)
@@ -108,20 +109,24 @@ function jersey7(x, y, s) {
     <text x="0" y="120" font-family="${F}" font-weight="900" font-size="48" text-anchor="middle" fill="#ff8c1a" letter-spacing="4">DHONI</text>
     <text x="0" y="300" font-family="${F}" font-weight="900" font-size="180" text-anchor="middle" fill="#ff8c1a">7</text></g>`;
 }
-// the helicopter shot, as in the real thing: high backlift, a fast downswing to a yorker-length ball at his feet,
-// then the bottom-hand wrist whip that loops the bat up and around over his head once, easing to a stop
+// the helicopter shot, side-on from the TV camera behind the bowler (3D batting rig, matched to reference footage):
+// open stance, high backlift, a fast downswing to a yorker at the front toe, then the wrist whip loops the bat over his head
+function heliU(lt, HIT) {
+  if (lt < HIT - .55) return 0;
+  if (lt < HIT - .3) return lerp(0, .26, easeInOut(prog(lt, HIT - .55, HIT - .3)));
+  if (lt < HIT) return lerp(.26, KF.dhoniHeliContact, easeIn2(prog(lt, HIT - .3, HIT)));
+  return lerp(KF.dhoniHeliContact, 1, easeOut(prog(lt, HIT, HIT + .75)));
+}
 function heliShot(p, x, y, sc, lt, HIT, t, expr = 'focus') {
-  const face = lt < HIT - .6 ? 'sleepy' : expr;
-  if (lt < HIT - .32) return player(p, { x, y, scale: sc, pose: 'swing', swing: 0, expr: face, mouth: 'flat', t });
-  if (lt < HIT) return player(p, { x, y, scale: sc, pose: 'swing', swing: .55 * easeIn2(prog(lt, HIT - .32, HIT)), expr: face, mouth: 'flat', t });
-  if (lt < HIT + .1) return player(p, { x, y, scale: sc, pose: 'swing', swing: lerp(.55, 1, prog(lt, HIT, HIT + .1)), expr: face, mouth: 'flat', t });
-  const k = easeOut(prog(lt, HIT + .1, HIT + .95));
-  return player(p, { x, y, scale: sc, pose: 'heli', batAng: 130 + 430 * k, blur: k < .75, expr, mouth: 'flat', look: -1, t });
+  const u = heliU(lt, HIT);
+  let o = '';
+  if (lt > HIT + .05 && lt < HIT + .5) {   // motion blur of the loop
+    const k = prog(lt, HIT + .05, HIT + .5);
+    o += `<path d="M${f(x + 160 * sc)},${f(y - 700 * sc)} A${f(240 * sc)},${f(200 * sc)} 0 1 0 ${f(x - 180 * sc)},${f(y - 640 * sc)}" fill="none" stroke="#fff" stroke-width="${f(40 * sc)}" stroke-linecap="round" opacity="${f((1 - k) * .3)}"/>`;
+  }
+  return o + batRig(p, { view: 'bowler', x, y, scale: sc, keys: KF.dhoniHeli, u, expr: lt < HIT - .7 ? 'sleepy' : expr, mouth: 'flat', t });
 }
-function heliContact(x, y, sc) {   // sweet spot of the bat at the bottom of the downswing (swing u = .55)
-  const u = .55, hx = 110 - 220 * u, hy = -540 + 120 * Math.sin(Math.PI * u) + 10, a = (-160 + 290 * u) * Math.PI / 180;
-  return [x + (hx - Math.sin(a) * 210) * sc, y + (hy + Math.cos(a) * 210) * sc];
-}
+function heliContact(x, y, sc, p) { return rigContact(p || D_SHORT_BAT, KF.dhoniHeli, KF.dhoniHeliContact, 'bowler', x, y, sc); }
 /* ---------------- 0: HOOK: cold open on the six ---------------- */
 function sHook(t) {
   const lt = t - T.hook, HIT = .45;
@@ -288,7 +293,7 @@ function sBye(t) {
 function sEnd(t) {
   const lt = t - T.end;
   let o = goldenBg(t, 1000) + rays(540, 1000, t * .3, '#ffb000', '#ffd84a', 18).replace(/opacity="[^"]*"/g, 'opacity=".2"');
-  o += player(D_NOW, { x: 540, y: 1880, scale: 1.08, pose: 'heli', batAng: 200 + lt * 520, blur: true, expr: 'sleepy', mouth: 'smile', look: -1, t });
+  o += heliShot(D_NOW_BAT, 540, 1880, 1.1, lt + 1.4, .55, t, 'sleepy');
   o += cap(540, 330, 'But the helicopter...', 70, '#fff', prog(lt, 0, .25));
   o += slam(540, 450, '...NEVER LANDED.', 96, '#4dd2ff', lt, .45, -3);
   o += cap(540, 580, 'Comment: your favourite Dhoni moment?', 40, '#fff', prog(lt, .8, 1.1));

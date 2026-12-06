@@ -67,6 +67,20 @@ KF.abdScoop = [
   [1.00, P({ fF: [150, 0, 72], tF: [.7, 0, .7], fB: [-70, 0, 34], tB: [.2, 0, 1], heel: 1, hip: [40, 158, 24], chest: [84, 414, 56], sAx: [.95, -.18, -.12], hand: [120, 420, 120], bat: [-.4, .85, .3], look: -1 })],
 ];
 KF.abdScoopContact = .72;
+// MS Dhoni helicopter shot (from reference footage): open, slightly crouched stance with a high backlift;
+// a short stride, then a fast downswing that meets a yorker right at the front toe with the bottom hand dominant;
+// the wrists whip the bat up towards the bowler and it loops over the head once, finishing over the leg-side shoulder.
+KF.dhoniStance = P({ fF: [82, 0, 0], fB: [-82, 0, 0], hip: [0, 262, -14], chest: [8, 536, 24], sAx: [1, -.02, -.12], hand: [-10, 340, 90], bat: [-.3, -.92, .22] });
+KF.dhoniHeli = [
+  [0.00, KF.dhoniStance],
+  [0.26, P({ fF: [104, 0, 6], fB: [-86, 0, 0], hip: [-6, 262, -12], chest: [-4, 538, 22], sAx: [1, -.02, -.12], hand: [-80, 610, 56], bat: [-.5, .76, .42] })],
+  [0.48, P({ fF: [140, 0, 22], tF: [.8, 0, .6], fB: [-86, 0, 6], heel: .3, hip: [28, 248, -2], chest: [70, 516, 30], sAx: [.98, -.12, -.12], hand: [128, 262, 118], bat: [.22, -.95, .18] })],
+  [0.60, P({ fF: [140, 0, 22], tF: [.8, 0, .6], fB: [-86, 0, 6], heel: .5, hip: [30, 254, -4], chest: [62, 526, 24], sAx: [.96, -.05, -.25], hand: [190, 400, 96], bat: [.62, .74, .2] })],
+  [0.72, P({ fF: [140, 0, 22], tF: [.8, 0, .6], fB: [-86, 0, 6], heel: .7, hip: [28, 258, -8], chest: [50, 534, 14], sAx: [.85, 0, -.5], hand: [150, 600, 190], bat: [.3, .88, -.36] })],
+  [0.86, P({ fF: [140, 0, 22], tF: [.8, 0, .6], fB: [-86, 0, 6], heel: .9, hip: [24, 262, -10], chest: [36, 538, 4], sAx: [.7, 0, -.72], hand: [60, 620, -210], bat: [-.5, .5, -.7] })],
+  [1.00, P({ fF: [140, 0, 22], tF: [.8, 0, .6], fB: [-86, 0, 6], heel: 1, hip: [22, 262, -10], chest: [30, 538, 0], sAx: [.6, 0, -.8], hand: [30, 540, -220], bat: [-.7, -.4, -.6] })],
+];
+KF.dhoniHeliContact = .48;
 
 function poseAt(keys, u) {
   u = clamp(u);
@@ -127,7 +141,7 @@ function headOnly(p, s, skin) {
   else if (p.gayle) o += gayleHead(p, s, skin);
   else if (p.rohit) o += rohitHead(p, s, skin);
   else if (p.bumrah) o += bumrahHead(p, s, skin);
-  else if (p.dhoni) o += dhoniBackHair(p, s) + dhoniHead(p, s, skin);
+  else if (p.dhoni) o += `<g transform="translate(0,-590) scale(.86) translate(0,590)">${dhoniBackHair(p, s) + dhoniHead(p, s, skin)}</g>`;
   return o;
 }
 function limbS(pts, w, color) {
