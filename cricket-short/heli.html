@@ -1,0 +1,345 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The Helicopter Express</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg>
+<script src="lib.js"></script>
+<script>
+/* =====================================================================
+   EPISODE 14: "THE HELICOPTER EXPRESS" — MS Dhoni's journey, told as a train ride (fan animation)
+   He started as a railway ticket collector, so every chapter is a station on yellow platform boards.
+   Verified facts only: ticket collector at Kharagpur; ODI debut Chittagong Dec 2004, run out for 0;
+   183* vs Sri Lanka, Jaipur 2005; the helicopter shot learnt from a friend in Ranchi;
+   2007 T20 World Cup as new captain (Johannesburg); 2011 World Cup final, Wankhede, 4 needed off 11,
+   finished with a six; 2013 Champions Trophy: the only captain with all three ICC white-ball trophies;
+   2019 World Cup semi-final run out (Manchester); retirement post on 15 Aug 2020, "from 1929 hrs".
+   Rules: hook in the first second, 28s, generic kits, no team or league logos.
+   ===================================================================== */
+FX.shade = FX.rim = FX.blink = true;
+const CONFIG = { channel: '@CricAnimeBuzz' };
+const DURATION = 28.0;
+const T = { hook: 0, ticket: 1.4, tc: 2.2, debut: 4.6, ranchi: 7.6, t20: 10.4, wc: 13.2, cab: 17.2, semi: 19.8, bye: 22.6, end: 25.6 };
+const D_LONG = { ...DHONI, look: 'long', skin: '#b67a4e', hairColor: '#1a1210', hairLight: '#4a3426', beardColor: '#1e1612' };
+const D_LONG_BAT = { ...D_LONG, pads: true };
+const D_TC = { ...D_LONG, jersey: '#22222e', jersey2: '#e6c25a', trousers: '#22222e', noStripes: true, num: '' };
+const D_NET = { ...D_LONG, jersey: '#f2f0ea', jersey2: '#9a9a9a', trousers: '#5a5a66', noStripes: true, num: '' };
+const D_07 = { ...D_LONG, jersey: '#8cc8ee', jersey2: '#1a56c4', trousers: '#1a3f8f', noStripes: true };
+const D_SHORT = { ...DHONI, look: 'short', skin: '#b67a4e', hairColor: '#141010', beardColor: '#1e1612' };
+const D_SHORT_BAT = { ...D_SHORT, pads: true };
+const D_NOW = { ...DHONI };
+const D_NOW_BAT = { ...D_NOW, pads: true };
+const F = 'Inter';
+
+function shake(t, a) { return `translate(${f(Math.sin(t * 87) * a)},${f(Math.cos(t * 71) * a)})`; }
+function cap(x, y, s, size = 54, fill = '#fff', op = 1) {
+  return `<text x="${x}" y="${y}" font-family="${F}" font-weight="900" font-size="${size}" text-anchor="middle" fill="${fill}" stroke="#000" stroke-width="${size * .2}" stroke-linejoin="round" paint-order="stroke" opacity="${f(clamp(op) * 100) / 100}">${s}</text>`;
+}
+function slam(x, y, s, size, fill, lt, at, rot = -4) {
+  if (lt < at) return '';
+  const k = backOut(prog(lt, at, at + .22));
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${f(k * 100) / 100})">${cap(0, 0, s, size, fill)}</g>`;
+}
+function scoreBoard(top, main, col = '#ffcc33', y = 560) {
+  return `<g transform="translate(540,${y})"><rect x="-400" y="-100" width="800" height="190" rx="16" fill="#0c1424" opacity=".92" stroke="${col}" stroke-width="6"/>
+    <text x="0" y="-36" font-family="${F}" font-weight="900" font-size="38" text-anchor="middle" fill="${col}" letter-spacing="8">${top}</text>
+    <text x="0" y="60" font-family="${F}" font-weight="900" font-size="96" text-anchor="middle" fill="#fff">${main}</text></g>`;
+}
+/* the yellow platform signboard that announces every chapter, sliding in like a station through a train window */
+function station(name, sub, lt) {
+  const k = easeOut(prog(lt, .05, .4)), x = lerp(1500, 540, k);
+  const w = Math.max(name.length * 40 + 120, 520);
+  return `<g transform="translate(${f(x)},250)">
+    <rect x="${-w / 2 + 40}" y="40" width="16" height="70" fill="#3a3a3a"/><rect x="${w / 2 - 56}" y="40" width="16" height="70" fill="#3a3a3a"/>
+    <rect x="${-w / 2}" y="-80" width="${w}" height="130" rx="8" fill="#ffd21f" stroke="#111" stroke-width="8"/>
+    <rect x="${-w / 2 + 12}" y="-68" width="${w - 24}" height="106" rx="4" fill="none" stroke="#111" stroke-width="3"/>
+    <text x="0" y="-2" font-family="${F}" font-weight="900" font-size="64" text-anchor="middle" fill="#111" letter-spacing="4">${name}</text>
+    <text x="0" y="34" font-family="${F}" font-weight="800" font-size="28" text-anchor="middle" fill="#111" letter-spacing="6">${sub}</text></g>`;
+}
+function trainPass(lt) {      // a train streaks across the frame at every new station
+  if (lt < 0 || lt > .38) return '';
+  const k = prog(lt, 0, .38), x = lerp(-2600, 1300, k);
+  let o = `<g transform="translate(${f(x)},0)" opacity="${f((1 - Math.max(0, k - .7) / .3) * 100) / 100}">`;
+  for (let i = 0; i < 4; i++) {
+    const cx = i * 640;
+    o += `<rect x="${cx}" y="560" width="620" height="1000" rx="30" fill="${i % 2 ? '#2b4a8a' : '#8a2b2b'}"/><rect x="${cx}" y="560" width="620" height="60" fill="#ffd21f" opacity=".85"/>`;
+    for (let w = 0; w < 3; w++) o += `<rect x="${cx + 50 + w * 190}" y="680" width="140" height="160" rx="12" fill="#ffe7a8" opacity=".9"/>`;
+  }
+  return o + `</g><rect width="1080" height="1920" fill="#fff" opacity="${f((1 - k) * 12) / 100}"/>`;
+}
+function stadiumNight(t, flash = 0) {
+  let o = nightBg(t, flash);
+  const r = rng(9);
+  o += `<rect y="760" width="1080" height="460" fill="#141d33"/>`;
+  for (let i = 0; i < 260; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(780 + r() * 420)}" r="9" fill="${['#ff5a5a', '#ffd21f', '#4da3ff', '#fff', '#ff8c1a'][i % 5]}" opacity="${f(.35 + .3 * Math.abs(Math.sin(t * 6 + i)))}"/>`;
+  return o + `<rect y="1200" width="1080" height="720" fill="url(#grassNight)"/>`;
+}
+function stadiumDay(t) {
+  let o = `<rect width="1080" height="1920" fill="url(#skyDay)"/>`;
+  const r = rng(11);
+  o += `<rect y="760" width="1080" height="460" fill="#5a6a86"/>`;
+  for (let i = 0; i < 260; i++) o += `<circle cx="${f(r() * 1080)}" cy="${f(780 + r() * 420)}" r="9" fill="${['#ff7a5a', '#ffe14d', '#6ab8ff', '#fff', '#2e8b57'][i % 5]}" opacity=".6"/>`;
+  return o + `<rect y="1200" width="1080" height="720" fill="url(#grassDay)"/>`;
+}
+function rainFx(t, n = 140) {
+  const r = rng(31); let o = '';
+  for (let i = 0; i < n; i++) { const x = r() * 1180 - 50, sp = 1800 + r() * 900, y = ((t * sp + r() * 2000) % 2000) - 80;
+    o += `<line x1="${f(x)}" y1="${f(y)}" x2="${f(x - 14)}" y2="${f(y + 70)}" stroke="#b9c8e0" stroke-width="3" opacity=".45"/>`; }
+  return o;
+}
+function confetti(t, n = 60, seed = 77, cols = ['#1a56c4', '#ff8c1a', '#ffcc33', '#fff', '#3dff8a']) {
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) { const x = r() * 1080 + Math.sin(t * 3 + i) * 40, y = -40 + ((t * (300 + r() * 300) + r() * 1900) % 1960);
+    o += `<rect x="${f(x)}" y="${f(y)}" width="18" height="30" fill="${cols[i % cols.length]}" transform="rotate(${f(t * 300 + i * 40)} ${f(x + 9)} ${f(y + 15)})"/>`; }
+  return o;
+}
+function jersey7(x, y, s) {
+  return `<g transform="translate(${f(x)},${f(y)}) scale(${s})">
+    <path d="M0,-40 Q0,-70 20,-70" fill="none" stroke="#c9a35a" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-150,0 L0,-30 L150,0" fill="none" stroke="#5a3418" stroke-width="12" stroke-linecap="round"/>
+    <path d="M-60,-24 Q0,10 60,-24 L150,10 L210,140 L140,170 L120,120 L120,380 L-120,380 L-120,120 L-140,170 L-210,140 L-150,10 Z" fill="#1a56c4" stroke="#000" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M-60,-24 Q0,30 60,-24" fill="none" stroke="#ff8c1a" stroke-width="9"/>
+    <text x="0" y="120" font-family="${F}" font-weight="900" font-size="48" text-anchor="middle" fill="#ff8c1a" letter-spacing="4">DHONI</text>
+    <text x="0" y="300" font-family="${F}" font-weight="900" font-size="180" text-anchor="middle" fill="#ff8c1a">7</text></g>`;
+}
+// the helicopter shot, as in the real thing: high backlift, a fast downswing to a yorker-length ball at his feet,
+// then the bottom-hand wrist whip that loops the bat up and around over his head once, easing to a stop
+function heliShot(p, x, y, sc, lt, HIT, t, expr = 'focus') {
+  const face = lt < HIT - .6 ? 'sleepy' : expr;
+  if (lt < HIT - .32) return player(p, { x, y, scale: sc, pose: 'swing', swing: 0, expr: face, mouth: 'flat', t });
+  if (lt < HIT) return player(p, { x, y, scale: sc, pose: 'swing', swing: .55 * easeIn2(prog(lt, HIT - .32, HIT)), expr: face, mouth: 'flat', t });
+  if (lt < HIT + .1) return player(p, { x, y, scale: sc, pose: 'swing', swing: lerp(.55, 1, prog(lt, HIT, HIT + .1)), expr: face, mouth: 'flat', t });
+  const k = easeOut(prog(lt, HIT + .1, HIT + .95));
+  return player(p, { x, y, scale: sc, pose: 'heli', batAng: 130 + 430 * k, blur: k < .75, expr, mouth: 'flat', look: -1, t });
+}
+function heliContact(x, y, sc) {   // sweet spot of the bat at the bottom of the downswing (swing u = .55)
+  const u = .55, hx = 110 - 220 * u, hy = -540 + 120 * Math.sin(Math.PI * u) + 10, a = (-160 + 290 * u) * Math.PI / 180;
+  return [x + (hx - Math.sin(a) * 210) * sc, y + (hy + Math.cos(a) * 210) * sc];
+}
+/* ---------------- 0: HOOK: cold open on the six ---------------- */
+function sHook(t) {
+  const lt = t - T.hook, HIT = .45;
+  let o = stadiumNight(t, lt > HIT ? 1 : 0);
+  [[230, 300, .5, '#ffd21f'], [850, 260, .7, '#ff4d6d'], [540, 520, .9, '#4dd2ff']].forEach(([x, y, st, c]) => o += firework(x, y, lt - st, c));
+  const ox = 540, oy = 1800, sc = 1.2, [cx, cy] = heliContact(ox, oy, sc);
+  o += `<g transform="${shake(t, lt > HIT && lt < HIT + .4 ? 14 * (1 - prog(lt, HIT, HIT + .4)) : 0)}">${heliShot(D_SHORT_BAT, ox, oy, sc, lt, HIT, t)}</g>`;
+  if (lt < HIT) { const k = prog(lt, 0, HIT); o += ball(lerp(600, cx, k), lerp(1400, cy, k), lerp(14, 30, k), lt * 900); }
+  else { const k = prog(lt, HIT, 1.4); o += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(lerp(cx, 780, k))}" y2="${f(lerp(cy, -100, easeOut(k)))}" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity="${f((1 - k) * 60) / 100}"/>` + ball(lerp(cx, 780, k), lerp(cy, -100, easeOut(k)), lerp(30, 10, k), lt * 1400); if (lt < HIT + .15) o += burst(cx, cy, 150, 12, '#fff7b0') + shockwave(cx, cy, prog(lt, HIT, HIT + .5)); }
+  o += cap(540, 250, '2 APRIL 2011 · WANKHEDE', 40, '#fff', prog(lt, 0, .12));
+  o += slam(540, 380, 'ONE SHOT.', 130, '#fff', lt, .42, -4);
+  o += slam(540, 500, 'A WHOLE NATION SCREAMED.', 52, '#ffcc33', lt, .85, -2);
+  return o + vignette();
+}
+/* ---------------- 1: rewind -> the ticket ---------------- */
+function sTicket(t) {
+  const lt = t - T.ticket;
+  let o;
+  if (lt < .3) {   // tape rewinds the six
+    o = `<g transform="translate(0,${f(Math.sin(lt * 90) * 6)})">${sHook(T.hook + 1.3 - lt * 4)}</g>`;
+    const r = rng(Math.floor(t * 30));
+    for (let i = 0; i < 9; i++) o += `<rect x="0" y="${f(r() * 1920)}" width="1080" height="${f(6 + r() * 20)}" fill="#fff" opacity=".35"/>`;
+    o += `<text x="80" y="200" font-family="${F}" font-weight="900" font-size="80" fill="#fff">◀◀</text>`;
+    return o;
+  }
+  const ll = lt - .3;
+  o = `<rect width="1080" height="1920" fill="#0b0a08"/><path d="M440,-40 L640,-40 L900,1920 L180,1920 Z" fill="url(#beamGrad)" opacity=".35"/>` + dust(t, 20, 3);
+  const k = easeOut(prog(ll, 0, .25));
+  o += `<g transform="translate(540,${f(lerp(1300, 960, k))}) rotate(${f(lerp(-14, -5, k))})">
+    <rect x="-380" y="-200" width="760" height="400" rx="18" fill="#f3e6c4" stroke="#6a4a20" stroke-width="6"/>
+    <rect x="-350" y="-170" width="700" height="60" fill="#7a2a1a"/><text x="0" y="-128" font-family="${F}" font-weight="900" font-size="36" text-anchor="middle" fill="#f3e6c4" letter-spacing="10">PLATFORM TICKET</text>
+    <text x="-330" y="-40" font-family="${F}" font-weight="800" font-size="34" fill="#3a2a10">PASSENGER</text><text x="330" y="-40" font-family="${F}" font-weight="900" font-size="42" text-anchor="end" fill="#1a1208">M.S. DHONI</text>
+    <text x="-330" y="40" font-family="${F}" font-weight="800" font-size="34" fill="#3a2a10">FROM</text><text x="330" y="40" font-family="${F}" font-weight="900" font-size="42" text-anchor="end" fill="#1a1208">RANCHI</text>
+    <text x="-330" y="120" font-family="${F}" font-weight="800" font-size="34" fill="#3a2a10">TO</text><text x="330" y="120" font-family="${F}" font-weight="900" font-size="42" text-anchor="end" fill="#c0281c">${ll > .35 ? 'HISTORY' : '???'}</text>
+    ${ll > .35 ? `<circle cx="250" cy="-140" r="${f(26 * backOut(prog(ll, .35, .45)))}" fill="#0b0a08"/>` : ''}</g>`;
+  o += cap(540, 400, 'It started with a ticket.', 66, '#fff', prog(ll, .05, .25));
+  return o + vignette();
+}
+/* ---------------- 2: Kharagpur platform ---------------- */
+function sTC(t) {
+  const lt = t - T.tc;
+  let o = `<rect width="1080" height="1920" fill="url(#dusk)"/>`;
+  const tx = -((lt * 2600) % 2560);           // the train thunders past behind him
+  for (let i = 0; i < 6; i++) { const cx = tx + i * 640; o += `<rect x="${f(cx)}" y="780" width="620" height="560" rx="24" fill="${i % 2 ? '#2b4a8a' : '#6a2020'}"/>`; for (let w = 0; w < 3; w++) o += `<rect x="${f(cx + 50 + w * 190)}" y="880" width="140" height="150" rx="10" fill="#ffe7a8" opacity=".85"/>`; }
+  o += `<rect y="1340" width="1080" height="580" fill="#6b6b70"/><rect y="1340" width="1080" height="28" fill="#ffd21f"/>`;
+  o += `<rect x="70" y="600" width="40" height="760" fill="#3a3a44"/><g transform="translate(90,1000) rotate(-3)"><rect x="-10" y="-150" width="230" height="300" fill="#f4ecd8" stroke="#000" stroke-width="5"/><text x="105" y="-90" font-family="${F}" font-weight="900" font-size="34" text-anchor="middle" fill="#c0281c">CRICKET</text><text x="105" y="-50" font-family="${F}" font-weight="900" font-size="34" text-anchor="middle" fill="#111">TRIALS</text><circle cx="105" cy="40" r="44" fill="#c0281c"/><path d="M75,40 Q105,20 135,40 M75,40 Q105,60 135,40" stroke="#fff" stroke-width="4" fill="none"/></g>`;
+  o += player(D_TC, { x: 600, y: 1880, scale: 1.12, pose: 'rest', expr: lt > 1.2 ? 'focus' : 'sleepy', mouth: 'flat', look: -1, t });
+  o += `<g transform="translate(${f(600 - 66 * 1.12)},${f(1880 - 500 * 1.12)})"><rect x="-34" y="-18" width="68" height="36" rx="6" fill="#e6c25a" stroke="#000" stroke-width="4"/><text x="0" y="10" font-family="${F}" font-weight="900" font-size="24" text-anchor="middle" fill="#000">TC</text></g>`;
+  o += cap(540, 520, 'A ticket collector...', 70, '#fff', prog(lt, .3, .55));
+  o += slam(540, 630, '...with a dream.', 74, '#ffcc33', lt, 1.2, -3);
+  return o + station('KHARAGPUR', 'WHERE IT STARTED', lt) + vignette();
+}
+/* ---------------- 3: debut 0 -> 183* ---------------- */
+function sDebut(t) {
+  const lt = t - T.debut;
+  let o;
+  if (lt < 1.4) {
+    o = stadiumDay(t) + `<rect width="1080" height="1920" fill="#000" opacity=".25"/>`;
+    o += player(D_LONG_BAT, { x: lerp(620, 520, lt / 1.4), y: 1880, scale: 1.1, pose: 'rest', bat: true, expr: 'sleepy', mouth: 'flat', look: 1, t });
+    o += scoreBoard('ODI DEBUT · RUN OUT', '0', '#ff5a5a', 600);
+    return o + station('CHITTAGONG', '2004 · THE DEBUT', lt) + vignette();
+  }
+  const ll = lt - 1.4;
+  o = stadiumDay(t) + rays(540, 1000, t * .5, '#ffb000', '#ffd84a', 20).replace(/opacity="[^"]*"/g, 'opacity=".25"');
+  for (let i = 0; i < 4; i++) { const k = ((ll * 1.4) + i / 4) % 1; o += ball(lerp(540, [-80, 1160, 100, 980][i], k), lerp(1200, -80, easeOut(k)), 22, ll * 900); }
+  o += aura(540, 1880, 1.2, t, '#ff8c1a', '#ffd84a');
+  o += player(D_LONG_BAT, { x: 540, y: 1880, scale: 1.1, pose: 'celebrate', expr: 'happy', mouth: 'roar', open: .8, t });
+  o += `<g transform="translate(0,${f((1 - backOut(prog(ll, 0, .25))) * -300)})">${scoreBoard('VS SRI LANKA', '183*', '#ffcc33', 600)}</g>`;
+  o += cap(540, 760, 'Long hair. No fear.', 56, '#fff', prog(ll, .3, .55));
+  return o + station('JAIPUR', '2005 · THE ARRIVAL', ll) + vignette();
+}
+/* ---------------- 4: Ranchi: the shot no coach taught ---------------- */
+function sRanchi(t) {
+  const lt = t - T.ranchi;
+  let o = goldenBg(t, 1000) + `<rect y="1300" width="1080" height="620" fill="#b0784a"/>` + dust(t, 50, 7);
+  for (let i = 0; i < 3; i++) { const k = (lt * .8 + i / 3) % 1; o += `<ellipse cx="${f(540 + Math.sin(i * 2) * 200)}" cy="${f(1760 - k * 80)}" rx="${f(60 + k * 120)}" ry="${f(20 + k * 30)}" fill="#e0b07a" opacity="${f((1 - k) * .5)}"/>`; }
+  o += heliShot(D_NET, 540, 1860, 1.15, lt % 1.4, .5, t);
+  o += cap(540, 520, 'A shot no coach taught him.', 58, '#fff', prog(lt, .3, .55));
+  o += slam(540, 640, 'THE HELICOPTER.', 84, '#4dd2ff', lt, 1.3, -3);
+  return o + station('RANCHI', 'HOME GROUND', lt) + vignette();
+}
+/* ---------------- 5: 2007 T20 World Cup ---------------- */
+function sT20(t) {
+  const lt = t - T.t20;
+  let o = stadiumNight(t, 1) + rays(540, 1100, t * .3, '#2a5aa0', '#8cc8ee', 20).replace(/opacity="[^"]*"/g, 'opacity=".2"') + confetti(lt, 50, 21, ['#8cc8ee', '#fff', '#ffcc33', '#1a56c4']);
+  o += player(D_07, { x: 540, y: 1880, scale: 1.1, pose: 'trophy', expr: 'happy', mouth: 'grin', t });
+  o += cap(540, 520, 'New captain.', 66, '#fff', prog(lt, .3, .5));
+  o += cap(540, 610, 'First World Cup.', 66, '#fff', prog(lt, .8, 1.0));
+  o += slam(540, 740, 'WON.', 130, '#ffcc33', lt, 1.4, -5);
+  return o + station('JOHANNESBURG', '2007 · T20 WORLD CUP', lt) + vignette();
+}
+/* ---------------- 6: 2011: the six ---------------- */
+function sWC(t) {
+  const lt = t - T.wc, HIT = 1.5;
+  let o = stadiumNight(t, lt > HIT ? 1 : 0);
+  if (lt > HIT) [[230, 300, .2, '#ffd21f'], [850, 260, .5, '#ff4d6d'], [540, 520, .8, '#4dd2ff'], [180, 640, 1.2, '#7ee36f'], [900, 600, 1.6, '#ffd21f']].forEach(([x, y, st, c]) => o += firework(x, y, lt - HIT - st, c));
+  const ox = 540, oy = 1800, sc = 1.2, [cx, cy] = heliContact(ox, oy, sc);
+  const slow = lt > HIT - .4 && lt < HIT + .4;
+  if (slow) o += `<rect width="1080" height="1920" fill="#000" opacity=".25"/>`;
+  o += `<g transform="${shake(t, lt > HIT && lt < HIT + .5 ? 16 * (1 - prog(lt, HIT, HIT + .5)) : 0)}">${heliShot(D_SHORT_BAT, ox, oy, sc, lt, HIT, t, lt > HIT + 1.4 ? 'happy' : 'focus')}</g>`;
+  if (lt > .6 && lt < HIT) { const k = prog(lt, .6, HIT); o += ball(lerp(600, cx, k), lerp(1400, cy, k), lerp(12, 30, k), lt * 900); }
+  if (lt >= HIT && lt < HIT + 1.2) { const k = prog(lt, HIT, HIT + 1.2); o += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(lerp(cx, 780, k))}" y2="${f(lerp(cy, -100, easeOut(k)))}" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity="${f((1 - k) * 60) / 100}"/>` + ball(lerp(cx, 780, k), lerp(cy, -100, easeOut(k)), lerp(30, 10, k), lt * 1400); if (lt < HIT + .15) o += burst(cx, cy, 160, 12, '#fff7b0') + shockwave(cx, cy, prog(lt, HIT, HIT + .5)); }
+  if (lt < HIT) o += scoreBoard('WORLD CUP FINAL', '4 needed off 11', '#ffcc33', 560).replace('font-size="96"', 'font-size="76"');
+  else { o += slam(540, 520, 'SIX!', 170, '#fff', lt, HIT + .1, -6); o += cap(540, 660, 'Finished it.', 66, '#fff', prog(lt, HIT + .9, HIT + 1.1)); o += slam(540, 770, 'HIS WAY.', 100, '#4dd2ff', lt, HIT + 1.5, -3); }
+  return o + station('WANKHEDE', '2011 · WORLD CUP FINAL', lt) + vignette();
+}
+/* ---------------- 7: the cabinet ---------------- */
+function sCab(t) {
+  const lt = t - T.cab;
+  let o = rays(540, 1000, t * .4, '#c97a00', '#ffb000', 20);
+  const cups = [['2007', 'T20 WORLD CUP', 250], ['2011', 'WORLD CUP', 540], ['2013', 'CHAMPIONS TROPHY', 830]];
+  cups.forEach(([y, n, x], i) => {
+    const k = backOut(prog(lt, .2 + i * .4, .45 + i * .4)); if (k <= 0) return;
+    o += `<g transform="translate(${x},1240) scale(${f(k * 100) / 100})">${cup(0, 0, i === 1 ? 1.25 : 1.0)}<text x="0" y="70" font-family="${F}" font-weight="900" font-size="48" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="8" paint-order="stroke">${y}</text><text x="0" y="112" font-family="${F}" font-weight="800" font-size="24" text-anchor="middle" fill="#3a1a00">${n}</text></g>`;
+  });
+  o += player(D_SHORT, { x: 540, y: 2300, scale: 1.0, pose: 'clap', expr: 'sleepy', mouth: 'smile', t });
+  o += cap(540, 360, 'The ONLY captain', 70, '#fff', prog(lt, .1, .3));
+  o += cap(540, 460, 'with ALL 3 ICC trophies.', 60, '#fff', prog(lt, .5, .7));
+  return o + vignette();
+}
+/* ---------------- 8: Manchester 2019: inches short ---------------- */
+function sSemi(t) {
+  const lt = t - T.semi, HIT = 1.0, frozen = lt > HIT + .15;
+  let o = stadiumNight(t, 0) + `<rect width="1080" height="1920" fill="#0a1424" opacity=".5"/>`;
+  const run = frozen ? prog(HIT + .15, 0, HIT + .15) : prog(lt, 0, HIT + .15);
+  const dx = lerp(-80, 230, run), bob = frozen ? 0 : Math.abs(Math.sin(lt * 14)) * 20;
+  o += stumpsSvg(985, 1640, 1.3, lt > HIT ? 1 : 0, lt > HIT ? 14 * easeOut(prog(lt, HIT, HIT + .3)) : 0);
+  o += `<line x1="880" y1="1660" x2="880" y2="1760" stroke="#fff" stroke-width="8"/>`;               // the crease
+  o += player({ ...D_SHORT_BAT, beardColor: '#3a3430' }, { x: dx, y: 1880 - bob, scale: 1.0, pose: 'reach', dir: 1, ext: 1, hand: 'open', expr: frozen ? 'focus' : 'focus', mouth: 'o', look: 1, t });
+  const hx = dx + 290, hy = 1880 - bob - 520;
+  o += bat(hx, hy, -58, 1.0);
+  if (lt < HIT) { const k = prog(lt, 0, HIT); o += ball(lerp(-60, 985, k), lerp(900, 1530, k) - Math.sin(Math.PI * k) * 200, 22, lt * 900); }
+  if (lt > HIT && lt < HIT + .2) o += burst(985, 1500, 140, 12, '#fff7b0');
+  o += rainFx(t);
+  if (frozen) {
+    o += `<rect width="1080" height="1920" fill="#1a2a4a" opacity=".3"/>`;
+    o += `<path d="M${f(hx + 285)},1730 L880,1730" stroke="#ff3b3b" stroke-width="6" stroke-dasharray="14 10"/>`;
+    o += scoreBoard('WORLD CUP SEMI-FINAL', 'RUN OUT', '#ff5a5a', 640);
+    o += cap(540, 820, 'Inches short.', 80, '#9fb4d8', prog(lt, HIT + .5, HIT + .8));
+  }
+  return o + station('MANCHESTER', '2019 · SEMI-FINAL', lt) + vignette();
+}
+/* ---------------- 9: 19:29 ---------------- */
+function sBye(t) {
+  const lt = t - T.bye;
+  let o = `<rect width="1080" height="1920" fill="url(#room)"/>`;
+  if (lt < 1.3) {
+    o += `<g transform="translate(540,1080) scale(${f(1 + lt * .04)})"><rect x="-300" y="-560" width="600" height="1120" rx="60" fill="#111118" stroke="#000" stroke-width="10"/><rect x="-270" y="-520" width="540" height="1040" rx="30" fill="#1a2238"/>
+      <text x="0" y="-300" font-family="${F}" font-weight="900" font-size="34" text-anchor="middle" fill="#8aa0c8" letter-spacing="6">15 AUGUST 2020</text>
+      <text x="0" y="-150" font-family="${F}" font-weight="900" font-size="190" text-anchor="middle" fill="#fff">19:29</text>
+      <g opacity="${f(prog(lt, .4, .7) * 100) / 100}"><rect x="-230" y="-30" width="460" height="230" rx="24" fill="#26304e"/><text x="0" y="50" font-family="${F}" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">"from 1929 hrs</text><text x="0" y="110" font-family="${F}" font-weight="700" font-size="36" text-anchor="middle" fill="#fff">consider me as</text><text x="0" y="170" font-family="${F}" font-weight="900" font-size="40" text-anchor="middle" fill="#ffcc33">retired."</text></g></g>`;
+    o += cap(540, 520, 'No farewell match.', 66, '#fff', prog(lt, .1, .3));
+    return o + station('15 AUG 2020', 'THE LAST STATION', lt) + vignette();
+  }
+  const ll = lt - 1.3;
+  o += `<rect y="1500" width="1080" height="420" fill="#3a2414"/>` + jersey7(380, 1030, .95) + dust(t, 25, 9);
+  const k = easeOut(prog(ll, 0, .8));
+  o += player(D_NOW, { x: lerp(940, 760, k), y: 1900, scale: 1.0, pose: ll > .6 ? 'reach' : 'rest', dir: -1, ext: 1, hand: 'open', expr: 'cry', mouth: 'frown', look: -1, t });
+  o += cap(540, 520, 'Just...', 70, '#fff', prog(ll, .1, .3));
+  o += slam(540, 640, '19:29.', 110, '#ffcc33', ll, .5, -3);
+  return o + vignette();
+}
+/* ---------------- 10: the helicopter never landed ---------------- */
+function sEnd(t) {
+  const lt = t - T.end;
+  let o = goldenBg(t, 1000) + rays(540, 1000, t * .3, '#ffb000', '#ffd84a', 18).replace(/opacity="[^"]*"/g, 'opacity=".2"');
+  o += player(D_NOW, { x: 540, y: 1880, scale: 1.08, pose: 'heli', batAng: 200 + lt * 520, blur: true, expr: 'sleepy', mouth: 'smile', look: -1, t });
+  o += cap(540, 330, 'But the helicopter...', 70, '#fff', prog(lt, 0, .25));
+  o += slam(540, 450, '...NEVER LANDED.', 96, '#4dd2ff', lt, .45, -3);
+  o += cap(540, 580, 'Comment: your favourite Dhoni moment?', 40, '#fff', prog(lt, .8, 1.1));
+  const k = backOut(prog(lt, 1.0, 1.3));
+  o += `<g transform="translate(540,1720) scale(${f(k * 100) / 100})"><rect x="-300" y="-70" width="600" height="130" rx="65" fill="#ff1e2d" stroke="#000" stroke-width="8"/><text x="-30" y="22" font-family="${F}" font-weight="900" font-size="60" text-anchor="middle" fill="#fff">SUBSCRIBE</text>
+    <g transform="translate(220,-6) rotate(${f(Math.sin(t * 22) * 16)})"><path d="M-30,18 Q-30,-30 0,-34 Q30,-30 30,18 L40,28 L-40,28 Z" fill="#ffd84a" stroke="#000" stroke-width="6"/><circle cx="0" cy="36" r="8" fill="#ffd84a" stroke="#000" stroke-width="5"/></g></g>`;
+  o += cap(540, 1600, CONFIG.channel, 52, '#ffcc33', prog(lt, 1.1, 1.4));
+  return o + vignette();
+}
+
+const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
+  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1f"/><stop offset=".55" stop-color="#1a1240"/></linearGradient>
+  <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ff"/><stop offset=".5" stop-color="#bfe6ff"/></linearGradient>
+  <linearGradient id="grassNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8c45"/><stop offset="1" stop-color="#0f4d22"/></linearGradient>
+  <linearGradient id="grassDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cbf5a"/><stop offset="1" stop-color="#2a7a34"/></linearGradient>
+  <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a4a"/><stop offset=".5" stop-color="#c2577a"/><stop offset=".75" stop-color="#f59a5a"/></linearGradient>
+  <linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14101e"/><stop offset=".7" stop-color="#3a2a26"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+  <linearGradient id="goldDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf3a"/><stop offset="1" stop-color="#b36b00"/></linearGradient>
+</defs>`;
+const STATIONS = [T.tc, T.debut, T.debut + 1.4, T.ranchi, T.t20, T.wc, T.semi, T.bye];
+const CUTS = [T.ticket + .3, T.tc, T.debut, T.debut + 1.4, T.ranchi, T.t20, T.wc, T.cab, T.semi, T.bye, T.bye + 1.3, T.end];
+function overlay(t) {
+  let a = 0;
+  CUTS.forEach(c => { if (t >= c && t < c + .12) a = Math.max(a, 1 - prog(t, c, c + .12)); });
+  let o = a > 0 ? `<rect width="1080" height="1920" fill="#fff" opacity="${f(a * 60) / 100}"/>` : '';
+  STATIONS.forEach(c => o += trainPass(t - c));
+  if (t > DURATION - .35) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .35, DURATION) * 100) / 100}"/>`;
+  o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="#000" stroke-width="4" paint-order="stroke">fan animation</text>`;
+  return o;
+}
+function renderFrame(t) {
+  let b;
+  if (t < T.ticket) b = sHook(t);
+  else if (t < T.tc) b = sTicket(t);
+  else if (t < T.debut) b = sTC(t);
+  else if (t < T.ranchi) b = sDebut(t);
+  else if (t < T.t20) b = sRanchi(t);
+  else if (t < T.wc) b = sT20(t);
+  else if (t < T.cab) b = sWC(t);
+  else if (t < T.semi) b = sCab(t);
+  else if (t < T.bye) b = sSemi(t);
+  else if (t < T.end) b = sBye(t);
+  else b = sEnd(t);
+  let z = 1; CUTS.forEach(c => { if (t >= c && t < c + .3) z = Math.max(z, 1 + .06 * (1 - easeOut(prog(t, c, c + .3)))); });
+  if (z > 1) b = `<g transform="translate(540,960) scale(${f(z * 1000) / 1000}) translate(-540,-960)">${b}</g>`;
+  document.getElementById('stage').innerHTML = DEFS() + b + overlay(t);
+}
+window.renderFrame = renderFrame;
+window.DURATION = DURATION;
+renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '0.9'));
+</script>
+</body>
+</html>

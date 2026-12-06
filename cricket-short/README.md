@@ -349,3 +349,39 @@ Score (`audio_whites.py`): an original cinematic score in D minor at 120 bpm.
 - Spiccato string ostinato, taiko ensemble, trailer braams on the cuts, choir, harp and celesta.
 - Projector clicks under the memories; rain and thunder in the pain section.
 - Mixed with a low-shelf and presence EQ so it holds up on phone speakers.
+
+## Episode 14: "THE HELICOPTER EXPRESS" (MS Dhoni's journey, 28s)
+
+Build: `./build_heli.sh` → `out/helicopter_express_short.mp4`. The story is told as a train ride rather than as "memories": Dhoni started as a railway ticket collector, so every chapter arrives as a yellow platform signboard, with a train streaking across the frame.
+
+| Time | Beat |
+|---|---|
+| 0–1.4s | Hook: cold open on the 2011 six. "ONE SHOT. A WHOLE NATION SCREAMED." |
+| 1.4–2.2s | Tape rewind to a platform ticket: M.S. DHONI, from RANCHI, to ??? → punched: HISTORY |
+| 2.2–4.6s | KHARAGPUR: a ticket collector on the platform as a train thunders past. "...with a dream." |
+| 4.6–7.6s | CHITTAGONG 2004: debut, run out for 0 → JAIPUR 2005: 183* |
+| 7.6–10.4s | RANCHI: practising the helicopter. "A shot no coach taught him." |
+| 10.4–13.2s | JOHANNESBURG 2007: new captain, first World Cup. WON. |
+| 13.2–17.2s | WANKHEDE 2011: 4 needed off 11 → the helicopter six, fireworks, "Finished it. HIS WAY." |
+| 17.2–19.8s | Three trophies: the only captain with all 3 ICC trophies |
+| 19.8–22.6s | MANCHESTER 2019: direct hit, bat inches short of the crease. "Inches short." |
+| 22.6–25.6s | 15 AUG 2020: phone at 19:29, "from 1929 hrs consider me as retired", #7 jersey on the hook |
+| 25.6–28s | "But the helicopter... NEVER LANDED.", comment prompt, subscribe |
+
+Helicopter shot (matched to reference footage):
+- high backlift
+- a fast downswing to a yorker-length ball, with contact at the toes
+- a bottom-hand wrist whip
+- one loop over the head that eases into the finish
+
+Looks (`lib.js`, `DHONI.look`):
+- `'long'`: 2004–07, dark straight shoulder-length hair
+- `'short'`: 2011, spiky crop
+- default: today
+
+Score (`audio_heli.py`): an original calm-heroic cinematic score in D major at 120 bpm.
+- A flute and piano theme.
+- Train-wheel clacks and a helicopter-rotor chop as the pulse.
+- A three-note station chime at every stop.
+- A full orchestral climax on the 2011 six.
+- Piano and cello for the run-out and 19:29.
