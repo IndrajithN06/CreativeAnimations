@@ -26,7 +26,7 @@
 FX.shade = FX.rim = FX.blink = true;
 const CONFIG = { channel: '@CricAnimeBuzz' };
 const DURATION = 28.0;
-const T = { hook: 0, ticket: 1.4, tc: 2.2, debut: 4.6, ranchi: 7.6, t20: 10.4, wc: 13.2, cab: 17.2, semi: 19.8, bye: 22.6, end: 25.6 };
+const T = { hook: 0, ticket: 1.4, tc: 2.2, debut: 4.2, ranchi: 6.8, t20: 9.2, keep: 11.4, wc: 13.6, cab: 17.2, semi: 19.8, bye: 22.6, end: 25.6 };
 const D_LONG = { ...DHONI, look: 'long', skin: '#b67a4e', hairColor: '#1a1210', hairLight: '#4a3426', beardColor: '#1e1612' };
 const D_LONG_BAT = { ...D_LONG, pads: true };
 const D_TC = { ...D_LONG, jersey: '#22222e', jersey2: '#e6c25a', trousers: '#22222e', noStripes: true, num: '' };
@@ -34,6 +34,7 @@ const D_NET = { ...D_LONG, jersey: '#f2f0ea', jersey2: '#9a9a9a', trousers: '#5a
 const D_07 = { ...D_LONG, jersey: '#8cc8ee', jersey2: '#1a56c4', trousers: '#1a3f8f', noStripes: true };
 const D_SHORT = { ...DHONI, look: 'short', skin: '#b67a4e', hairColor: '#141010', beardColor: '#1e1612' };
 const D_SHORT_BAT = { ...D_SHORT, pads: true };
+const D_KEEP = { ...D_SHORT, keeper: true, pads: true };
 const D_NOW = { ...DHONI };
 const D_NOW_BAT = { ...D_NOW, pads: true };
 const F = 'Inter';
@@ -183,13 +184,13 @@ function sTC(t) {
 function sDebut(t) {
   const lt = t - T.debut;
   let o;
-  if (lt < 1.4) {
+  if (lt < 1.2) {
     o = stadiumDay(t) + `<rect width="1080" height="1920" fill="#000" opacity=".25"/>`;
-    o += player(D_LONG_BAT, { x: lerp(620, 520, lt / 1.4), y: 1880, scale: 1.1, pose: 'rest', bat: true, expr: 'sleepy', mouth: 'flat', look: 1, t });
+    o += player(D_LONG_BAT, { x: lerp(620, 520, lt / 1.2), y: 1880, scale: 1.1, pose: 'rest', bat: true, expr: 'sleepy', mouth: 'flat', look: 1, t });
     o += scoreBoard('ODI DEBUT · RUN OUT', '0', '#ff5a5a', 600);
     return o + station('CHITTAGONG', '2004 · THE DEBUT', lt) + vignette();
   }
-  const ll = lt - 1.4;
+  const ll = lt - 1.2;
   o = stadiumDay(t) + rays(540, 1000, t * .5, '#ffb000', '#ffd84a', 20).replace(/opacity="[^"]*"/g, 'opacity=".25"');
   for (let i = 0; i < 4; i++) { const k = ((ll * 1.4) + i / 4) % 1; o += ball(lerp(540, [-80, 1160, 100, 980][i], k), lerp(1200, -80, easeOut(k)), 22, ll * 900); }
   o += aura(540, 1880, 1.2, t, '#ff8c1a', '#ffd84a');
@@ -218,6 +219,33 @@ function sT20(t) {
   o += slam(540, 740, 'WON.', 130, '#ffcc33', lt, 1.4, -5);
   return o + station('JOHANNESBURG', '2007 · T20 WORLD CUP', lt) + vignette();
 }
+/* ---------------- 5b: behind the stumps: lightning hands ---------------- */
+function sKeep(t) {
+  const lt = t - T.keep, HIT = .55, sc = 1.1, px = 650, py = 1880;
+  let o = stadiumNight(t, lt > HIT && lt < HIT + .2 ? 1 : 0);
+  if (lt > HIT - .25 && lt < HIT + .5) o += `<rect width="1080" height="1920" fill="#06101f" opacity="${f(.35 * (1 - prog(lt, HIT + .2, HIT + .5)) * 100) / 100}"/>`;
+  const stumped = lt >= HIT;
+  o += player(D_KEEP, { x: px, y: py, scale: sc, pose: stumped ? 'stump' : 'keeper', stance: 1, expr: 'focus', mouth: stumped && lt > HIT + .4 ? 'roar' : 'flat', look: stumped ? -1 : 0, t });
+  // the batter's back foot: out of the crease, too late to get back
+  const lift = lt < .2 ? 0 : lt < HIT + .2 ? Math.sin(prog(lt, .2, HIT + .2) * Math.PI) : 0;
+  const fx = lt < HIT + .2 ? lerp(120, 180, prog(lt, 0, HIT)) : lerp(180, 110, easeOut(prog(lt, HIT + .2, HIT + .6)));
+  o += `<line x1="0" y1="1830" x2="560" y2="1830" stroke="#fff" stroke-width="10" opacity=".85"/>`;
+  o += `<g transform="translate(${f(fx)},${f(1800 - lift * 60)}) rotate(${f(-8 - lift * 10)})"><rect x="-70" y="-330" width="110" height="300" rx="40" fill="#f6f6f2" stroke="${INK}" stroke-width="7"/><path d="M-60,-260 L30,-260 M-60,-190 L30,-190 M-60,-120 L30,-120" stroke="#cfcfcf" stroke-width="6"/><path d="M-80,-30 L70,-30 Q110,-30 110,0 L110,10 L-80,10 Z" fill="#fff" stroke="${INK}" stroke-width="7"/><rect x="-80" y="0" width="190" height="14" fill="#ff8c1a"/></g>`;
+  const scx = px - 250 * sc + 30, base = 1760;
+  o += stumpsSvg(scx, base, 1.3, stumped ? prog(lt, HIT, HIT + .7) : 0, stumped ? 6 * easeOut(prog(lt, HIT, HIT + .3)) : 0);
+  // the ball, from the bowler's hand into his gloves
+  const gx = px, gy = py - 330 * sc;
+  if (lt < HIT - .08) { const k = prog(lt, 0, HIT - .08); o += ball(lerp(540, gx + 10, k), lerp(1150, gy, easeIn2(k)), lerp(10, 30, k), lt * 900); }
+  if (stumped && lt < HIT + .25) {
+    const k = prog(lt, HIT, HIT + .25);
+    o += `<path d="M${gx},${gy} L${f(lerp(gx, scx, .4))},${gy - 50} L${f(lerp(gx, scx, .55))},${gy + 20} L${scx},${base - 280}" fill="none" stroke="#fff7b0" stroke-width="${f(22 * (1 - k))}" stroke-linejoin="round"/>`;
+    o += burst(scx, base - 290, 170, 12, '#fff7b0') + shockwave(scx, base - 290, k);
+  }
+  o += cap(540, 520, 'Behind the stumps...', 62, '#fff', prog(lt, .1, .3));
+  o += slam(540, 650, 'STUMPED!', 120, '#ff5a5a', lt, HIT + .15, -5);
+  o += cap(540, 770, 'Faster than the eye.', 58, '#4dd2ff', prog(lt, HIT + .7, HIT + .9));
+  return o + station('THE GLOVES', 'WICKETKEEPER', lt) + vignette();
+}
 /* ---------------- 6: 2011: the six ---------------- */
 function sWC(t) {
   const lt = t - T.wc, HIT = 1.5;
@@ -233,18 +261,35 @@ function sWC(t) {
   else { o += slam(540, 520, 'SIX!', 170, '#fff', lt, HIT + .1, -6); o += cap(540, 660, 'Finished it.', 66, '#fff', prog(lt, HIT + .9, HIT + 1.1)); o += slam(540, 770, 'HIS WAY.', 100, '#4dd2ff', lt, HIT + 1.5, -3); }
   return o + station('WANKHEDE', '2011 · WORLD CUP FINAL', lt) + vignette();
 }
-/* ---------------- 7: the cabinet ---------------- */
+/* ---------------- 7: the captain: cool head, then the cabinet ---------------- */
 function sCab(t) {
   const lt = t - T.cab;
+  if (lt < 1.15) {
+    let o = stadiumNight(t, 0) + `<rect width="1080" height="1920" fill="#0b2a4a" opacity=".45"/>`;
+    for (let i = 0; i < 26; i++) { const k = (lt * .5 + i / 26) % 1; o += `<circle cx="${f((i * 137) % 1080)}" cy="${f(lerp(1900, 300, k))}" r="${4 + i % 4}" fill="#cfefff" opacity="${f((1 - k) * 60) / 100}"/>`; }
+    // the field map: he moves a fielder... and the next ball goes straight there
+    o += `<g transform="translate(540,600)"><ellipse rx="330" ry="210" fill="#2f8c45" opacity=".9" stroke="#fff" stroke-width="6"/><ellipse rx="170" ry="110" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 12" opacity=".7"/><rect x="-14" y="-50" width="28" height="100" fill="#d9b779"/>`;
+    [[-200, -60, -230, 120], [210, -110, 250, 40], [60, 150, -80, 170]].forEach(([x0, y0, x1, y1], i) => {
+      const k = easeInOut(prog(lt, .15 + i * .1, .5 + i * .1)), x = lerp(x0, x1, k), y = lerp(y0, y1, k);
+      o += `<path d="M${x0},${y0} L${x1},${y1}" stroke="#ffcc33" stroke-width="5" stroke-dasharray="12 10" opacity=".8"/><circle cx="${f(x)}" cy="${f(y)}" r="20" fill="#1a56c4" stroke="#fff" stroke-width="5"/>`;
+    });
+    if (lt > .75) { const k = prog(lt, .75, 1.0); o += `<line x1="0" y1="0" x2="${f(-230 * k)}" y2="${f(120 * k)}" stroke="#fff" stroke-width="6"/>` + ball(-230 * k, 120 * k, 16, lt * 900); if (k >= 1) o += burst(-230, 120, 70, 10, '#ffcc33'); }
+    o += `</g>`;
+    o += player(D_SHORT, { x: 520, y: 1990, scale: 1.05, pose: 'reach', dir: -1, ext: 1, hand: 'open', expr: 'sleepy', mouth: 'smile', look: -1, t });
+    o += cap(540, 920, 'One quiet field change...', 54, '#fff', prog(lt, .15, .35));
+    o += slam(540, 1030, 'CAPTAIN COOL.', 96, '#bfefff', lt, .7, -4);
+    return o + vignette();
+  }
+  const ll = lt - 1.15;
   let o = rays(540, 1000, t * .4, '#c97a00', '#ffb000', 20);
   const cups = [['2007', 'T20 WORLD CUP', 250], ['2011', 'WORLD CUP', 540], ['2013', 'CHAMPIONS TROPHY', 830]];
   cups.forEach(([y, n, x], i) => {
-    const k = backOut(prog(lt, .2 + i * .4, .45 + i * .4)); if (k <= 0) return;
+    const k = backOut(prog(ll, .05 + i * .25, .25 + i * .25)); if (k <= 0) return;
     o += `<g transform="translate(${x},1240) scale(${f(k * 100) / 100})">${cup(0, 0, i === 1 ? 1.25 : 1.0)}<text x="0" y="70" font-family="${F}" font-weight="900" font-size="48" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="8" paint-order="stroke">${y}</text><text x="0" y="112" font-family="${F}" font-weight="800" font-size="24" text-anchor="middle" fill="#3a1a00">${n}</text></g>`;
   });
   o += player(D_SHORT, { x: 540, y: 2300, scale: 1.0, pose: 'clap', expr: 'sleepy', mouth: 'smile', t });
-  o += cap(540, 360, 'The ONLY captain', 70, '#fff', prog(lt, .1, .3));
-  o += cap(540, 460, 'with ALL 3 ICC trophies.', 60, '#fff', prog(lt, .5, .7));
+  o += cap(540, 360, 'The ONLY captain', 70, '#fff', prog(ll, 0, .15));
+  o += cap(540, 460, 'with ALL 3 ICC trophies.', 60, '#fff', prog(ll, .35, .5));
   return o + vignette();
 }
 /* ---------------- 8: Manchester 2019: inches short ---------------- */
@@ -314,8 +359,8 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
   <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
   <linearGradient id="goldDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf3a"/><stop offset="1" stop-color="#b36b00"/></linearGradient>
 </defs>`;
-const STATIONS = [T.tc, T.debut, T.debut + 1.4, T.ranchi, T.t20, T.wc, T.semi, T.bye];
-const CUTS = [T.ticket + .3, T.tc, T.debut, T.debut + 1.4, T.ranchi, T.t20, T.wc, T.cab, T.semi, T.bye, T.bye + 1.3, T.end];
+const STATIONS = [T.tc, T.debut, T.debut + 1.2, T.ranchi, T.t20, T.keep, T.wc, T.semi, T.bye];
+const CUTS = [T.ticket + .3, T.tc, T.debut, T.debut + 1.2, T.ranchi, T.t20, T.keep, T.wc, T.cab, T.cab + 1.15, T.semi, T.bye, T.bye + 1.3, T.end];
 function overlay(t) {
   let a = 0;
   CUTS.forEach(c => { if (t >= c && t < c + .12) a = Math.max(a, 1 - prog(t, c, c + .12)); });
@@ -332,7 +377,8 @@ function renderFrame(t) {
   else if (t < T.debut) b = sTC(t);
   else if (t < T.ranchi) b = sDebut(t);
   else if (t < T.t20) b = sRanchi(t);
-  else if (t < T.wc) b = sT20(t);
+  else if (t < T.keep) b = sT20(t);
+  else if (t < T.wc) b = sKeep(t);
   else if (t < T.cab) b = sWC(t);
   else if (t < T.semi) b = sCab(t);
   else if (t < T.bye) b = sSemi(t);

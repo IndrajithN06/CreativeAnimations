@@ -8,7 +8,7 @@ import numpy as np
 SR, DUR = 44100, 28.0
 N = int(SR * DUR)
 rng = np.random.default_rng(707)
-T = dict(hook=0, ticket=1.4, tc=2.2, debut=4.6, jaipur=6.0, ranchi=7.6, t20=10.4, wc=13.2, cab=17.2, semi=19.8, bye=22.6, end=25.6)
+T = dict(hook=0, ticket=1.4, tc=2.2, debut=4.2, jaipur=5.4, ranchi=6.8, t20=9.2, keep=11.4, wc=13.6, cab=17.2, semi=19.8, bye=22.6, end=25.6)
 BUS = {k: np.zeros((N, 2)) for k in ('drums', 'music', 'pads', 'fx')}
 HITS = []          # big drum hits: the pads duck under them
 BEAT = .5          # 120 bpm
@@ -273,7 +273,7 @@ def epic_drums(start, end, vol=1.0, dense=1):
 add(crowd(1.5, .1), 0, .7, 0, 'fx', .5)
 add(rotor(.5, 9), 0, .45, 0, 'fx')
 add(heartbeat(.9), 0, .8, 0, 'drums')
-HIT = .4
+HIT = .45
 add(wood_crack(), HIT, 1.0, 0, 'fx'); add(impact(2.0), HIT, 1.0, 0, 'fx'); add(taiko_ens(1.2), HIT, 1.0, 0, 'drums'); HITS.append(HIT)
 add(braam(50, 1.4), HIT, .8, 0, 'music', .5); add(crash(2.4), HIT, .6, 0, 'drums')
 add(brass([62, 66, 69, 74], .9, .04), HIT + .02, .9, 0, 'music', .5); add(choir([62, 66, 69], 1.0, .05, .4), HIT, .8, 0, 'music', .5)
@@ -289,44 +289,55 @@ add(punch(), Tk + .65, .9, .2, 'fx')
 Tc = T['tc']
 add(horn(1.2), Tc - .1, .55, -.4, 'fx', .5); add(rumble(2.4), Tc, .7, 0, 'fx'); arrive(Tc)
 for k in range(10): add(clack(), Tc + k * .18, .5, (-1) ** k * .4, 'drums')
-pad(D_, Tc, 2.5, .55, 1800); lowend(D_, Tc, 2.4, .6)
+pad(D_, Tc, 2.1, .55, 1800); lowend(D_, Tc, 2.0, .6)
 theme(Tc + .2, 'flute', 0, 0, 4, .9)
 theme(Tc + .2, 'piano', -12, 0, 4, .35)
 add(harp(62), Tc + 1.2, .4, .3, 'music'); add(taiko(.5, 46), Tc + 1.2, .6, 0, 'drums')
 # ---- 4.6: debut 0, then 183* ----
 Db = T['debut']
 arrive(Db)
-add(ens([47, 54, 59], 1.4, 1400, .1, .4), Db, .6, 0, 'pads', .5); add(piano(59, 1.6, .6), Db + .1, .5, 0, 'music'); add(piano(54, 1.6, .5), Db + .5, .4, 0, 'music')
+add(ens([47, 54, 59], 1.2, 1400, .1, .4), Db, .6, 0, 'pads', .5); add(piano(59, 1.6, .6), Db + .1, .5, 0, 'music'); add(piano(54, 1.6, .5), Db + .5, .4, 0, 'music')
 add(crowd(1.3), Db, .3, 0, 'fx')
 J = T['jaipur']
 arrive(J, .8)
 train_pulse(J, T['ranchi'], 1.0)
-for i, ch in enumerate((D_, A_)): pad(ch, J + i * .8, .9, .8, 3600); lowend(ch, J + i * .8, .8, .9)
+for i, ch in enumerate((D_, A_)): pad(ch, J + i * .7, .8, .8, 3600); lowend(ch, J + i * .7, .7, .9)
 add(brass([62, 66, 69], .5, .04), J, .9, 0, 'music', .4); add(crash(1.6), J, .4, 0, 'drums'); add(taiko_ens(1.0), J, 1.0, 0, 'drums')
-for k in range(3): add(wood_crack(), J + .1 + k * .7, .6, (-1) ** k * .4, 'fx'); add(crowd(.7), J + .15 + k * .7, .6, 0, 'fx')
+for k in range(2): add(wood_crack(), J + .1 + k * .7, .6, (-1) ** k * .4, 'fx'); add(crowd(.7), J + .15 + k * .7, .6, 0, 'fx')
 theme(J, 'strings', 0, 0, 4, .7)
 # ---- 7.6: Ranchi: the helicopter is born ----
 R = T['ranchi']
 arrive(R)
-add(rotor(2.8, 6 + 0, .55), R, .7, 0, 'fx')
-for i, ch in enumerate((Bm, G_)): pad(ch, R + i * 1.4, 1.6, .75, 3000); lowend(ch, R + i * 1.4, 1.4, .8)
+add(rotor(2.4, 6 + 0, .55), R, .7, 0, 'fx')
+for i, ch in enumerate((Bm, G_)): pad(ch, R + i * 1.2, 1.4, .75, 3000); lowend(ch, R + i * 1.2, 1.2, .8)
 theme(R + .1, 'flute', 0, 8, 16, .85)
 for k in range(8): add(harp([62, 66, 69, 74][k % 4] + 12 * (k > 3)), R + k * .14, .35, .3, 'music')
 train_pulse(R, R + 1.3, .6, False)
 add(whoosh(.4), R + 1.15, .6, 0, 'fx'); add(braam(50, 1.2), R + 1.3, .55, 0, 'music', .5); add(taiko_ens(.9), R + 1.3, .9, 0, 'drums'); HITS.append(R + 1.3)
-add(riser(1.2, .8), R + 1.6, .55, 0, 'fx'); add(roll(.6, .8), R + 2.2, .8, 0, 'drums')
+add(riser(1.0, .8), R + 1.4, .55, 0, 'fx'); add(roll(.5, .8), R + 1.9, .8, 0, 'drums')
 # ---- 10.4: Johannesburg 2007: the first cup ----
 W7 = T['t20']
 arrive(W7)
-epic_drums(W7, W7 + 2.8, .9, 2)
+epic_drums(W7, W7 + 2.2, .9, 2)
 for i, ch in enumerate((D_, A_, G_)):
-    at = W7 + i * .93; pad(ch, at, 1.1, 1.0, 4200); lowend(ch, at, .93, 1.0)
+    at = W7 + i * .73; pad(ch, at, .9, 1.0, 4200); lowend(ch, at, .73, 1.0)
     add(choir([n + 12 for n in ch], 1.1, .12, .3), at, .7, 0, 'music', .5)
 theme(W7, 'brass', 0, 0, 4, .75); theme(W7, 'strings', 12, 0, 4, .45)
-add(crowd(2.8), W7, .8, 0, 'fx', .5)
+add(crowd(2.2), W7, .8, 0, 'fx', .5)
 add(impact(1.4), W7 + 1.4, .8, 0, 'fx'); add(crash(2.0), W7 + 1.4, .55, 0, 'drums'); add(brass([74, 78, 81], .9, .04), W7 + 1.4, .9, 0, 'music', .5)
-for k in range(8): add(celesta(86 + [0, 2, 4, 7][k % 4]), W7 + 1.5 + k * .1, .4, (-1) ** k * .5, 'music')
-# ---- 13.2: Wankhede 2011: tension -> THE SIX -> the full theme ----
+for k in range(6): add(celesta(86 + [0, 2, 4, 7][k % 4]), W7 + 1.5 + k * .1, .4, (-1) ** k * .5, 'music')
+# ---- 11.4: behind the stumps: lightning hands ----
+Kp = T['keep']
+arrive(Kp)
+add(ens([38, 45, 50], 2.0, 1100, .1, .4), Kp, .7, 0, 'pads', .5); add(heartbeat(.9), Kp + .05, .8, 0, 'drums')
+add(whoosh(.4), Kp + .15, .5, 0, 'fx')
+KH = Kp + .55
+add(wood_crack(), KH, 1.0, -.3, 'fx'); add(clack(), KH + .02, .9, -.3, 'fx'); add(impact(1.6), KH, .9, 0, 'fx'); add(taiko_ens(1.1), KH, 1.0, 0, 'drums'); HITS.append(KH)
+add(braam(45, 1.2), KH, .7, 0, 'music', .5); add(crash(1.6), KH, .5, 0, 'drums'); add(crowd(1.6, .05) * 1.3, KH + .05, .9, 0, 'fx', .5)
+add(brass([62, 66, 69], .6, .04), KH + .15, .9, 0, 'music', .4); pad(Bm, KH + .15, 1.4, .9, 3800); lowend(Bm, KH + .15, 1.4, .9)
+for k in range(6): add(celesta(86 + [0, 4, 7, 12][k % 4]), KH + .7 + k * .09, .35, (-1) ** k * .5, 'music')
+add(riser(.6, .8), Kp + 1.6, .5, 0, 'fx')
+# ---- 13.6: Wankhede 2011: tension -> THE SIX -> the full theme ----
 Wc = T['wc']
 arrive(Wc)
 add(ens([38, 45, 50], 1.4, 900, .2, .3), Wc, .7, 0, 'pads', .5)
@@ -337,16 +348,20 @@ add(wood_crack(), H6, 1.1, 0, 'fx'); add(impact(2.4), H6, 1.0, 0, 'fx'); add(boo
 add(braam(50, 1.8), H6, .9, 0, 'music', .5); add(crash(3.0), H6, .7, 0, 'drums')
 add(crowd(2.6, .05) * 1.5, H6 + .05, 1.0, 0, 'fx', .5); add(pops(10), H6 + .2, .55, 0, 'fx', .5); add(rotor(1.4, 14), H6 + .05, .55, 0, 'fx')
 for i, ch in enumerate((D_, A_, Bm, G_)):
-    at = H6 + .2 + i * .52; pad(ch, at, .65, 1.1, 4800); lowend(ch, at, .52, 1.1)
+    at = H6 + .2 + i * .45; pad(ch, at, .55, 1.1, 4800); lowend(ch, at, .45, 1.1)
     add(choir([n + 12 for n in ch], .7, .05, .25), at, .8, 0, 'music', .5); add(taiko_ens(.85), at, .9, 0, 'drums'); HITS.append(at)
 theme(H6 + .2, 'brass', 0, 0, 8, .9, beat=.26); theme(H6 + .2, 'strings', 12, 0, 8, .6, beat=.26); theme(H6 + .2, 'flute', 12, 0, 8, .5, beat=.26)
 add(impact(1.4), H6 + 1.5, .7, 0, 'fx'); add(brass([74, 78, 81, 86], .9, .04), H6 + 1.5, .9, 0, 'music', .5)
-# ---- 17.2: the cabinet: one hit per trophy ----
+# ---- 17.2: captain cool, then the cabinet: one hit per trophy ----
 Cb = T['cab']
-for i, (at, ch) in enumerate(((Cb + .2, [62, 66, 69]), (Cb + .6, [66, 69, 74]), (Cb + 1.0, [69, 74, 78]))):
-    add(brass(ch, .5, .04), at, .8 + .1 * i, 0, 'music', .4); add(taiko_ens(.9 + .1 * i), at, 1.0, 0, 'drums'); HITS.append(at); add(celesta(ch[-1] + 12), at, .5, .3, 'music')
-pad(D_, Cb + 1.0, 1.7, 1.0, 4200); lowend(D_, Cb + 1.0, 1.6, 1.0); add(choir([62, 66, 69, 74], 1.6, .2, .6), Cb + 1.0, .8, 0, 'music', .5)
-add(crash(2.0), Cb + 1.0, .45, 0, 'drums')
+add(ens([50, 57, 62, 66], 1.15, 2600, .2, .4), Cb, .7, 0, 'pads', .5)
+for k in range(8): add(celesta([74, 78, 81, 86][k % 4]), Cb + .1 + k * .1, .3, (-1) ** k * .4, 'music')
+add(wood_crack(), Cb + .75, .5, -.3, 'fx'); add(ding(), Cb + 1.0, .5, 0, 'fx')
+add(brass([62, 69, 74], .4, .04), Cb + .7, .8, 0, 'music', .4); add(taiko_ens(.8), Cb + .7, .9, 0, 'drums'); HITS.append(Cb + .7)
+for i, (at, ch) in enumerate(((Cb + 1.2, [62, 66, 69]), (Cb + 1.45, [66, 69, 74]), (Cb + 1.7, [69, 74, 78]))):
+    add(brass(ch, .4, .04), at, .8 + .1 * i, 0, 'music', .4); add(taiko_ens(.9 + .1 * i), at, 1.0, 0, 'drums'); HITS.append(at); add(celesta(ch[-1] + 12), at, .5, .3, 'music')
+pad(D_, Cb + 1.7, 0.9, 1.0, 4200); lowend(D_, Cb + 1.7, 0.9, 1.0); add(choir([62, 66, 69, 74], .9, .15, .4), Cb + 1.7, .8, 0, 'music', .5)
+add(crash(1.2), Cb + 1.7, .45, 0, 'drums')
 # ---- 19.8: Manchester 2019: the run out ----
 Sm = T['semi']
 arrive(Sm, .6)
