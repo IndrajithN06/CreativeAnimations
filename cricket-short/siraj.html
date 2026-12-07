@@ -137,7 +137,7 @@ function sHyd(t) {
   // young Siraj bowling a taped tennis ball in the lane
   const u = (lt * 1.1) % 1;
   o += bowler(S_KID, 600, 1880, .78, u, t, 'focus');
-  if (u > .62 && u < .95) { const k = prog(u, .62, .95); o += `<circle cx="${f(lerp(470, 700, k))}" cy="${f(lerp(1000, 1500, k))}" r="${f(lerp(18, 40, k))}" fill="#d6f04a" stroke="${INK}" stroke-width="5"/><path d="M${f(lerp(470, 700, k) - 20)},${f(lerp(1000, 1500, k))} l40,0" stroke="#c0281c" stroke-width="6"/>`; }
+  if (u > .62 && u < .95) { const k = prog(u, .62, .95); o += `<circle cx="${f(lerp(760, 960, k))}" cy="${f(lerp(1180, 1620, k))}" r="${f(lerp(18, 40, k))}" fill="#d6f04a" stroke="${INK}" stroke-width="5"/><path d="M${f(lerp(760, 960, k) - 20)},${f(lerp(1180, 1620, k))} l40,0" stroke="#c0281c" stroke-width="6"/>`; }
   o += cap(540, 470, 'Son of an', 70, '#fff', prog(lt, .25, .45));
   o += slam(540, 580, 'AUTO DRIVER.', 96, '#ffcc33', lt, .7, -3);
   return o + chip('HYDERABAD', lt, '#ffcc33') + vignette();
@@ -262,16 +262,18 @@ function sClash(t) {
   o += `<g clip-path="url(#leftHalf)" opacity="${f(split * 50) / 100}">${rays(270, 1000, t * .4, '#5a0f16', '#8a1a24', 12)}</g>`;
   o += `<g clip-path="url(#rightHalf)" opacity="${f(split * 50) / 100}">${rays(810, 1000, -t * .4, '#0f2a5a', '#1a4a8a', 12)}</g>`;
   const lk = backOut(prog(lt, .15, .4)), rk = backOut(prog(lt, 1.15, 1.4));
-  o += `<g transform="translate(270,1000) scale(${f(lk * 100) / 100}) translate(-270,-1000)">${mic(170, 1000, 1.1)}${mic(290, 960, 1.25)}${mic(410, 1000, 1.1)}</g>`;
-  o += `<g transform="translate(810,1000) scale(${f(rk * 100) / 100}) translate(-810,-1000)">${clipboard(810, 980, 1.3)}</g>`;
-  o += cap(270, 760, 'THE LEGENDS', 54, '#ffb0b0', prog(lt, .2, .35));
-  o += cap(810, 760, 'THE COACH', 54, '#b0d0ff', prog(lt, 1.2, 1.35));
+  o += `<g transform="translate(270,1060) scale(${f(lk * 100) / 100}) translate(-270,-1060)">${mic(170, 1070, 1.0)}${mic(290, 1030, 1.15)}${mic(410, 1070, 1.0)}</g>`;
+  o += `<g transform="translate(810,1060) scale(${f(rk * 100) / 100}) translate(-810,-1060)">${clipboard(810, 1060, 1.15)}</g>`;
+  o += cap(270, 640, 'THE LEGENDS', 54, '#ffb0b0', prog(lt, .2, .35));
+  ['Sunil Gavaskar', 'Kirti Azad', 'Zaheer Abbas'].forEach((n, i) => o += cap(270, 710 + i * 52, n, 38, '#fff', prog(lt, .3 + i * .1, .45 + i * .1)));
+  o += cap(810, 640, 'THE COACH', 54, '#b0d0ff', prog(lt, 1.2, 1.35));
+  o += cap(810, 720, 'Gautam Gambhir', 42, '#fff', prog(lt, 1.3, 1.45));
   // lightning down the middle
   if (lt > .1) { const fl = .6 + .4 * Math.abs(Math.sin(t * 40)); o += `<path d="M540,0 L500,300 L580,520 L490,840 L590,1160 L500,1480 L560,1920" fill="none" stroke="#fff7b0" stroke-width="${f(10 + 8 * fl)}" stroke-linejoin="round" opacity="${f(fl * 100) / 100}"/>`; }
   o += `</g>`;
   o += cap(540, 380, 'The legends questioned it.', 54, '#fff', prog(lt, .3, .5));
-  o += cap(540, 470, 'The coach hit back.', 54, '#fff', prog(lt, 1.3, 1.5));
-  o += slam(540, 1280, 'INDIA SPLIT IN TWO.', 84, '#ffcc33', lt, 2.3, -3);
+  o += cap(540, 470, 'Gambhir hit back.', 54, '#fff', prog(lt, 1.3, 1.5));
+  o += slam(540, 1330, 'INDIA SPLIT IN TWO.', 84, '#ffcc33', lt, 2.3, -3);
   // Siraj caught in the middle, looking down
   o += player(S_W, { x: 540, y: 2250, scale: .9, pose: 'rest', expr: 'sad', mouth: 'flat', t });
   return o + vignette();
@@ -306,7 +308,7 @@ function sEnd(t) {
   o += `<path d="M540,0 L500,500 L580,900 L500,1300 L560,1920" fill="none" stroke="#fff7b0" stroke-width="12" opacity=".7"/>`;
   o += player(S_W, { x: 540, y: 1960, scale: 1.0, pose: 'reach', dir: 1, ext: .5, hand: 'fist', expr: 'angry', mouth: 'tight', t });
   o += ball(540 + 175 * .5 + 110, 1960 - 470, 18, 0);
-  o += slam(300, 470, 'COACH', 110, '#b0d0ff', lt, .05, -4);
+  o += slam(300, 470, 'GAMBHIR', 100, '#b0d0ff', lt, .05, -4);
   o += slam(540, 600, 'or', 70, '#fff', lt, .25, 0);
   o += slam(780, 720, 'LEGENDS?', 104, '#ffb0b0', lt, .4, -4);
   o += cap(540, 880, "Who's right? Comment below", 54, '#ffcc33', prog(lt, .7, .9));
