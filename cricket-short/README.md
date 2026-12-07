@@ -385,3 +385,8 @@ Score (`audio_heli.py`): an original calm-heroic cinematic score in D major at 1
 - A three-note station chime at every stop.
 - A full orchestral climax on the 2011 six.
 - Piano and cello for the run-out and 19:29.
+
+### Episode 15: "43 Wickets. Still Dropped?" (Mohammed Siraj)
+`./build_siraj.sh` → `out/siraj_still_dropped_short.mp4` (28s). Rides the Dec 2026 news: Siraj (43 wickets in 11 Tests, India's top wicket-taker this WTC cycle) left out of the NZ Test squads.
+Hook: the roar freezes and cracks, stamped DROPPED? → Hyderabad (son of an auto driver) → Australia 2020 (father passed away, he stayed) → Gabba 2021 five-for → counter 1→43 → squad sheet, name struck through, rain → Legends vs Coach split screen (no faces, no invented quotes) → night nets, "He's not done." → "Coach or Legends?" comment prompt.
+Score (`audio_siraj.py`): one continuous piece in D minor, the theme passed from piano to cello to strings to brass. Siraj's rig: `SIRAJ` in lib.js (kohliHead with `siraj: true`: trimmed full beard, wavy top, #73); look sheet `siraj_look.html`.

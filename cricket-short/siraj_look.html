@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}svg{display:block}</style></head><body>
+<svg id="stage" width="1620" height="1080" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 1080"></svg>
+<script src="lib.js"></script><script>
+FX.shade = FX.rim = FX.blink = true;
+const W = (x, p, label, sub, pose, expr, mouth, extra = {}) => `<g transform="translate(${x},0)"><rect x="10" y="10" width="520" height="1060" rx="24" fill="#16203a" stroke="#e6c25a" stroke-width="4"/>
+  <svg x="10" y="60" width="520" height="900" viewBox="-260 -1000 520 930">${player(p, { x: 0, y: 0, scale: 1.0, pose, expr, mouth, t: 1, ...extra })}</svg>
+  <text x="270" y="1000" font-family="Inter" font-weight="900" font-size="44" text-anchor="middle" fill="#fff">${label}</text>
+  <text x="270" y="1048" font-family="Inter" font-weight="700" font-size="30" text-anchor="middle" fill="#e6c25a">${sub}</text></g>`;
+const WHITE = { ...SIRAJ, jersey: '#f6f6f2', jersey2: '#1a56c4', trousers: '#f0f0ea', noStripes: true };
+const body = W(0, WHITE, 'SIRAJ', 'Test whites', 'rest', 'normal', 'flat') + W(540, WHITE, 'THE ROAR', 'wicket celebration', 'open', 'angry', 'roar', { open: 1 }) + W(1080, SIRAJ, 'BOWLING', 'right-arm fast', 'bowl', 'angry', 'tight', { bowl: .45 });
+document.getElementById('stage').innerHTML = `<defs>${fxDefs()}</defs>` + body;
+</script></body></html>
