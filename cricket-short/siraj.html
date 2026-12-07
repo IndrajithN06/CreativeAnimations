@@ -325,29 +325,41 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
   <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a4a"/><stop offset=".5" stop-color="#c2577a"/><stop offset=".75" stop-color="#f59a5a"/></linearGradient>
   <linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0a14"/><stop offset=".7" stop-color="#241a20"/></linearGradient>
 </defs>`;
-const CUTS = [T.hyd, T.aus, T.aus + 2.6, T.gabba, T.gabba + 2.15, T.count, T.sheet, T.sheet + 1.7, T.clash, T.nets, T.nets + 1.7, T.end];
+/* Paced for connection, not speed: each scene is played slower than it was drawn (time-mapped), the busy
+   montages are trimmed, and the viewer is spoken to directly. [newStart, newEnd, scene, oldStart, speed] */
+const PLAN = [
+  [0.0, 2.5, sHook, T.hook, .8],
+  [2.5, 6.5, sHyd, T.hyd, .75],
+  [6.5, 12.0, sAus, T.aus, .727],
+  [12.0, 15.5, sGabba, T.gabba, .857],
+  [15.5, 18.0, sCount, T.count + 1.0, 1.2],
+  [18.0, 22.0, sSheet, T.sheet, .75],
+  [22.0, 25.0, sClash, T.clash, 1.0],
+  [25.0, 26.4, sNets, T.nets + 1.75, .9],
+  [26.4, 28.0, sEnd, T.end, 1.0],
+];
+const CUTS = PLAN.slice(1).map(p => p[0]);
+function talk(t) {     // lines spoken straight to the viewer
+  let o = '';
+  const L = (a, b, y, s, size, col) => { if (t > a && t < b) o += cap(540, y, s, size, col, Math.min(prog(t, a, a + .3), 1 - prog(t, b - .25, b))); };
+  L(4.6, 6.45, 760, 'Just like every kid', 54, '#fff'); L(4.9, 6.45, 840, 'in our gullies.', 54, '#ffcc33');
+  L(8.7, 9.95, 620, 'Would YOU have stayed?', 62, '#ffcc33');
+  L(18.05, 19.6, 160, 'After everything...', 50, '#cfe0ff');
+  L(20.4, 21.95, 520, 'He gave India everything.', 56, '#fff');
+  return o;
+}
 function overlay(t) {
-  let a = 0;
-  CUTS.forEach(c => { if (t >= c && t < c + .12) a = Math.max(a, 1 - prog(t, c, c + .12)); });
-  let o = a > 0 ? `<rect width="1080" height="1920" fill="#fff" opacity="${f(a * 60) / 100}"/>` : '';
-  if (t > DURATION - .35) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .35, DURATION) * 100) / 100}"/>`;
+  let o = '';
+  CUTS.forEach(c => { if (t >= c - .15 && t < c + .3) { const a = t < c ? prog(t, c - .15, c) : 1 - prog(t, c, c + .3); o += `<rect width="1080" height="1920" fill="#000" opacity="${f(a * 55) / 100}"/>`; } });
+  if (t > DURATION - .5) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .5, DURATION) * 100) / 100}"/>`;
   o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="#000" stroke-width="4" paint-order="stroke">fan animation</text>`;
   return o;
 }
 function renderFrame(t) {
-  let b;
-  if (t < T.hyd) b = sHook(t);
-  else if (t < T.aus) b = sHyd(t);
-  else if (t < T.gabba) b = sAus(t);
-  else if (t < T.count) b = sGabba(t);
-  else if (t < T.sheet) b = sCount(t);
-  else if (t < T.clash) b = sSheet(t);
-  else if (t < T.nets) b = sClash(t);
-  else if (t < T.end) b = sNets(t);
-  else b = sEnd(t);
-  let z = 1; CUTS.forEach(c => { if (t >= c && t < c + .3) z = Math.max(z, 1 + .06 * (1 - easeOut(prog(t, c, c + .3)))); });
-  if (z > 1) b = `<g transform="translate(540,960) scale(${f(z * 1000) / 1000}) translate(-540,-960)">${b}</g>`;
-  document.getElementById('stage').innerHTML = DEFS() + b + overlay(t);
+  const p = PLAN.find(q => t < q[1]) || PLAN[PLAN.length - 1];
+  const b = p[2](p[3] + (t - p[0]) * p[4]);
+  const drift = 1 + .03 * prog(t, p[0], p[1]);           // a slow push-in on every scene instead of hard punches
+  document.getElementById('stage').innerHTML = DEFS() + `<g transform="translate(540,960) scale(${f(drift * 1000) / 1000}) translate(-540,-960)">${b}</g>` + talk(t) + overlay(t);
 }
 window.renderFrame = renderFrame;
 window.DURATION = DURATION;

@@ -259,90 +259,73 @@ def scratch(d=.3):  # pen striking through a name
     return hp(noise(d), 2500) * env(d, .01, .05) * (.6 + .4 * np.sin(2 * np.pi * 14 * tv(d)))
 
 # ============================ SCORE: one continuous piece ============================
-Hy, Au, Ga, Co, Sh, Cl, Ne, En = (T[k] for k in ('hyd', 'aus', 'gabba', 'count', 'sheet', 'clash', 'nets', 'end'))
-FZ, STAND = .85, Au + 2.6
-IK = [(0, .85), (.8, .9), (1.0, .45), (2.0, .35), (4.8, .3), (STAND - .1, .3), (STAND + .2, .65), (Ga, .75), (Co, .8), (Co + 3.0, 1.0),
-      (Sh - .2, .9), (Sh + .2, .3), (Cl - .2, .3), (Cl + .3, .7), (Cl + 2.3, .9), (Ne, .95), (Ne + 1.3, 1.0), (En, .9), (28, .8)]
+# Timed to the slower, connection-first cut: long piano/cello phrases for the story, drums only once he fights back.
+Hy, Au, Ga, Co, Sh, Cl, Ne, En = 2.5, 6.5, 12.0, 15.5, 18.0, 22.0, 25.0, 26.4
+ROAR, FZ, STAND, UP, SIUU = .56, 1.06, Au + 2.6 / .727, Ga + 2.15 / .857, Co + 2.0 / 1.2
+IK = [(0, .8), (FZ, .9), (1.6, .4), (Hy, .3), (Au, .25), (STAND - .1, .28), (STAND + .3, .6), (Ga, .65), (Co, .8), (SIUU, 1.0),
+      (Sh - .2, .85), (Sh + .3, .25), (Cl - .2, .25), (Cl + .4, .55), (Cl + 2.3, .85), (Ne, 1.0), (En, .9), (28, .8)]
 def I(t): return float(np.interp(t, [p for p, _ in IK], [v for _, v in IK]))
-CH = [(0, Dm), (FZ, Bb), (Hy, Dm), (Hy + 1.0, Bb), (Hy + 2.0, F_), (Au, Gm), (Au + 1.0, Dm), (Au + 2.0, A_), (STAND, Bb), (STAND + .7, C_),
-      (Ga, Dm), (Ga + .75, Bb), (Ga + 1.5, F_), (Ga + 2.15, C_), (Co, Dm), (Co + .8, Bb), (Co + 1.6, F_), (Co + 2.4, C_), (Co + 3.0, A_),
-      (Sh, Dm), (Sh + 1.0, Bb), (Sh + 1.7, Gm), (Sh + 2.5, A_), (Cl, Dm), (Cl + 1.0, Bb), (Cl + 2.0, Gm), (Cl + 3.0, A_),
-      (Ne, Dm), (Ne + 1.0, Bb), (Ne + 1.7, C_), (Ne + 2.3, A_), (En, Dm), (En + .6, Bb), (En + 1.1, DM)]
+CH = [(0, Dm), (FZ, Bb), (Hy, Dm), (Hy + 1.3, Bb), (Hy + 2.6, F_), (Au, Gm), (Au + 1.4, Dm), (Au + 2.6, A_), (STAND, Bb), (STAND + .95, C_),
+      (Ga, Dm), (Ga + .9, Bb), (Ga + 1.8, F_), (Ga + 2.6, C_), (Co, Dm), (Co + .8, Bb), (Co + 1.5, C_), (SIUU, A_),
+      (Sh, Dm), (Sh + 1.3, Bb), (Sh + 2.3, Gm), (Sh + 3.2, A_), (Cl, Dm), (Cl + 1.0, Bb), (Cl + 2.0, Gm), (Cl + 2.6, A_),
+      (Ne, Dm), (Ne + .7, Bb), (En, C_), (En + .45, A_), (En + .9, DM)]
 for k, (at, ch) in enumerate(CH):
     nxt = CH[k + 1][0] if k + 1 < len(CH) else 28.4
     d = nxt - at
-    pad(ch, at, d + .7, .45 + .6 * I(at), 1500 + 3300 * I(at))
-    lowend(ch, at, d + .04, .5 + .6 * I(at))
+    pad(ch, at, d + .8, .45 + .6 * I(at), 1400 + 3400 * I(at))
+    lowend(ch, at, d + .04, .45 + .6 * I(at))
     if I(at) > .6: add(choir([n + 12 for n in ch], d + .5, .3, .5), at, .2 + .5 * (I(at) - .6), 0, 'music', .5)
 def chord_at(t):
     c = CH[0][1]
     for at, ch in CH:
         if at <= t + 1e-6: c = ch
     return c
-# string ostinato, 8ths everywhere; quarters while the story is quiet (the call, the squad sheet)
+# strings: slow quarter-note heartbeat while the story is told, 8ths once he fights back
 tt = 0.0
 while tt < 27.6:
     ch, k = chord_at(tt), int(round(tt / (BEAT / 2)))
-    quiet = (FZ < tt < Hy) or (Au < tt < STAND) or (Sh + .2 < tt < Cl - .1)
+    quiet = FZ < tt < Ga - .1 or Sh + .2 < tt < Cl + .9
     if not quiet or k % 2 == 0:
         m = (ch + [ch[0] + 12])[[0, 2, 1, 3, 2, 1, 3, 2][k % 8]] + 12
-        add(spicc([m], .22 if not quiet else .4), tt, (.22 + .5 * I(tt)) * (.55 if quiet else 1), (-1) ** k * .25, 'music')
+        add(spicc([m], .22 if not quiet else .45), tt, (.2 + .5 * I(tt)) * (.5 if quiet else 1), (-1) ** k * .25, 'music')
     tt += BEAT / 2
-# low pulse: soft kick on the beat through the calm parts, building into full trailer drums
-tt, k = Hy, 0
-while tt < Ga:
-    if not (Au < tt < STAND): add(taiko(.45, 46), tt, .35 + .3 * I(tt), 0, 'drums')
-    tt += BEAT * 2; k += 1
-epic_drums(Ga, Sh - .1, .85, 2); epic_drums(Cl + .5, En, .9, 2); epic_drums(En + .45, 27.6, .9, 1)
-for at in (Ga - .5, Co - .5, Ne - .5): add(roll(.5, .6), at, .5, 0, 'drums')
-# the theme, one melody passed hand to hand
-theme(Hy + .2, 'piano', 0, 0, 8, .6)                         # Hyderabad: simple piano
-theme(Au + .3, 'cello', -12, 8, 14, .8, beat=.45)            # the call: cello
-theme(STAND, 'strings', 0, 0, 4, .6, beat=.35)               # he stays: strings rise
-theme(Ga, 'brass', 0, 0, 8, .8, beat=.38); theme(Ga, 'strings', 12, 0, 8, .45, beat=.38)
-theme(Co, 'brass', 0, 8, 16, .85, beat=.38); theme(Co, 'strings', 12, 8, 16, .5, beat=.38)
-theme(Sh + .3, 'piano', 0, 0, 7, .6, beat=.42)               # the squad sheet: piano alone
-theme(Cl + .4, 'cello', -12, 0, 8, .75, beat=.4); theme(Cl + .4, 'brass', -24, 0, 8, .5, beat=.4)
-theme(Ne, 'brass', 0, 8, 16, .95, beat=.36); theme(Ne, 'strings', 12, 8, 16, .6, beat=.36)
+epic_drums(Ga, Co, .65, 1); epic_drums(Co, Sh - .1, .85, 2); epic_drums(Cl + 1.0, Ne, .75, 1); epic_drums(Ne, 27.6, .9, 2)
+for at in (Ga - .5, Cl + .5, Ne - .5): add(roll(.5, .6), at, .45, 0, 'drums')
+# one melody, passed hand to hand, at a breathing pace
+theme(Hy + .2, 'piano', 0, 0, 6, .65, beat=.6)
+theme(Au + .3, 'cello', -12, 6, 12, .85, beat=.6)
+theme(STAND, 'strings', 0, 12, 16, .65, beat=.45)
+theme(Ga, 'brass', 0, 0, 8, .75, beat=.42); theme(Ga, 'strings', 12, 0, 8, .45, beat=.42)
+theme(Co, 'brass', 0, 8, 16, .85, beat=.3); theme(Co, 'strings', 12, 8, 16, .5, beat=.3)
+theme(Sh + .3, 'piano', 0, 0, 7, .65, beat=.55)
+theme(Cl + .2, 'cello', -12, 0, 8, .75, beat=.36); theme(Cl + 1.0, 'brass', -24, 2, 8, .45, beat=.36)
+theme(Ne, 'brass', 0, 8, 16, .95, beat=.33); theme(Ne, 'strings', 12, 8, 16, .6, beat=.33)
 
 # ---- SFX & hits ----
-add(crowd(1.0, .1), 0, .8, 0, 'fx', .5); add(heartbeat(.9), 0, .6, 0, 'drums')
-add(crowd(.6, .05) * 1.5, .45, .9, 0, 'fx', .5); add(taiko_ens(1.1), .45, .9, 0, 'drums'); HITS.append(.45); add(crash(1.0), .45, .45, 0, 'drums')
+add(crowd(1.2, .1), 0, .8, 0, 'fx', .5); add(heartbeat(.9), 0, .6, 0, 'drums')
+add(crowd(.7, .05) * 1.5, ROAR, .9, 0, 'fx', .5); add(taiko_ens(1.1), ROAR, .9, 0, 'drums'); HITS.append(ROAR); add(crash(1.0), ROAR, .45, 0, 'drums')
 add(reverse_swell(.4), FZ - .4, .5, 0, 'fx')
-add(impact(1.8), FZ, 1.0, 0, 'fx'); add(boom(2.0), FZ, .9, 0, 'fx'); add(braam(45, 1.4), FZ + .02, .9, 0, 'music', .5); HITS.append(FZ)
-add(punch(), FZ + .1, 1.0, 0, 'fx'); add(taiko_ens(1.2), FZ + .1, 1.0, 0, 'drums')
-# Hyderabad
-add(whoosh(.5), Hy - .05, .35, .3, 'fx'); add(horn(.9), Hy + .2, .45, .4, 'fx', .4); add(rumble(2.0), Hy, .4, -.2, 'fx'); add(crowd(2.8), Hy, .15, 0, 'fx')
-add(brass([62, 65, 69], .4, .04), Hy + .7, .55, 0, 'music', .4)
-# the call
-add(buzz(1.0), Au + .3, .8, .4, 'fx'); add(ding(), Au + 1.3, .3, .4, 'fx')
-add(riser(.8, .8), STAND - .8, .55, 0, 'fx'); add(impact(1.6), STAND, .85, 0, 'fx'); add(taiko_ens(1.1), STAND, .95, 0, 'drums'); HITS.append(STAND)
-add(brass([62, 65, 70], .6, .04), STAND + .05, .8, 0, 'music', .4); add(taiko_ens(.9), STAND + .5, .8, 0, 'drums')
-# Gabba five-for
-for at in (.35, .7, 1.05, 1.4, 1.75): add(stump_hit(), Ga + at, .9, (-1) ** int(at * 10) * .4, 'fx'); add(crowd(.6, .05), Ga + at + .05, .6, 0, 'fx', .5)
-add(brass([62, 65, 69, 74], .9, .04), Ga + 1.85, .9, 0, 'music', .5); add(crash(2.0), Ga + 1.85, .5, 0, 'drums')
-add(choir([62, 65, 69, 74], 1.2, .2, .6), Ga + 2.15, .6, 0, 'music', .5)
-for k in range(6): add(celesta(86 + [0, 3, 7, 12][k % 4]), Ga + 2.2 + k * .1, .3, (-1) ** k * .5, 'music')
-# the count
-for b in range(8): add(stump_hit(), Co + b * .4 + .1, .7, (-1) ** b * .5, 'fx')
-add(riser(2.8, 1.0), Co + .2, .5, 0, 'fx'); add(crowd(3.0), Co, .5, 0, 'fx', .5)
-add(impact(2.0), Co + 3.0, 1.0, 0, 'fx'); add(braam(50, 1.6), Co + 3.0, .9, 0, 'music', .5); add(crash(2.4), Co + 3.0, .6, 0, 'drums')
-add(crowd(1.2, .05) * 1.6, Co + 3.05, 1.0, 0, 'fx', .5); add(pops(6), Co + 3.2, .45, 0, 'fx', .5)
-# the squad sheet
-add(whoosh(.4), Sh, .5, 0, 'fx'); add(scratch(.3), Sh + .7, .8, -.2, 'fx'); add(boom(1.6), Sh + .95, .7, 0, 'fx'); add(heartbeat(.9), Sh + 1.0, .6, 0, 'drums')
-add(rain(2.6), Sh + 1.65, .55, 0, 'fx', .6); add(thunder(2.0), Sh + 1.7, .55, 0, 'fx', .5); add(clink(), Sh + 2.1, .5, .4, 'fx')
-# the clash
-add(thunder(2.2), Cl + .1, .8, 0, 'fx', .5); add(impact(1.2), Cl + .15, .7, -.4, 'fx'); add(impact(1.2), Cl + 1.15, .7, .4, 'fx')
-add(riser(1.0, .9), Cl + 1.3, .5, 0, 'fx'); add(boom(1.8), Cl + 2.3, .9, 0, 'fx'); add(braam(45, 1.4), Cl + 2.3, .85, 0, 'music', .5); add(crash(1.8), Cl + 2.3, .5, 0, 'drums'); HITS.append(Cl + 2.3)
-# night nets
-add(footsteps(1.1, 6), Ne, .7, 0, 'fx'); add(whoosh(.4), Ne + .8, .5, 0, 'fx')
-add(stump_hit(), Ne + 1.25, 1.0, 0, 'fx'); add(impact(1.6), Ne + 1.25, .9, 0, 'fx'); add(taiko_ens(1.2), Ne + 1.25, 1.0, 0, 'drums'); HITS.append(Ne + 1.25)
-add(braam(50, 1.6), Ne + 1.85, .9, 0, 'music', .5); add(brass([62, 65, 69, 74], .9, .04), Ne + 1.85, .9, 0, 'music', .5); add(crash(2.0), Ne + 1.85, .5, 0, 'drums')
-# the question
-S = En + .05
-for at, ch in ((S, [62, 65, 69]), (En + .25, [58, 62, 65]), (En + .4, [62, 66, 69])): add(brass(ch, .5, .04), at, .85, 0, 'music', .4); add(taiko_ens(1.0), at, .95, 0, 'drums'); HITS.append(at)
-add(impact(2.0), S, .8, 0, 'fx'); add(choir([62, 66, 69, 74], 2.2, .1, .9), En + .45, .7, 0, 'music', .5)
-add(ding(), En + 1.0, .45, 0, 'fx'); add(boom(2.0), En + 1.1, .5, 0, 'fx')
+add(impact(1.8), FZ, 1.0, 0, 'fx'); add(boom(2.2), FZ, .9, 0, 'fx'); add(braam(45, 1.6), FZ + .02, .9, 0, 'music', .5); HITS.append(FZ)
+add(punch(), FZ + .12, 1.0, 0, 'fx'); add(taiko_ens(1.2), FZ + .12, 1.0, 0, 'drums')
+add(heartbeat(.9), FZ + .6, .6, 0, 'drums')
+add(horn(.9), Hy + .3, .4, .4, 'fx', .4); add(rumble(2.6), Hy, .35, -.2, 'fx'); add(crowd(3.8), Hy, .12, 0, 'fx')
+add(buzz(1.3), Au + .4, .8, .4, 'fx')
+add(riser(1.0, .8), STAND - 1.0, .5, 0, 'fx'); add(impact(1.6), STAND, .8, 0, 'fx'); add(taiko_ens(1.1), STAND, .9, 0, 'drums'); HITS.append(STAND)
+add(brass([62, 65, 70], .8, .06), STAND + .05, .8, 0, 'music', .4)
+for at in (.35, .7, 1.05, 1.4, 1.75): add(stump_hit(), Ga + at / .857, .85, (-1) ** int(at * 10) * .4, 'fx'); add(crowd(.6, .05), Ga + at / .857 + .05, .55, 0, 'fx', .5)
+add(brass([62, 65, 69, 74], 1.0, .04), Ga + 1.85 / .857, .85, 0, 'music', .5); add(crash(2.0), Ga + 1.85 / .857, .45, 0, 'drums')
+add(choir([62, 65, 69, 74], 1.4, .2, .7), UP, .6, 0, 'music', .5)
+for k in range(6): add(celesta(86 + [0, 3, 7, 12][k % 4]), UP + .05 + k * .12, .3, (-1) ** k * .5, 'music')
+for b in range(3, 8): add(stump_hit(), Co + (b * .4 + .1 - 1.0) / 1.2, .65, (-1) ** b * .5, 'fx')
+add(riser(1.5, 1.0), SIUU - 1.5, .45, 0, 'fx'); add(crowd(2.5), Co, .45, 0, 'fx', .5)
+add(impact(2.0), SIUU, 1.0, 0, 'fx'); add(braam(50, 1.6), SIUU, .85, 0, 'music', .5); add(crash(2.4), SIUU, .55, 0, 'drums'); add(crowd(1.2, .05) * 1.6, SIUU + .05, 1.0, 0, 'fx', .5)
+add(whoosh(.4), Sh, .4, 0, 'fx'); add(scratch(.35), Sh + .7 / .75, .8, -.2, 'fx'); add(boom(2.0), Sh + .95 / .75, .7, 0, 'fx'); add(heartbeat(.9), Sh + 1.4, .55, 0, 'drums')
+add(rain(4.0), Sh + 1.7 / .75 - .1, .55, 0, 'fx', .6); add(thunder(2.0), Sh + 1.7 / .75, .45, 0, 'fx', .5); add(clink(), Sh + 2.1 / .75 + .2, .45, .4, 'fx')
+add(thunder(2.2), Cl + .1, .7, 0, 'fx', .5); add(impact(1.2), Cl + .15, .6, -.4, 'fx'); add(impact(1.2), Cl + 1.15, .6, .4, 'fx')
+add(riser(1.0, .9), Cl + 1.3, .45, 0, 'fx'); add(boom(1.8), Cl + 2.3, .85, 0, 'fx'); add(braam(45, 1.4), Cl + 2.3, .8, 0, 'music', .5); add(crash(1.8), Cl + 2.3, .45, 0, 'drums'); HITS.append(Cl + 2.3)
+add(braam(50, 1.6), Ne + .1, .9, 0, 'music', .5); add(brass([62, 65, 69, 74], 1.0, .04), Ne + .1, .9, 0, 'music', .5); add(impact(1.6), Ne + .1, .8, 0, 'fx'); add(crash(2.0), Ne + .1, .5, 0, 'drums')
+for at, ch in ((En + .05, [62, 65, 69]), (En + .25, [58, 62, 65]), (En + .4, [62, 66, 69])): add(brass(ch, .5, .04), at, .8, 0, 'music', .4); add(taiko_ens(1.0), at, .9, 0, 'drums'); HITS.append(at)
+add(choir([62, 66, 69, 74], 2.0, .1, .9), En + .45, .7, 0, 'music', .5); add(ding(), En + 1.0, .45, 0, 'fx')
 
 # ============================ MIX ============================
 t_all = np.arange(N) / SR
