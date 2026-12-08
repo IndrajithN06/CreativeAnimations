@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Caveat;src:url(fonts/caveat-latin-700-normal.woff2) format('woff2');font-weight:700}html,body{margin:0;background:#000}svg{display:block}</style></head><body>
+<svg id="stage" width="1620" height="1080" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1620 1080"></svg>
+<script src="lib.js"></script><script src="batchar.js"></script><script>
+FX.shade = FX.rim = FX.blink = true;
+const TEEN = { ...KOHLI, young: true, headW: 1.08, jersey: '#f6f4ec', jersey2: '#1a56c4', trousers: '#efede4', noStripes: true, num: '' };
+const VK = { ...KOHLI, jersey: '#f6f4ec', jersey2: '#1a56c4', trousers: '#efede4', noStripes: true };
+const P = (x, inner, label, sub) => `<g transform="translate(${x},0)"><rect x="10" y="10" width="520" height="1060" rx="24" fill="#16203a" stroke="#e6c25a" stroke-width="4"/>${inner}
+  <text x="270" y="990" font-family="Caveat" font-weight="700" font-size="64" text-anchor="middle" fill="#fff">${label}</text>
+  <text x="270" y="1045" font-family="Inter" font-weight="700" font-size="28" text-anchor="middle" fill="#e6c25a">${sub}</text></g>`;
+const b1 = `<g>${batChar(200, 900, .78, { expr: 'smug', mouth: 'smirk', t: 1, arms: { l: [-40, 30], r: [40, 70] } })}${batChar(400, 560, .42, { expr: 'cry', mouth: 'wobble', t: 1.3, plaster: true })}${batChar(420, 930, .4, { expr: 'fire', mouth: 'grit', band: true, t: 1 })}</g>`;
+const b2 = `<svg x="10" y="60" width="520" height="880" viewBox="-260 -1000 520 930">${player(TEEN, { x: 0, y: 0, scale: 1, pose: 'rest', expr: 'normal', mouth: 'smile', t: 1 })}</svg>`;
+const b3 = `<svg x="10" y="60" width="520" height="880" viewBox="-260 -1000 520 930">${player(VK, { x: 0, y: 0, scale: 1, pose: 'rest', expr: 'angry', mouth: 'tight', t: 1 })}</svg>`;
+document.getElementById('stage').innerHTML = `<defs>${BAT_DEFS}</defs>` + P(0, b1, 'The Bat', 'narrator: smug · heartbroken · fired up') + P(540, b2, 'Teen Virat', 'Delhi, 2006') + P(1080, b3, 'King Kohli', 'today');
+document.getElementById('stage').innerHTML = `<defs>${fxDefs()}${BAT_DEFS}</defs>` + document.getElementById('stage').innerHTML.replace(/^<defs>.*?<\/defs>/s, '');
+</script></body></html>

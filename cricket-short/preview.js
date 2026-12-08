@@ -7,6 +7,7 @@ const path = require('path');
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.goto('file://' + path.resolve(__dirname, process.env.SCENE || 'scene.html'));
+  await page.evaluate(() => document.fonts.ready);
   const imgs = [];
   for (const t of times) { await page.evaluate(t => renderFrame(t), parseFloat(t)); imgs.push((await page.screenshot({ type: 'jpeg', quality: 80 })).toString('base64')); }
   const sheet = await browser.newPage({ viewport: { width: 270 * Math.min(times.length, 6), height: 480 * Math.ceil(times.length / 6) } });

@@ -894,7 +894,7 @@ function player(p, s) {
     return o2; };
   const watch = (b, c) => { const k = .9, x = lerp(b[0], c[0], k), y = lerp(b[1], c[1], k), ang = Math.atan2(c[1] - b[1], c[0] - b[0]) * 180 / Math.PI;
     return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(ang)})"><rect x="-9" y="-22" width="18" height="44" rx="4" fill="#2b2b30" ${OL}/><rect x="-13" y="-14" width="26" height="28" rx="6" fill="#3a3a42" stroke="${INK}" stroke-width="4"/><rect x="-8" y="-9" width="16" height="18" rx="3" fill="#121216"/><circle r="2.5" fill="#ff3b30"/></g>`; };
-  const arm = (a, b, c) => (lastArm = [b, c], '') + limb([a, b], p.kohli || p.dhoni || p.rohit ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.hardik ? hSleeve(b, c) + tattoo(b, c) + (a === sh.l ? watch(b, c) : '') : p.kohli && !p.siraj && a === sh.r ? tattoo(b, c) : '');
+  const arm = (a, b, c) => (lastArm = [b, c], '') + limb([a, b], p.kohli || p.dhoni || p.rohit ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.hardik ? hSleeve(b, c) + tattoo(b, c) + (a === sh.l ? watch(b, c) : '') : p.kohli && !p.siraj && !p.young && a === sh.r ? tattoo(b, c) : '');
   let front = '', props = '', under = '';
   if (pose === 'rest') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332) + arm(sh.r, [122, -452], [124, -350]) + hand(124, -332);
@@ -906,6 +906,11 @@ function player(p, s) {
     const k = Math.sin((s.t || 0) * 22) * 10 * rage;
     front += arm(sh.l, [-188, -520 + k], [-176, -690 + k]) + hand(-176, -712 + k, 36);
     front += arm(sh.r, [188, -520 - k], [176, -690 - k]) + hand(176, -712 - k, 36);
+  } else if (pose === 'kiss') {          // right hand to the lips: kissing the ring on his chain (s.ring), or taking a bite (s.food)
+    front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
+    front += arm(sh.r, [150, -470], [46, -596]) + hand(36, -628, 28, 'fist');
+    if (s.ring) front += `<path d="M-34,-572 Q-6,-520 24,-560 L30,-640" fill="none" stroke="#e8c04a" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="-664" r="12" fill="none" stroke="#ffd84a" stroke-width="7"/><circle cx="22" cy="-668" r="3" fill="#fff"/>`;
+    if (s.food) front += `<ellipse cx="46" cy="-660" rx="46" ry="30" fill="#e8b45a" ${OL}/><path d="M14,-668 Q46,-690 78,-668" fill="none" stroke="#c9862a" stroke-width="5"/>`;
   } else if (pose === 'chai') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
     front += arm(sh.r, [140, -440], [70, -500]);
