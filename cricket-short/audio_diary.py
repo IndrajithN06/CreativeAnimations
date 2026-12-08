@@ -374,6 +374,20 @@ add(celesta(86, 1.2), POP + .1, .35, .4, 'music'); add(celesta(90, 1.2), POP + .
 add(page_flip(), 1.0, .5, .3, 'fx')
 add(brass([62, 66, 69], .35, .03), SLAM, .7, 0, 'music', .4); add(taiko_ens(1.0), SLAM, .8, 0, 'drums'); HITS.append(SLAM)
 for at in (Dc, Ni, Lo, Dr, Bk, Nw, En): add(page_flip(), at - .2, .55, .2, 'fx'); add(whoosh(.4), at - .25, .3, 0, 'fx')
+# Delhi: four quick beats
+def crunch():
+    t = tv(.25); return hp(noise(.25), 1500) * np.exp(-t * 25) * (np.random.default_rng(7).random(len(t)) > .6) * 1.6 + lp(noise(.25), 400) * np.exp(-t * 30) * .6
+def splat():
+    t = tv(.3); return lp(noise(.3), 900) * np.exp(-t * 22) * 1.4 + np.sin(2 * np.pi * np.cumsum(300 * np.exp(-t * 15) + 90) / SR) * np.exp(-t * 18) * .5
+def squelch():
+    t = tv(.4); return lp(noise(.4), 1200) * (np.sin(2 * np.pi * np.cumsum(14 + 30 * t) / SR) > 0) * np.exp(-t * 6) * 1.1
+add(crunch(), De + .32, .9, .2, 'fx'); add(crunch(), De + .45, .6, .2, 'fx'); add(splat(), De + .62, .9, -.3, 'fx'); add(boing(.35), De + .64, .35, -.3, 'fx')
+add(whoosh(.3), De + .9, .6, .3, 'fx'); add(squelch(), De + 1.25, .9, 0, 'fx'); add(punch(), De + 1.28, .7, 0, 'fx')
+add(brass([57, 61, 64], .3, .03), De + 1.3, .5, 0, 'music', .3)
+add(whoosh(.3), De + 1.9, .6, -.3, 'fx'); add(riser(.5, .7), De + 2.0, .4, 0, 'fx')
+add(bat_crack(), De + 2.5, 1.0, 0, 'fx'); add(impact(1.0), De + 2.5, .5, 0, 'fx'); add(crowd(1.0, .05), De + 2.55, .35, 0, 'fx', .5)
+for k in range(6): add(celesta(86 + [0, 4, 7, 12, 16, 19][k], 1.2), De + 3.05 + k * .07, .28, (-1) ** k * .4, 'music')
+add(choir([74, 78, 81], 1.2, .05, .6), De + 3.05, .35, 0, 'music', .5)
 # December 2006
 add(phone_ring(1.7), Dc, .55, .35, 'fx', .5)
 add(crowd(1.6, .5), DAWN, .15, 0, 'fx', .5); add(footsteps(1.4, 3.2), DAWN, .35, 0, 'fx')

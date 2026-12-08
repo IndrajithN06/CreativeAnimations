@@ -121,8 +121,10 @@ function kohliProfileHead(p, s, skin) {
   o += `<path d="M-40,-600 Q-96,-640 -100,-730 Q-102,-830 -40,-884 Q20,-902 62,-862 Q84,-830 86,-778 L90,-752 Q96,-736 118,-702 Q120,-690 96,-686 Q98,-672 94,-662 Q100,-640 88,-612 Q70,-586 20,-588 Z" fill="${skin}" ${OL}/>`;
   o += `<ellipse cx="-22" cy="-724" rx="15" ry="27" fill="${skin}" ${OL}/><path d="M-28,-738 Q-18,-726 -26,-712" fill="none" stroke="${INK}" stroke-width="4"/>`;
   // dense beard along the jaw, sharp cheek line
-  o += `<path d="M-6,-764 L4,-764 Q8,-706 46,-676 Q70,-688 86,-676 Q98,-664 94,-650 Q100,-636 88,-612 Q70,-586 20,-588 Q-30,-594 -44,-640 Q-30,-700 -6,-764 Z" fill="${hc}" ${OL}/>`;
-  o += `<path d="M62,-684 Q82,-694 100,-682 Q92,-672 70,-674 Z" fill="${hc}" ${OL}/>`;
+  if (!p.young) {   // the teenage Kohli is clean-shaven
+    o += `<path d="M-6,-764 L4,-764 Q8,-706 46,-676 Q70,-688 86,-676 Q98,-664 94,-650 Q100,-636 88,-612 Q70,-586 20,-588 Q-30,-594 -44,-640 Q-30,-700 -6,-764 Z" fill="${hc}" ${OL}/>`;
+    o += `<path d="M62,-684 Q82,-694 100,-682 Q92,-672 70,-674 Z" fill="${hc}" ${OL}/>`;
+  }
   o += `<path d="M80,-660 L96,-662" stroke="#7a2a22" stroke-width="6" stroke-linecap="round"/>`;
   // eye on the ball + heavy straight brow
   if (e === 'calm') o += `<path d="M44,-742 Q58,-734 72,-742" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;

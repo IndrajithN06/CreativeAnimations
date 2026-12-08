@@ -179,32 +179,59 @@ function plate(x, y, sc, t, bites = 0) {
 }
 function sDelhi(t) {
   const lt = t - T.delhi;
-  let o = `<rect width="1080" height="1920" fill="url(#delhiSky)"/><circle cx="780" cy="820" r="140" fill="#ffe0a0" opacity=".8"/>`;
-  // parallax: the far arch, mid trees, the ground
-  const px = lt * 12;
-  o += `<g transform="translate(${f(-px * .3)},0)" fill="#7a4a5a" opacity=".75"><rect x="420" y="700" width="60" height="420"/><rect x="600" y="700" width="60" height="420"/><rect x="400" y="660" width="280" height="80"/><path d="M480,1120 L480,860 Q540,780 600,860 L600,1120 Z" fill="#f0b880"/></g>`;
-  o += `<g transform="translate(${f(-px * .6)},0)">${[0, 260, 820, 1040].map(x => `<circle cx="${x}" cy="1000" r="150" fill="#3a5a3a"/><rect x="${x - 14}" y="1000" width="28" height="200" fill="#3a2a1a"/>`).join('')}</g>`;
-  o += `<rect y="1180" width="1080" height="740" fill="url(#grassDay)"/><path d="M0,1330 Q540,1290 1080,1330" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="30 20" opacity=".8"/>`;
-  const grab = lt > 2.1;
-  if (!grab) {
-    const bite = Math.floor(lt * 2.2) % 2;
+  const bg = (px) => `<rect width="1080" height="1920" fill="url(#delhiSky)"/><circle cx="780" cy="820" r="140" fill="#ffe0a0" opacity=".8"/>`
+    + `<g transform="translate(${f(-px * .3)},0)" fill="#7a4a5a" opacity=".75"><rect x="420" y="700" width="60" height="420"/><rect x="600" y="700" width="60" height="420"/><rect x="400" y="660" width="280" height="80"/><path d="M480,1120 L480,860 Q540,780 600,860 L600,1120 Z" fill="#f0b880"/></g>`
+    + `<g transform="translate(${f(-px * .6)},0)">${[0, 260, 820, 1040].map(x => `<circle cx="${x}" cy="1000" r="150" fill="#3a5a3a"/><rect x="${x - 14}" y="1000" width="28" height="200" fill="#3a2a1a"/>`).join('')}</g>`
+    + `<rect y="1180" width="1080" height="740" fill="url(#grassDay)"/><path d="M0,1330 Q540,1290 1080,1330" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="30 20" opacity=".8"/>`;
+  let o;
+  const strip = lt < 2.0 ? [["Day one. He smelled of", .05], ["chole bhature.", .45, '#b0281c'], [lt > 1.1 ? 'Then he grabbed me. OILY.' : '', 1.12]]
+    : [['Then he hit his first drive...', 2.05], [lt > 3.05 ? "...okay. Maybe I'll stay." : '', 3.05, '#b0281c']];
+  if (lt < 1.0) {
+    // A: CHOMP. Oil flies off the bhatura and splats on the bat's face
+    const SPLAT = .62, bite = lt > .3 && lt < .55;
+    o = bg(lt * 12);
     o += player(TEEN, { x: 640, y: 1900, scale: 1.05, pose: 'kiss', food: true, expr: 'calm', mouth: bite ? 'grin' : 'smile', t });
-    o += plate(420, 1520, .9, t, Math.min(2, Math.floor(lt * 1.2)));
-    // the bat, propped against the kit bag, side-eyeing him
-    o += `<rect x="60" y="1560" width="300" height="200" rx="40" fill="#22305a" stroke="#000" stroke-width="7"/>`;
-    o += batChar(220, 1760, .5, { expr: lt < 1.2 ? 'smug' : 'disgust', mouth: lt < 1.2 ? 'flat' : 'yuck', look: 1, t, rot: -10, arms: { l: [-70, -10], r: [20, 70] } });
-    o = cam(o, 520, 1300, lerp(1.0, 1.08, lt / 2.1));
-  } else {
-    // close-up: the greasy hand grabs the handle, the bat recoils
-    const k = easeOut(prog(lt, 2.1, 2.45));
-    o += `<rect width="1080" height="1920" fill="#000" opacity=".2"/>`;
-    o += batChar(540, 1900, 1.25, { expr: 'disgust', mouth: 'yuck', t, grease: true, sweat: true, look: -.6, arms: { l: [40, 60], r: [40, 60] }, sx: 1 - .05 * Math.sin(lt * 30), sy: 1 + .05 * Math.sin(lt * 30) });
+    o += batChar(430, 1900, .62, { expr: lt < SPLAT ? 'normal' : 'disgust', mouth: lt < SPLAT ? 'flat' : 'yuck', grease: lt > SPLAT, look: .8, t, rot: -8,
+      sx: lt > SPLAT && lt < SPLAT + .15 ? 1.12 : 1, sy: lt > SPLAT && lt < SPLAT + .15 ? .88 : 1, arms: lt > SPLAT ? { l: [60, 60], r: [60, 60] } : { l: [-70, -10], r: [-70, -10] } });
+    if (lt > .35 && lt < SPLAT) { const k = prog(lt, .35, SPLAT); for (let i = 0; i < 3; i++) o += `<circle cx="${f(lerp(690, 430 + i * 14, k))}" cy="${f(lerp(1207, 1610 + i * 10, k) - Math.sin(Math.PI * k) * 160)}" r="${12 - i * 3}" fill="#e8b030" stroke="#000" stroke-width="3"/>`; }
+    if (lt > SPLAT && lt < SPLAT + .2) o += burst(430, 1610, 55, 10, '#e8b030');
+    o = `<g transform="${shake(t, lt > .3 && lt < .45 ? 8 : 0)}">${cam(o, 580, lerp(1240, 1290, lt), lerp(1.45, 1.55, lt))}</g>`;
+    o += slam(300, 740, 'CHOMP!', 110, '#ffcc33', lt, .32, -8);
+  } else if (lt < 2.0) {
+    // B: the greasy hand grabs the handle. EWW.
+    const ll = lt - 1.0, k = easeOut(prog(ll, 0, .3));
+    o = bg(0) + `<rect width="1080" height="1920" fill="#000" opacity=".2"/>`;
+    o += batChar(540, 1900, 1.25, { expr: ll < .25 ? 'scared' : 'disgust', mouth: ll < .25 ? 'o' : 'yuck', t, grease: true, sweat: true, look: -.6, arms: { l: [60, 70], r: [60, 70] }, sx: 1 - .06 * Math.sin(ll * 40), sy: 1 + .06 * Math.sin(ll * 40) });
     o += bigHand(lerp(1300, 540, k), 1900 - 770 * 1.25, 1.0, -90);
-    for (let i = 0; i < 3; i++) { const d = ((lt - 2.3) * 1.2 + i / 3) % 1; if (lt > 2.3) o += `<path d="M${520 + i * 30},${f(1000 + d * 500)} q12,22 0,32 q-12,-10 0,-32 Z" fill="#e0b040" opacity="${f((1 - d) * 80) / 100}"/>`; }
-    o += speedLines(t, 540, 900, '#fff', 20, 520);
-    o = cam(o, 540, 1080, 1.05);
+    for (let i = 0; i < 3; i++) { const d = (ll * 1.4 + i / 3) % 1; if (ll > .2) o += `<path d="M${520 + i * 30},${f(1000 + d * 500)} q12,22 0,32 q-12,-10 0,-32 Z" fill="#e0b040" opacity="${f((1 - d) * 80) / 100}"/>`; }
+    o += speedLines(t, 540, 900, '#fff', 24, 520);
+    o = `<g transform="${shake(t, ll > .28 && ll < .7 ? 12 : 0)}">${cam(o, 540, 1080, lerp(1.15, 1.05, easeOut(prog(ll, 0, .4))))}</g>`;
+    o += slam(540, 760, 'EWWW!', 150, '#9be04a', ll, .3, -6);
+  } else if (lt < 3.0) {
+    // C: his first cover drive. Crack.
+    const ll = lt - 2.0, HIT = .5;
+    o = bg(0);
+    const uAt = d => d < HIT ? (d < .1 ? 0 : lerp(.28, KF.kohliDriveContact, prog(d, .1, HIT))) : lerp(KF.kohliDriveContact, 1, easeOut(prog(d, HIT, HIT + .4)));
+    const TB = { ...TEEN, pads: true }, ox = 400, oy = 1860, sc = 1.12;
+    o += batRig(TB, { view: 'point', x: ox, y: oy, scale: sc, keys: KF.kohliDrive, u: uAt(ll), expr: 'focus', mouth: 'tight', t });
+    const [cx, cy] = rigContact(TB, KF.kohliDrive, KF.kohliDriveContact, 'point', ox, oy, sc);
+    if (ll < HIT) { const k = prog(ll, 0, HIT); o += ball(lerp(1150, cx, k), lerp(cy - 220, cy, k) - Math.sin(Math.PI * k) * 60, 22, ll * 900); }
+    else { const k = prog(ll, HIT, HIT + .5); o += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(lerp(cx, 1150, k))}" y2="${f(lerp(cy, 1500, k))}" stroke="#fff" stroke-width="14" opacity=".55" stroke-linecap="round"/>` + ball(lerp(cx, 1150, k), lerp(cy, 1500, k), 22, ll * 2000);
+      if (ll < HIT + .12) o += burst(cx, cy, 170, 14, '#fff7b0') + shockwave(cx, cy, prog(ll, HIT, HIT + .4)); }
+    if (ll > HIT - .25 && ll < HIT + .3) o += speedLines(t, cx, cy, '#fff', 40, 300);
+    o = cam(o, 540, 1200, ll < HIT ? lerp(1.0, 1.15, prog(ll, 0, HIT)) : lerp(1.15, 1.0, easeOut(prog(ll, HIT, HIT + .5))));
+    o = impactFrame(o, ll, HIT, .07);
+  } else {
+    // D: the bat, starry-eyed. Maybe this kid is alright.
+    const ll = lt - 3.0;
+    o = rays(540, 1250, t * .4, '#ffd27a', '#ffb347', 16);
+    o += motes(t, 40, 4, '#fff6c8');
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + t * 1.5, r = 330 + 20 * Math.sin(t * 6 + i); o += `<path d="M0,-26 l7,19 l19,7 l-19,7 l-7,19 l-7,-19 l-19,-7 l19,-7 Z" fill="#fff" transform="translate(${f(540 + Math.cos(a) * r)},${f(1330 + Math.sin(a) * r * .6)}) scale(${f(.8 + .4 * Math.sin(t * 9 + i))})"/>`; }
+    o += batChar(540, 1950, 1.2, { expr: 'happy', mouth: 'grin', blush: true, grease: true, t, arms: { l: [100, 60], r: [100, 60] }, sx: ll < .12 ? .9 : 1, sy: ll < .12 ? 1.12 : 1 });
+    o = cam(o, 540, 1150, lerp(1.08, 1.0, easeOut(prog(ll, 0, .5))));
+    o += slam(540, 760, 'WHOA.', 150, '#fff', ll, .1, -4);
   }
-  return o + diaryStrip([["Day one. He smelled of", .25], ["chole bhature.", .9, '#b0281c'], [lt > 2.2 ? 'I was scared. He was hungry.' : '', 2.25]], lt, 'DELHI') + vignette();
+  return o + diaryStrip(strip, lt, 'DELHI') + vignette();
 }
 /* ---------------- 2: December 2006 ---------------- */
 function sDec(t) {
