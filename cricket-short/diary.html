@@ -442,6 +442,30 @@ function renderFrame(t) {
   const b = p[1](t), ov = overlay(t);          // draw first: the shading gradients are collected while drawing
   document.getElementById('stage').innerHTML = DEFS() + b + ov;
 }
+// YouTube thumbnail (1080x1920): ?thumb=1
+function renderThumb() {
+  INK_ID = 0;
+  let o = rays(540, 1150, .2, '#c0281c', '#e8452a', 18);
+  o += `<circle cx="540" cy="1150" r="520" fill="#ffcc33" opacity=".18" filter="url(#dof)"/>`;
+  // Kohli kissing the ring, behind
+  o += player(VK, { x: 400, y: 2050, scale: 1.45, pose: 'kiss', ring: true, expr: 'calm', mouth: 'o', t: .9 });
+  for (let i = 0; i < 4; i++) o += `<path d="M0,0 c-10,-14 -30,-2 -16,14 l16,16 l16,-16 c14,-16 -6,-28 -16,-14 Z" fill="#ff5a7a" stroke="#000" stroke-width="3" transform="translate(${[300, 560, 250, 600][i]},${[760, 700, 900, 900][i]}) scale(${[1.6, 1.2, 1.0, 1.4][i]})"/>`;
+  // the bat, jealous and furious, in front
+  o += aura(810, 2010, 1.05, .4, '#ff3b1f', '#ffd21f');
+  o += batChar(810, 2010, 1.05, { expr: 'fire', mouth: 'grit', sweat: true, t: .4, rot: -8, look: -1, arms: { l: [60, 50], r: [-40, -20] } });
+  // anger vein
+  o += `<g transform="translate(960,1240) scale(1.8)" stroke="#d1001f" stroke-width="9" fill="none" stroke-linecap="round"><path d="M-26,-8 Q-8,-8 -8,-26"/><path d="M8,-26 Q8,-8 26,-8"/><path d="M26,8 Q8,8 8,26"/><path d="M-8,26 Q-8,8 -26,8"/></g>`;
+  // torn diary page
+  o += `<g transform="translate(540,250) rotate(-3)"><path d="M-470,-120 L470,-120 L470,110 L420,124 L360,108 L300,126 L240,110 L180,124 L120,108 L60,126 L0,110 L-60,124 L-120,108 L-180,126 L-240,110 L-300,124 L-360,108 L-420,126 L-470,110 Z" fill="#fbf6e6" stroke="#000" stroke-width="6"/>
+    <line x1="-470" y1="-40" x2="470" y2="-40" stroke="#9cc3e6" stroke-width="3"/><line x1="-470" y1="40" x2="470" y2="40" stroke="#9cc3e6" stroke-width="3"/><line x1="-400" y1="-120" x2="-400" y2="110" stroke="#e88" stroke-width="3"/>
+    <text x="20" y="22" font-family="${HAND}" font-weight="700" font-size="104" text-anchor="middle" fill="#1a2a5a">Dear Diary...</text></g>`;
+  o += `<g transform="translate(540,500) rotate(-4)">${cap(0, 0, "KOHLI'S BAT", 128, '#fff')}</g>`;
+  o += `<g transform="translate(540,640) rotate(-4)">${cap(0, 0, 'HAS COMPLAINTS', 104, '#ffcc33')}</g>`;
+  // bottom badge
+  o += `<g transform="translate(330,1790) rotate(-3)"><rect x="-260" y="-62" width="520" height="116" rx="22" fill="#0c1424" stroke="#ffcc33" stroke-width="8"/><text y="22" font-family="${F}" font-weight="900" font-size="58" text-anchor="middle" fill="#fff">60–60 <tspan fill="#ffcc33">w/ SACHIN</tspan></text></g>`;
+  document.getElementById('stage').innerHTML = DEFS() + o + vignette();
+}
+window.renderThumb = renderThumb;
 window.renderFrame = renderFrame;
 window.DURATION = DURATION;
 renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '1.5'));
