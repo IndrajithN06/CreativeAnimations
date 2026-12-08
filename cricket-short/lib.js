@@ -949,7 +949,11 @@ function player(p, s) {
     front += `<path d="M-100,-558 L60,-558 M2,-520 L2,-410" stroke="#c0392b" stroke-width="7" opacity="${p.keeper ? 1 : 0}"/>`;
   } else if (pose === 'finger') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
-    front += arm(sh.r, [150, -650], [152, -770]) + `<rect x="136" y="-880" width="26" height="90" rx="13" fill="${skin}" ${OL}/>` + hand(152, -780, 30);
+    // index finger up: it rises from the inner (thumb) edge of the fist, the other three curl over the palm, thumb tucked across
+    const fc = p.pads || p.keeper ? '#fbfbfb' : skin;
+    front += arm(sh.r, [150, -650], [152, -770]) + `<rect x="122" y="-884" width="24" height="96" rx="12" fill="${fc}" ${OL} transform="rotate(-4 134 -800)"/>` + hand(152, -780, 30)
+      + [0, 1, 2].map(i => `<rect x="${144 + i * 11}" y="${-812 + i * 3}" width="13" height="22" rx="6.5" fill="${fc}" stroke="${INK}" stroke-width="4"/>`).join('')
+      + `<path d="M124,-768 Q146,-776 166,-792" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
     if (s.ring) front += `<path d="M140,-770 Q132,-730 140,-702" fill="none" stroke="#e8c04a" stroke-width="6" stroke-dasharray="9 3"/>` + `<g transform="translate(140,-682)"><circle r="20" fill="none" stroke="#8a6410" stroke-width="13"/><circle r="20" fill="none" stroke="#ffd84a" stroke-width="8"/><path d="M-12,-10 A16,16 0 0 1 6,-17" fill="none" stroke="#fff6c8" stroke-width="4" stroke-linecap="round"/><path d="M0,-52 l5,13 l13,5 l-13,5 l-5,13 l-5,-13 l-13,-5 l13,-5 Z" fill="#fff8d0" transform="translate(26,-6) scale(${f(.6 + .4 * Math.abs(Math.sin((s.t || 0) * 5)))})"/></g>`;
   } else if (pose === 'heli') {
     const hx = s.hx == null ? 40 : s.hx, hy = s.hy == null ? -940 : s.hy, ang = s.batAng || 0;
