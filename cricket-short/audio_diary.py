@@ -392,6 +392,10 @@ add(firework(1.0), RING + .1, .45, -.5, 'fx'); add(firework(.8), RING + .4, .4, 
 add(mwah(), RING + .55, .9, -.1, 'fx'); add(mwah(), RING + 1.05, .55, .3, 'fx')
 add(boing(.4), FALL - .35, .45, .3, 'fx'); add(thud(), FALL + .3, .8, -.2, 'fx'); add(clatter(), FALL + .32, .6, -.2, 'fx')
 add(bassoon(38, .5), FALL + .5, .6, 0, 'music'); add(bassoon(37, .5), FALL + 1.0, .6, 0, 'music'); add(bassoon(36, 1.0), FALL + 1.5, .6, 0, 'music')
+# he looks up to the sky after the kiss: a soft shimmer and choir
+for up in (RING + 1.1, RING2 + .95):
+    for k in range(6): add(celesta(81 + [0, 5, 9, 12, 17, 21][k], 1.4), up + k * .09, .22, (-1) ** k * .4, 'music')
+    add(choir([69, 74, 78], 1.6, .25, .9), up, .3, 0, 'music', .5)
 # drought
 add(rain(5.0), Dr, .45, 0, 'fx', .6); add(thunder(2.4), Dr + .2, .35, 0, 'fx', .5)
 for k in range(12): add(page_flip(), Dr + .3 + k * .26, .25, -.4, 'fx')

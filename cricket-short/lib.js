@@ -895,7 +895,7 @@ function player(p, s) {
   const watch = (b, c) => { const k = .9, x = lerp(b[0], c[0], k), y = lerp(b[1], c[1], k), ang = Math.atan2(c[1] - b[1], c[0] - b[0]) * 180 / Math.PI;
     return `<g transform="translate(${f(x)},${f(y)}) rotate(${f(ang)})"><rect x="-9" y="-22" width="18" height="44" rx="4" fill="#2b2b30" ${OL}/><rect x="-13" y="-14" width="26" height="28" rx="6" fill="#3a3a42" stroke="${INK}" stroke-width="4"/><rect x="-8" y="-9" width="16" height="18" rx="3" fill="#121216"/><circle r="2.5" fill="#ff3b30"/></g>`; };
   const arm = (a, b, c) => (lastArm = [b, c], '') + limb([a, b], p.kohli || p.dhoni || p.rohit ? 52 : 46, j) + limb([b, c], p.kohli ? 36 : p.dhoni ? 38 : 32, skin) + (p.hardik ? hSleeve(b, c) + tattoo(b, c) + (a === sh.l ? watch(b, c) : '') : p.kohli && !p.siraj && !p.young && a === sh.r ? tattoo(b, c) : '');
-  let front = '', props = '', under = '';
+  let front = '', props = '', under = '', over = '';
   if (pose === 'rest') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332) + arm(sh.r, [122, -452], [124, -350]) + hand(124, -332);
     if (s.bat) front = bat(124, -322, -12) + front;
@@ -908,8 +908,10 @@ function player(p, s) {
     front += arm(sh.r, [188, -520 - k], [176, -690 - k]) + hand(176, -712 - k, 36);
   } else if (pose === 'kiss') {          // right hand to the lips: kissing the ring on his chain (s.ring), or taking a bite (s.food)
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
-    front += arm(sh.r, [150, -470], [46, -596]) + hand(36, -628, 28, 'fist');
-    if (s.ring) front += `<path d="M-34,-572 Q-6,-520 24,-560 L30,-640" fill="none" stroke="#e8c04a" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="-664" r="12" fill="none" stroke="#ffd84a" stroke-width="7"/><circle cx="22" cy="-668" r="3" fill="#fff"/>`;
+    if (s.ring) {   // the chain pulled out of the collar, the ring pressed to his lips: drawn over the face so it reads
+      front += arm(sh.r, [150, -470], [70, -600]);
+      over += `<path d="M-40,-574 Q-10,-500 30,-560 L44,-624" fill="none" stroke="#e8c04a" stroke-width="6" stroke-linecap="round" stroke-dasharray="9 3"/>` + hand(58, -612, 28, 'fist') + `<g transform="translate(30,-664)"><circle r="20" fill="none" stroke="#8a6410" stroke-width="13"/><circle r="20" fill="none" stroke="#ffd84a" stroke-width="8"/><path d="M-12,-10 A16,16 0 0 1 6,-17" fill="none" stroke="#fff6c8" stroke-width="4" stroke-linecap="round"/><path d="M0,-52 l5,13 l13,5 l-13,5 l-5,13 l-5,-13 l-13,-5 l13,-5 Z" fill="#fff8d0" transform="translate(26,-6) scale(${f(.6 + .4 * Math.abs(Math.sin((s.t || 0) * 5)))})"/></g>`;
+    } else front += arm(sh.r, [150, -470], [46, -596]) + hand(36, -628, 28, 'fist');
     if (s.food) front += `<ellipse cx="46" cy="-660" rx="46" ry="30" fill="#e8b45a" ${OL}/><path d="M14,-668 Q46,-690 78,-668" fill="none" stroke="#c9862a" stroke-width="5"/>`;
   } else if (pose === 'chai') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
@@ -948,6 +950,7 @@ function player(p, s) {
   } else if (pose === 'finger') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
     front += arm(sh.r, [150, -650], [152, -770]) + `<rect x="136" y="-880" width="26" height="90" rx="13" fill="${skin}" ${OL}/>` + hand(152, -780, 30);
+    if (s.ring) front += `<path d="M140,-770 Q132,-730 140,-702" fill="none" stroke="#e8c04a" stroke-width="6" stroke-dasharray="9 3"/>` + `<g transform="translate(140,-682)"><circle r="20" fill="none" stroke="#8a6410" stroke-width="13"/><circle r="20" fill="none" stroke="#ffd84a" stroke-width="8"/><path d="M-12,-10 A16,16 0 0 1 6,-17" fill="none" stroke="#fff6c8" stroke-width="4" stroke-linecap="round"/><path d="M0,-52 l5,13 l13,5 l-13,5 l-5,13 l-5,-13 l-13,-5 l13,-5 Z" fill="#fff8d0" transform="translate(26,-6) scale(${f(.6 + .4 * Math.abs(Math.sin((s.t || 0) * 5)))})"/></g>`;
   } else if (pose === 'heli') {
     const hx = s.hx == null ? 40 : s.hx, hy = s.hy == null ? -940 : s.hy, ang = s.batAng || 0;
     if (s.blur) props += `<circle cx="${hx}" cy="${hy}" r="250" fill="none" stroke="#fff" stroke-width="40" opacity=".28"/><circle cx="${hx}" cy="${hy}" r="190" fill="none" stroke="#fff" stroke-width="14" opacity=".35" stroke-dasharray="60 40"/>`;
@@ -1109,7 +1112,8 @@ function player(p, s) {
   o += front;
   // head
   const w = p.headW || 1, chin = (p.chin || 0) + (s.mouth === 'roar' ? 55 * (s.open == null ? 1 : s.open) : 0);
-  o += `<g transform="translate(${f(s.headX || 0)},0)">`;
+  if (s.up) o += `<path d="M-36,-560 L-34,${f(-640 - 30 * s.up)} L34,${f(-640 - 30 * s.up)} L36,-560 Z" fill="${skin}" ${OL}/><path d="M-20,${f(-596 - 20 * s.up)} Q0,${f(-584 - 20 * s.up)} 20,${f(-596 - 20 * s.up)}" fill="none" stroke="${INK}" stroke-width="4" opacity=".5"/>`;
+  o += `<g transform="translate(${f(s.headX || 0)},0)${s.up ? ` translate(0,${f(-34 * s.up)}) rotate(${f(-9 * s.up)} 0 -640) translate(0,-640) scale(1,${f(100 - 10 * s.up) / 100}) translate(0,640)` : ''}">`;
   if (s.back && p.hardik) {             // back of Hardik's head: skin fade up from the nape, bleached crop on top, ears, neck crease
     const hp_ = headPath(w, 0), sk = skin, dk = mixHex(skin, '#3a1a10', .35);
     o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${sk}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${sk}" ${OL}/>`;
@@ -1138,7 +1142,7 @@ function player(p, s) {
   o += `<path d="${headPath(w, chin)}" fill="${skin}" ${OL}/>`;
   o += face(p, s, skin) + hair(p);
   }
-  o += `</g>`;
+  o += `</g>` + over;
   if (rage > .3) {   // comic anger vein
     const v = .8 + .2 * Math.sin((s.t || 0) * 30);
     o += `<g transform="translate(58,-810) scale(${f(v * 100) / 100})" stroke="#d1001f" stroke-width="9" fill="none" stroke-linecap="round">

@@ -259,6 +259,14 @@ function sNinety(t) {
   return o + grade('#ffb070', .15, 'soft-light') + slam(540, 760, '90. For Papa.', 110, '#ffe8a8', lt, .95, -2, HAND) + vignette();
 }
 /* ---------------- 4: then he got LOUD / the ring ---------------- */
+// kiss the ring, then lift the face to the sky, finger up, ring dangling from the fist
+function skyKiss(x, ll, UP, t) {
+  if (ll < UP) return player(VK, { x, y: 1900, scale: 1.12, pose: 'kiss', ring: true, expr: 'calm', mouth: 'o', t });
+  const k = easeOut(prog(ll, UP, UP + .35));
+  return `<path d="M${x + 60},0 L${x + 220},0 L${x + 260},1400 L${x - 100},1400 Z" fill="#fff6c8" opacity="${f(k * 18) / 100}"/>` + motes(t, 18, 5, '#fff6c8')
+    + player(VK, { x, y: 1900 - 10 * k, scale: 1.12, pose: 'finger', ring: true, up: k, expr: 'calm', mouth: 'smile', t })
+    + `<ellipse cx="${x}" cy="${f(1900 - 860 * 1.12)}" rx="150" ry="120" fill="#fff6c8" opacity="${f(k * 16) / 100}" filter="url(#dof)"/>`;
+}
 function sLoud(t) {
   const lt = t - T.loud;
   let o;
@@ -275,13 +283,13 @@ function sLoud(t) {
   // a hundred: he pulls out the chain and kisses... the ring. The bat leans in. Ignored.
   const ll = lt - 1.7;
   o = stadium(t, 0) + fireworks(ll, [[200, 420, .1, '#ffd21f'], [880, 380, .4, '#ff4d6d']]);
-  o += player(VK, { x: 470, y: 1900, scale: 1.12, pose: 'kiss', ring: true, expr: 'calm', mouth: 'o', t });
+  o += skyKiss(470, ll, 1.1, t);
   for (let i = 0; i < 4; i++) { const k = (ll * .9 + i / 4) % 1; o += `<path d="M${f(500 + i * 26 + Math.sin(k * 8) * 18)},${f(1150 - k * 300)} c-10,-14 -30,-2 -16,14 l16,16 l16,-16 c14,-16 -6,-28 -16,-14 Z" fill="#ff5a7a" opacity="${f((1 - k) * 90) / 100}"/>`; }
   const fall = ll > 1.6 ? easeOut(prog(ll, 1.6, 2.0)) : 0;
   const lean = ll < 1.6 ? easeInOut(prog(ll, .3, 1.0)) * -14 : -14 + 104 * fall;
   o += batChar(lerp(800, 430, fall), lerp(1900, 1870, fall), .62, { expr: ll < 1.6 ? 'closed' : fall < 1 ? 'scared' : 'sad', mouth: ll < 1.6 ? 'pucker' : 'wobble', blush: ll < 1.6, t, rot: lean, arms: ll < 1.6 ? { l: [40, 40], r: [40, 40] } : { l: [80, 20], r: [80, 20] } });
   if (ll > 1.45 && ll < 1.8) o += cap(860, 1250, '!', 120, '#ffcc33');
-  o = cam(o, 600, 1300, lerp(1.0, 1.12, easeInOut(prog(ll, 0, 2.6))));
+  o = cam(o, lerp(600, 540, prog(ll, 1.1, 2.0)), lerp(1300, 1180, easeInOut(prog(ll, 1.1, 1.9))), lerp(1.0, 1.12, easeInOut(prog(ll, 0, 2.6))));
   return o + diaryStrip([['Every hundred, he kisses...', .05], ['...the RING.', .8, '#b0281c'], [ll > 2.1 ? "Not me. I'm fine." : '', 2.15]], ll, 'EVERY HUNDRED') + vignette();
 }
 /* ---------------- 5: the drought ---------------- */
@@ -340,9 +348,9 @@ function sBack(t) {
   } else {
     const ll = lt - 2.6;
     o = stadium(t, 0) + fireworks(ll + 1, [[200, 420, .1, '#ffd21f'], [880, 380, .6, '#ff4d6d'], [520, 300, 1.2, '#4dd2ff']]);
-    o += player(VK, { x: 440, y: 1900, scale: 1.12, pose: 'kiss', ring: true, expr: 'calm', mouth: 'o', t });
+    o += skyKiss(440, ll, .95, t);
     o += batChar(790, 1900, .62, { expr: ll < 1.0 ? 'sad' : 'happy', mouth: ll < 1.0 ? 'flat' : 'smile', blush: ll > 1.0, tears: ll > 1.0, t, rot: -6, arms: ll > 1.0 ? { l: [50, 70], r: [50, 70] } : { l: [-60, -10], r: [-60, -10] } });
-    o = cam(o, 600, 1300, lerp(1.0, 1.1, easeInOut(prog(ll, 0, 2.0))));
+    o = cam(o, lerp(600, 560, prog(ll, .95, 1.8)), lerp(1300, 1150, easeInOut(prog(ll, .95, 1.8))), lerp(1.0, 1.25, easeInOut(prog(ll, 0, 2.0))));
   }
   return o + diaryStrip(lt < 2.6 ? [['Then one night...', .05], ['he came back for me.', .5]] : [['He kissed the ring again.', 2.65], [lt > 3.5 ? '...Fine. I missed this.' : '', 3.55, '#b0281c']], lt, 'SEPTEMBER 2022') + vignette();
 }
