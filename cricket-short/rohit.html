@@ -442,6 +442,28 @@ function renderFrame(t) {
   const b = p[1](t), ov = overlay(t);
   document.getElementById('stage').innerHTML = DEFS() + b + ov;
 }
+// YouTube thumbnail (1080x1920)
+function renderThumb() {
+  INK_ID = 0;
+  const L = 9;   // all ink fully written
+  let o = rays(540, 1150, .2, '#0b1f4a', '#1a3a8a', 18);
+  o += `<circle cx="540" cy="1200" r="560" fill="#4da3ff" opacity=".18" filter="url(#dof)"/>`;
+  o += player(RO, { x: 540, y: 2060, scale: 1.45, pose: 'scratch', expr: 'confused', mouth: 'o', cap: CAP, capStyle: 'odi', t: .3 });
+  // forgotten notes stuck all over him
+  [['PASSPORT', 230, 1180, -14], ['PHONE', 860, 1120, 12], ['TOSS??', 200, 1390, 9], ['KIT BAG', 880, 1380, -8]].forEach(([w, x, y, r]) =>
+    o += sticky(x, y, r, [[w, 0]], L, 0, { w: 270, h: 150, size: 50, cross: .01 }));
+  o += qmark(900, 820, L, 0, 150);
+  // the one he never forgot
+  o += `<g transform="translate(540,1770) rotate(-4)">${sticky(0, 0, 0, [['WC 2027', 0, '#b0281c']], L, 0, { w: 560, h: 230, size: 110, col: '#fff07a' })}</g>`;
+  o += cup(830, 1860, .55);
+  o += `<g transform="translate(540,1610) rotate(-4)">${cap(0, 0, '...EXCEPT THIS 👇', 74, '#fff')}</g>`;
+  // headline
+  o += `<g transform="translate(540,300) rotate(-3)">${cap(0, 0, 'ROHIT', 170, '#fff')}</g>`;
+  o += `<g transform="translate(540,470) rotate(-3)">${cap(0, 0, 'FORGETS', 140, '#ffcc33')}</g>`;
+  o += `<g transform="translate(540,620) rotate(-3)">${cap(0, 0, 'EVERYTHING', 120, '#ffcc33')}</g>`;
+  document.getElementById('stage').innerHTML = DEFS() + o + vignette();
+}
+window.renderThumb = renderThumb;
 window.renderFrame = renderFrame;
 window.DURATION = DURATION;
 renderFrame(parseFloat(new URLSearchParams(location.search).get('t') || '1.5'));
