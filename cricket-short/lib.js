@@ -444,7 +444,7 @@ function rohitHead(p, s, skin) {
   // full trimmed beard
   o += `<path d="M-108,-728 Q-108,-640 -62,${-602 + ch} Q0,${-568 + ch} 62,${-602 + ch} Q108,-640 108,-728 L96,-720 Q90,-668 50,-652 Q0,-662 -50,-652 Q-90,-668 -96,-720 Z" fill="${hc}" opacity=".9" ${OL}/>`;
   // soft round cheeks
-  o += `<ellipse cx="-66" cy="-684" rx="24" ry="14" fill="#ff7a6b" opacity=".35"/><ellipse cx="66" cy="-684" rx="24" ry="14" fill="#ff7a6b" opacity=".35"/>`;
+  if (!p.noBlush) o += `<ellipse cx="-66" cy="-684" rx="24" ry="14" fill="#ff7a6b" opacity=".35"/><ellipse cx="66" cy="-684" rx="24" ry="14" fill="#ff7a6b" opacity=".35"/>`;
   // mouth
   if (open > 0) {
     const bot = -640 + 90 * open;
