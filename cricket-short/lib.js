@@ -911,8 +911,9 @@ function player(p, s) {
     if (s.ring) {   // the chain pulled out of the collar, the ring pressed to his lips: drawn over the face so it reads
       front += arm(sh.r, [150, -470], [70, -600]);
       over += `<path d="M-40,-574 Q-10,-500 30,-560 L44,-624" fill="none" stroke="#e8c04a" stroke-width="6" stroke-linecap="round" stroke-dasharray="9 3"/>` + hand(58, -612, 28, 'fist') + `<g transform="translate(30,-664)"><circle r="20" fill="none" stroke="#8a6410" stroke-width="13"/><circle r="20" fill="none" stroke="#ffd84a" stroke-width="8"/><path d="M-12,-10 A16,16 0 0 1 6,-17" fill="none" stroke="#fff6c8" stroke-width="4" stroke-linecap="round"/><path d="M0,-52 l5,13 l13,5 l-13,5 l-5,13 l-5,-13 l-13,-5 l13,-5 Z" fill="#fff8d0" transform="translate(26,-6) scale(${f(.6 + .4 * Math.abs(Math.sin((s.t || 0) * 5)))})"/></g>`;
-    } else if (s.food) front += arm(sh.r, [150, -470], [56, -590]);
+    } else if (s.food || s.grass) front += arm(sh.r, [150, -470], [56, -590]);
     else front += arm(sh.r, [150, -470], [46, -596]) + hand(36, -628, 28, 'fist');
+    if (s.grass) over += [-18, -6, 6, 18].map((d, i) => `<path d="M${50 + d},-640 Q${44 + d * 1.6},-690 ${36 + d * 2.4},-${716 + (i % 2) * 14}" fill="none" stroke="#3f9a3a" stroke-width="7" stroke-linecap="round"/>`).join('') + hand(62, -620, 28, 'fist');
     if (s.food) over += `<ellipse cx="46" cy="-660" rx="46" ry="30" fill="#e8b45a" ${OL}/><path d="M14,-668 Q46,-690 78,-668" fill="none" stroke="#c9862a" stroke-width="5"/>` + hand(62, -620, 28, 'fist');
   } else if (pose === 'chai') {
     front += arm(sh.l, [-122, -452], [-124, -350]) + hand(-124, -332);
