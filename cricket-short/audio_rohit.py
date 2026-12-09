@@ -386,7 +386,7 @@ for at in (.15, .35, .55, .75, .95): add(slap(), at, .9, (-1) ** int(at * 10) * 
 add(brass([62, 66, 69], .3, .03), .45, .7, 0, 'music', .4); add(taiko_ens(1.0), .45, .8, 0, 'drums'); HITS.append(.45)
 add(brass([62, 67, 71], .3, .03), .85, .75, 0, 'music', .4); add(taiko_ens(1.0), .85, .8, 0, 'drums'); HITS.append(.85)
 add(boing(.4), 1.0, .5, .4, 'fx'); add(boing(.4), 1.15, .4, -.4, 'fx')
-add(engine(1.6), Ga, .5, .3, 'fx'); add(bus_horn(.45), Ga + .15, .6, .4, 'fx'); add(whoosh(.5), Ga + .4, .6, .5, 'fx')
+add(chime3(), Ga + .02, .35, .3, 'fx'); add(rumble(1.8), Ga, .2, .4, 'fx'); add(boing(.4), Ga + .62, .4, -.3, 'fx')
 add(ding(), Ga + .95, .4, -.3, 'fx'); add(wahwah(), Ga + 1.0, .55, 0, 'music')
 add(ringtone(1.6), GB + .05, .55, .3, 'fx'); add(boing(.4), GB + .25, .35, -.3, 'fx'); add(punch(), GB + 1.05, .6, 0, 'fx'); add(wahwah(), GB + 1.05, .5, 0, 'music')
 add(ping(), GC + .05, .7, .2, 'fx'); add(clink(), GC + .95, .6, .2, 'fx'); add(crickets(2.0), GC + .5, .9, 0, 'fx'); add(wahwah(), GC + 1.0, .5, 0, 'music')
