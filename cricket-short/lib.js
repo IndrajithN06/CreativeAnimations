@@ -1158,7 +1158,17 @@ function player(p, s) {
     for (let i = 0; i < 6; i++) { const ph = ((s.t || 0) * 2.4 + i / 6) % 1, side = i % 2 ? 1 : -1;
       o += `<circle cx="${f(side * (124 + ph * 90))}" cy="${f(-730 - ph * 160)}" r="${f(16 + ph * 34)}" fill="#fff" opacity="${f((1 - ph) * 85) / 100}"/>`; }
   }
-  if (s.cap) {                           // navy Test cap (optionally stitched with a cap number)
+  if (s.cap && s.capStyle === 'odi') {   // ODI / T20 cap: low six-panel crown hugging the head, a curved front peak
+    const cc = s.cap === true ? '#1a3a8a' : s.cap, dk = mixHex(cc, '#000000', .3);
+    o += `<g transform="translate(${f(s.headX || 0)},-14)"><path d="M-112,-796 Q-118,-908 0,-912 Q118,-908 112,-796 Z" fill="${cc}" ${OL}/>
+      <path d="M0,-910 L0,-800 M-58,-900 Q-74,-850 -72,-800 M58,-900 Q74,-850 72,-800" fill="none" stroke="${dk}" stroke-width="5"/>
+      <path d="M-50,-896 Q0,-912 50,-896" fill="none" stroke="#ffffff33" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="0" cy="-910" r="9" fill="${cc}" ${OL}/>
+      <path d="M-113,-826 Q0,-850 113,-826" fill="none" stroke="#ff8c1a" stroke-width="8"/>
+      <path d="M-132,-806 Q0,-842 132,-806 Q150,-786 120,-760 Q60,-742 0,-740 Q-60,-742 -120,-760 Q-150,-786 -132,-806 Z" fill="${cc}" ${OL}/>
+      <path d="M-118,-772 Q0,-806 118,-772 Q70,-752 0,-750 Q-70,-752 -118,-772 Z" fill="${dk}"/>
+      <path d="M-100,-812 Q0,-836 100,-812" fill="none" stroke="#ffffff40" stroke-width="6" stroke-linecap="round"/></g>`;
+  } else if (s.cap) {                    // navy Test cap (optionally stitched with a cap number)
     const cc = s.cap === true ? '#16244a' : s.cap;
     o += `<g transform="translate(${f(s.headX || 0)},0)"><path d="M-114,-788 Q-122,-958 0,-966 Q122,-958 114,-788 Z" fill="${cc}" ${OL}/>
       <path d="M-40,-950 Q0,-960 40,-950" fill="none" stroke="#ffffff33" stroke-width="8" stroke-linecap="round"/>

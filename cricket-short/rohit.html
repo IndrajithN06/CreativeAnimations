@@ -30,6 +30,7 @@ const DURATION = 33.0;
 const F = 'Inter', HAND = 'Caveat';
 const T = { hook: 0, gags: 2.5, turn: 8.0, wc23: 10.0, win: 12.5, cap: 17.0, gym: 21.0, now: 27.0, end: 31.0 };
 const RO = { ...ROHIT_IND, num: 45 };
+const CAP = '#1a3a8a';            // his blue ODI cap
 const GEN = { skin: '#c58c62', hairStyle: 'shaggy', hairColor: '#2a1e16', jersey: '#2f7a4a', jersey2: '#f2c230', trousers: '#1e4a30', num: '', noStripes: true };
 const _ball = ball; ball = (x, y, r, rot) => _ball(x, y, r * 1.35, rot);
 const easeIn = u => u * u * u;
@@ -229,8 +230,8 @@ function sGags(t) {
     // C: the toss. Coin up. Brain... empty.
     const ll = lt - 3.65;
     o = `<rect width="1080" height="1920" fill="#8fd0ff"/>` + stadium(t, 0, true).replace('<rect width="1080" height="1920" fill="url(#skyDawn)"/>', '');
-    o += player(GEN, { x: 860, y: 1950, scale: 1.0, pose: 'rest', expr: 'normal', mouth: 'flat', look: -1, cap: '#1e4a30', t });
-    o += player(RO, { x: 400, y: 1900, scale: 1.15, pose: 'scratch', expr: 'confused', mouth: 'flat', t });
+    o += player(GEN, { x: 860, y: 1950, scale: 1.0, pose: 'rest', expr: 'normal', mouth: 'flat', look: -1, cap: '#1e4a30', capStyle: 'odi', t });
+    o += player(RO, { x: 400, y: 1900, scale: 1.15, pose: 'scratch', expr: 'confused', mouth: 'flat', cap: CAP, capStyle: 'odi', t });
     // the coin
     const cu = prog(ll, 0, .9), cy = 1100 - Math.sin(Math.PI * cu) * 520, cr = Math.abs(Math.cos(ll * 30));
     if (ll < .95) o += `<ellipse cx="640" cy="${f(cy)}" rx="34" ry="${f(34 * cr + 3)}" fill="#e6b422" stroke="#000" stroke-width="5"/>`;
@@ -265,7 +266,7 @@ function sWC23(t) {
   let o = stadium(t, 0);
   o += confetti(t, 50, ['#ffd21f', '#f2c230', '#2f7a4a'], 8);
   const x = lerp(260, 640, prog(lt, 0, 2.5)), bob = Math.abs(Math.sin(lt * 4)) * 8;
-  o += player(RO, { x, y: 1900 - bob, scale: 1.15, pose: 'rest', expr: 'sad', mouth: 'flat', cap: '#1a3a8a', t });
+  o += player(RO, { x, y: 1900 - bob, scale: 1.15, pose: 'rest', expr: 'sad', mouth: 'flat', cap: CAP, capStyle: 'odi', t });
   o += tears(x, 1900 - bob, 1.15, t);
   o = cam(o, x + 40, 1250, lerp(1.0, 1.25, easeInOut(prog(lt, 0, 2.5))));
   o += grade('#2a3a6a', .45) + grain(t, 50);
@@ -282,8 +283,8 @@ function sWin(t) {
     for (let i = 0; i < 3; i++) o += `<g transform="translate(${[80, 980, 860][i]},${[760, 760, 720][i]})"><path d="M0,0 Q10,-150 -6,-300" stroke="#5a3a1a" stroke-width="22" fill="none"/>${[0, 60, 120, 180, 240].map(a => `<path d="M-6,-300 q${f(Math.cos(a / 57) * 90)},-40 ${f(Math.cos(a / 57) * 170)},${f(30 + Math.sin(a / 57) * 40)}" stroke="#2f8a3a" stroke-width="20" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
     o += stadium(t, 0, true).replace('<rect width="1080" height="1920" fill="url(#skyDawn)"/>', '').replace('#7a6a7a', '#8a7a9a');
     o += `<rect x="380" y="1400" width="320" height="520" fill="#d8c48a" opacity=".85"/>`;
-    o += ll < .75 ? player(RO, { x: 540, y: 2050, scale: 1.2, pose: 'touch', expr: 'calm', mouth: 'smile', t })
-                  : player(RO, { x: 540, y: 1990, scale: 1.2, pose: 'kiss', grass: true, expr: 'happy', mouth: 'flat', t });
+    o += ll < .75 ? player(RO, { x: 540, y: 2050, scale: 1.2, pose: 'touch', expr: 'calm', mouth: 'smile', cap: CAP, capStyle: 'odi', t })
+                  : player(RO, { x: 540, y: 1990, scale: 1.2, pose: 'kiss', grass: true, expr: 'happy', mouth: 'flat', cap: CAP, capStyle: 'odi', t });
     o += confetti(t, 40, ['#ff8c1a', '#fff', '#1a56c4'], 5);
     o = cam(o, 560, ll < .75 ? 1250 : 1120, ll < .75 ? 1.05 : 1.45);
     o += slam(540, 1650, 'HE ATE THE GRASS.', 80, '#9be04a', ll, .85, -4);
@@ -291,14 +292,14 @@ function sWin(t) {
     const ll = lt - 1.7;
     o = `<rect width="1080" height="1920" fill="#6ec6ff"/>` + stadium(t, 1, true).replace('<rect width="1080" height="1920" fill="url(#skyDawn)"/>', '');
     o += rays(540, 1000, t * .3, '#fff6c8', '#ffd27a', 16).replace(/<path/g, '<path opacity=".25"');
-    o += player(RO, { x: 540, y: 1900, scale: 1.15, pose: 'trophy', expr: 'happy', mouth: 'roar', open: .8, t });
+    o += player(RO, { x: 540, y: 1900, scale: 1.15, pose: 'trophy', expr: 'happy', mouth: 'roar', open: .8, cap: CAP, capStyle: 'odi', t });
     o += confetti(t, 90, ['#ff8c1a', '#fff', '#1a56c4', '#ffd21f'], 6);
     o = cam(o, 540, 1150, lerp(1.1, 1.0, easeOut(prog(ll, 0, .5))));
     o += slam(540, 1620, 'T20 WORLD CHAMPIONS.', 70, '#ffcc33', ll, .2, -4);
   } else {
     const ll = lt - 3.1;
     o = stadium(t, 1) + fireworks(ll, [[200, 420, 0, '#ffd21f'], [880, 380, .3, '#4dd2ff'], [540, 300, .6, '#ff4d6d']]);
-    o += player(RO, { x: 540, y: 1900, scale: 1.15, pose: 'trophy', expr: 'happy', mouth: 'grin', t });
+    o += player(RO, { x: 540, y: 1900, scale: 1.15, pose: 'trophy', expr: 'happy', mouth: 'grin', cap: CAP, capStyle: 'odi', t });
     o += confetti(t, 60, ['#ffd21f', '#fff', '#4dd2ff'], 9);
     o = cam(o, 540, 1150, 1.0);
     o += cap(540, 1560, 'CHAMPIONS TROPHY', 64, '#fff');
@@ -342,7 +343,7 @@ function sGym(t) {
     // the pull shot. HITMAN.
     const ll = lt - 1.8, HIT = .55, u = ll < HIT ? lerp(0, .25, prog(ll, 0, HIT)) : lerp(.25, 1, easeOut(prog(ll, HIT, HIT + .25)));
     o = stadium(t, ll > HIT ? 1 : 0);
-    o += player(RO, { x: 540, y: 1900, scale: 1.15, pose: 'swing', swing: u, expr: 'angry', mouth: ll > HIT ? 'roar' : 'tight', open: .7, pads: true, t });
+    o += player(RO, { x: 540, y: 1900, scale: 1.15, pose: 'swing', swing: u, expr: 'angry', mouth: ll > HIT ? 'roar' : 'tight', open: .7, pads: true, cap: CAP, capStyle: 'odi', t });
     const cx = 540 - 30, cy = 1900 - 560 * 1.15;
     if (ll < HIT) { const k = prog(ll, 0, HIT); o += ball(lerp(1150, cx, k), lerp(900, cy, k), 22, ll * 900); }
     else { const k = prog(ll, HIT, HIT + .7); o += `<line x1="${cx}" y1="${cy}" x2="${f(lerp(cx, -100, k))}" y2="${f(lerp(cy, 200, easeOut(k)))}" stroke="#fff" stroke-width="14" opacity=".5" stroke-linecap="round"/>` + ball(lerp(cx, -100, k), lerp(cy, 200, easeOut(k)), lerp(22, 12, k), ll * 2000);
@@ -356,7 +357,7 @@ function sGym(t) {
     const ll = lt - 4.0;
     o = `<rect width="1080" height="1920" fill="#c0281c"/>` + speedLines(t, 540, 760, '#ffcc33', 50, 380);
     o += aura(540, 2050, 1.5, t, '#ff3b1f', '#ffd21f');
-    o += player(RO, { x: 540, y: 2050, scale: 1.5, pose: 'reach', dir: 1, ext: .2, hand: 'fist', expr: 'angry', mouth: ll > .15 ? 'roar' : 'tight', open: 1, t });
+    o += player(RO, { x: 540, y: 2050, scale: 1.5, pose: 'reach', dir: 1, ext: .2, hand: 'fist', expr: 'angry', mouth: ll > .15 ? 'roar' : 'tight', open: 1, cap: CAP, capStyle: 'odi', t });
     o = `<g transform="${shake(t, ll > .15 && ll < .7 ? 14 : 0)}">${cam(o, 540, 1000, 1.02, -5)}</g>`;
     o = impactFrame(o, ll, .15, .08);
     o += slam(540, 1450, 'JUST A', 120, '#fff', ll, .3, -6) + slam(540, 1640, 'BATTER.', 190, '#ffcc33', ll, .55, -6);
@@ -384,7 +385,7 @@ function sNow(t) {
 function sEnd(t) {
   const lt = t - T.end;
   let o = rays(540, 1200, t * .3, '#0b1f4a', '#1a3a8a', 18);
-  o += player(RO, { x: 540, y: 2600, scale: 2.0, pose: 'rest', expr: 'happy', mouth: 'side', t });
+  o += player(RO, { x: 540, y: 2720, scale: 2.0, pose: 'rest', expr: 'happy', mouth: 'side', cap: CAP, capStyle: 'odi', t });
   o = cam(o, 540, 1000, lerp(1.1, 1.0, easeOut(prog(lt, 0, .6))));
   o += cap(540, 420, 'Will HITMAN win 2027?', 64, '#fff', prog(lt, .1, .3));
   o += slam(540, 580, 'Comment 🔥', 96, '#ffcc33', lt, .45, -3);
