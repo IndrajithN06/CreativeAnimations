@@ -331,7 +331,7 @@ def peel():
 Hk, Ga, Tu, Wc, Wi, Ca, Gy, Nw, En = 0, 2.5, 8.0, 10.0, 12.5, 17.0, 21.0, 27.0, 31.0
 GB, GC = Ga + 1.85, Ga + 3.65
 CUP1, CUP2 = Wi + 1.7, Wi + 3.1
-HIT, ROAR = Gy + 1.8 + .55, Gy + 4.15
+HIT, ROAR = Gy + 1.8 + .6, Gy + 4.15
 D_, G_, A7, Bm = [50, 54, 57], [43, 47, 50], [45, 49, 52, 55], [47, 50, 54]
 ROOTS.update({id(D_): 38, id(G_): 31, id(A7): 33, id(Bm): 35})
 IK = [(0, .5), (Ga, .45), (GC + .9, .3), (Tu, .05), (Wc, .25), (Wi - .3, .4), (CUP1, .95), (Ca - .2, .8), (Ca + .3, .12), (Gy, .4), (HIT, .95), (ROAR, 1.0),
@@ -408,7 +408,7 @@ add(peel(), Ca + 1.6, .8, -.3, 'fx'); add(whoosh(.5), Ca + 1.9, .4, -.5, 'fx'); 
 # just a batter
 add(fire_whoosh(1.4), Gy, .8, 0, 'fx'); add(impact(1.2), Gy, .6, 0, 'fx')
 add(punch(), Gy + .25, .8, -.3, 'fx'); add(punch(), Gy + .8, .8, .3, 'fx')
-add(riser(.5, .8), HIT - .5, .5, 0, 'fx'); add(bat_crack(), HIT, 1.2, 0, 'fx'); add(impact(2.0), HIT, .9, 0, 'fx'); add(crash(2.0), HIT, .5, 0, 'drums'); HITS.append(HIT)
+add(riser(.5, .8), HIT - .5, .5, 0, 'fx'); add(thud(), HIT - .24, .5, .3, 'fx'); add(bat_crack(), HIT, 1.2, 0, 'fx'); add(impact(2.0), HIT, .9, 0, 'fx'); add(crash(2.0), HIT, .5, 0, 'drums'); HITS.append(HIT)
 add(crowd(2.0, .05) * 1.6, HIT + .05, .95, 0, 'fx', .5); add(brass([65, 69, 72], .6, .03), HIT + .2, .8, 0, 'music', .4)
 add(impact(2.0), ROAR, 1.0, 0, 'fx'); add(braam(50, 1.6), ROAR, .9, 0, 'music', .5); add(taiko_ens(1.2), ROAR, 1.0, 0, 'drums'); HITS.append(ROAR)
 add(crowd(1.4, .05) * 1.5, ROAR + .05, .9, 0, 'fx', .5); add(fire_whoosh(1.2), ROAR, .6, 0, 'fx')

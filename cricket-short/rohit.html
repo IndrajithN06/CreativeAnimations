@@ -340,19 +340,32 @@ function sGym(t) {
     o = `<g transform="${shake(t, 4)}">${cam(o, 540, 1150, lerp(1.0, 1.1, prog(ll, 0, 1.8)))}</g>`;
     o += slam(320, 1560, 'LIGHTER.', 110, '#fff', ll, .25, -6) + slam(720, 1700, 'HUNGRIER.', 110, '#ffcc33', ll, .8, 5);
   } else if (lt < 4.0) {
-    // the pull shot. HITMAN.
-    const ll = lt - 1.8, HIT = .55, u = ll < HIT ? lerp(0, .25, prog(ll, 0, HIT)) : lerp(.25, 1, easeOut(prog(ll, HIT, HIT + .25)));
+    // the pull, side-on: rocks back, front leg up, horizontal bat through a short ball, wraps round. Six over square leg.
+    const ll = lt - 1.8, HIT = .6;
+    const uAt = d => d < HIT ? (d < .3 ? lerp(0, .32, easeOut(prog(d, 0, .3))) : lerp(.32, KF.rohitPullContact, prog(d, .3, HIT))) : d < HIT + .3 ? lerp(KF.rohitPullContact, .7, prog(d, HIT, HIT + .3)) : lerp(.7, 1, easeOut(prog(d, HIT + .3, HIT + .7)));   // anime slow-mo on the flat bat
     o = stadium(t, ll > HIT ? 1 : 0);
-    o += player(RO, { x: 540, y: 1900, scale: 1.15, pose: 'swing', swing: u, expr: 'angry', mouth: ll > HIT ? 'roar' : 'tight', open: .7, pads: true, cap: CAP, capStyle: 'odi', t });
-    const cx = 540 - 30, cy = 1900 - 560 * 1.15;
-    if (ll < HIT) { const k = prog(ll, 0, HIT); o += ball(lerp(1150, cx, k), lerp(900, cy, k), 22, ll * 900); }
-    else { const k = prog(ll, HIT, HIT + .7); o += `<line x1="${cx}" y1="${cy}" x2="${f(lerp(cx, -100, k))}" y2="${f(lerp(cy, 200, easeOut(k)))}" stroke="#fff" stroke-width="14" opacity=".5" stroke-linecap="round"/>` + ball(lerp(cx, -100, k), lerp(cy, 200, easeOut(k)), lerp(22, 12, k), ll * 2000);
-      if (ll < HIT + .12) o += burst(cx, cy, 190, 14, '#fff7b0') + shockwave(cx, cy, prog(ll, HIT, HIT + .4)); }
+    o += `<rect x="0" y="1830" width="1080" height="60" fill="#d8c48a" opacity=".6"/>`;
+    const RB = { ...RO, pads: true }, ox = 470, oy = 1860, sc = 1.15;
+    const [cx, cy] = rigContact(RB, KF.rohitPull, KF.rohitPullContact, 'point', ox, oy, sc);
+    if (ll >= HIT) {   // the ball flies away over square leg, behind him
+      const k = prog(ll, HIT + .1, HIT + 1.0), bxx = lerp(cx - 60, -120, k), byy = lerp(cy - 40, 60, easeOut(k));
+      if (ll > HIT + .1) o += `<line x1="${f(cx - 60)}" y1="${f(cy - 40)}" x2="${f(bxx)}" y2="${f(byy)}" stroke="#fff" stroke-width="16" opacity=".45" stroke-linecap="round"/>` + ball(bxx, byy, lerp(18, 9, k), ll * 2000);
+    }
+    o += batRig(RB, { view: 'point', x: ox, y: oy, scale: sc, keys: KF.rohitPull, u: uAt(ll), expr: 'angry', mouth: ll > HIT ? 'roar' : 'tight', cap: CAP, t });
+    if (ll < HIT) {   // short ball: pitches, then rears up to the chest
+      const BOUNCE = .36, bx = 900, by = oy - 20;
+      if (ll < BOUNCE) { const k = prog(ll, 0, BOUNCE); o += ball(lerp(1200, bx, k), lerp(1100, by, k * k), 22, ll * 900); }
+      else { const k = prog(ll, BOUNCE, HIT); o += ball(lerp(bx, cx, k), lerp(by, cy, easeOut(k)), 22, ll * 900);
+        if (ll < BOUNCE + .1) o += `<ellipse cx="${bx}" cy="${by + 10}" rx="40" ry="10" fill="#fff" opacity=".6"/>`; }
+    } else {
+      if (ll < HIT + .1) o += ball(cx, cy, 22, 0);
+      if (ll < HIT + .12) o += burst(cx, cy, 200, 14, '#fff7b0') + shockwave(cx, cy, prog(ll, HIT, HIT + .4));
+    }
     if (ll > HIT - .3 && ll < HIT + .3) o += speedLines(t, cx, cy, '#fff', 40, 300);
-    o = cam(o, 540, 1200, ll < HIT ? lerp(1.0, 1.15, prog(ll, 0, HIT)) : lerp(1.15, 1.0, easeOut(prog(ll, HIT, HIT + .5))));
+    o = cam(o, lerp(560, 480, prog(ll, 0, HIT)), 1250, ll < HIT ? lerp(1.0, 1.18, prog(ll, 0, HIT)) : lerp(1.18, 1.0, easeOut(prog(ll, HIT, HIT + .6))));
     o = impactFrame(o, ll, HIT, .07);
-    o += slam(540, 640, 'SIX.', 200, '#ffcc33', ll, HIT + .2, -5);
-    o += slam(540, 820, 'HITMAN.', 110, '#fff', ll, HIT + .6, 4);
+    o += slam(540, 640, 'SIX.', 200, '#ffcc33', ll, HIT + .45, -5);
+    o += slam(540, 820, 'HITMAN.', 110, '#fff', ll, HIT + .9, 4);
   } else {
     const ll = lt - 4.0;
     o = `<rect width="1080" height="1920" fill="#c0281c"/>` + speedLines(t, 540, 760, '#ffcc33', 50, 380);

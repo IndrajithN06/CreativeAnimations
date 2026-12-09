@@ -48,6 +48,17 @@ KF.kohliDrive = [
 KF.kohliDriveContact = .70;
 // Chris Gayle (left-handed, mirrored): very wide, still base; minimal front-foot movement that opens to the leg side;
 // big, timed swing through the line and a full finish over the front shoulder.
+// Rohit Sharma pull: rocks back and across onto the back foot, front leg comes up, pivots, bat horizontal at chest
+// height through a short ball, then wraps right round the front shoulder; front leg still in the air.
+KF.rohitStance = P({ fF: [80, 0, 0], fB: [-80, 0, 0], hip: [0, 270, -14], chest: [6, 546, 24], sAx: [1, -.02, -.12], hand: [-6, 330, 92], bat: [-.28, -.93, .22] });
+KF.rohitPull = [
+  [0.00, KF.rohitStance],
+  [0.32, P({ fF: [74, 0, 0], fB: [-118, 0, 30], tB: [.2, 0, 1], hip: [-34, 272, 2], chest: [-34, 548, 22], sAx: [1, -.02, -.12], hand: [-76, 604, 56], bat: [-.36, .84, .4] })],
+  [0.62, P({ fF: [70, 46, -24], tF: [.7, 0, -.7], fB: [-124, 0, 34], tB: [.5, 0, .86], hip: [-52, 264, 4], chest: [-44, 524, 8], sAx: [.62, -.04, -.78], hand: [96, 506, 40], bat: [.78, .12, .6] })],
+  [0.78, P({ fF: [64, 64, -40], tF: [.5, 0, -.86], fB: [-124, 0, 34], tB: [.35, 0, -.4], heel: .3, hip: [-48, 265, 2], chest: [-46, 528, -4], sAx: [.35, -.02, -.94], hand: [50, 560, -50], bat: [.35, .2, -.91] })],
+  [1.00, P({ fF: [58, 74, -54], tF: [.3, 0, -.95], fB: [-124, 0, 34], tB: [.2, 0, -.98], heel: .5, hip: [-44, 266, 0], chest: [-46, 532, -12], sAx: [.1, 0, -.99], hand: [14, 650, -64], bat: [-.82, .46, -.34] })],
+];
+KF.rohitPullContact = .62;
 KF.gayleStance = P({ fF: [105, 0, 0], fB: [-105, 0, 0], hip: [0, 274, -10], chest: [0, 540, 20], sAx: [1, 0, -.08], hand: [-10, 330, 90], bat: [-.3, -.92, .2] });
 KF.gayleSlog = [
   [0.00, KF.gayleStance],
@@ -138,6 +149,30 @@ function kohliProfileHead(p, s, skin) {
   return o;
 }
 
+/* Rohit in profile, facing +x: round face, full trimmed beard, short faded hair, optional ODI cap with the peak forward. */
+function rohitProfileHead(p, s, skin) {
+  const hc = p.hairColor, e = s.expr || 'angry';
+  let o = '';
+  o += `<path d="M-46,-600 Q-104,-640 -106,-736 Q-106,-842 -36,-890 Q30,-906 70,-866 Q94,-832 96,-782 L100,-756 Q108,-738 124,-708 Q126,-694 102,-690 Q106,-672 100,-660 Q106,-636 92,-610 Q72,-582 18,-584 Z" fill="${skin}" ${OL}/>`;
+  o += `<ellipse cx="-24" cy="-726" rx="16" ry="28" fill="${skin}" ${OL}/><path d="M-30,-740 Q-20,-728 -28,-714" fill="none" stroke="${INK}" stroke-width="4"/>`;
+  o += `<path d="M-8,-770 L4,-770 Q10,-712 52,-686 Q74,-694 92,-684 Q104,-670 100,-656 Q108,-632 92,-606 Q72,-578 18,-580 Q-34,-588 -50,-640 Q-34,-706 -8,-770 Z" fill="${hc}" opacity=".92" ${OL}/>`;
+  o += `<path d="M66,-690 Q86,-700 104,-688 Q96,-678 74,-680 Z" fill="${hc}" ${OL}/>`;
+  o += `<path d="M84,-664 L100,-666" stroke="#7a2a22" stroke-width="6" stroke-linecap="round"/>`;
+  if (e === 'calm' || e === 'happy') o += `<path d="M48,-746 Q62,-738 76,-746" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  else o += `<path d="M48,-748 Q64,-760 78,-748 Q64,-740 48,-748 Z" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="70" cy="-749" r="5.5" fill="#2a170c"/>`;
+  o += `<path d="M40,-774 L88,${e === 'angry' ? -764 : -772}" stroke="${hc}" stroke-width="12" stroke-linecap="round"/>`;
+  if (s.cap) {
+    const cc = s.cap === true ? '#1a3a8a' : s.cap, dk = mixHex(cc, '#000000', .3);
+    o += `<path d="M-104,-790 Q-112,-920 -10,-926 Q80,-922 96,-806 Z" fill="${cc}" ${OL}/>`;
+    o += `<path d="M-30,-924 Q-40,-860 -36,-796" fill="none" stroke="${dk}" stroke-width="5"/><path d="M-100,-818 Q0,-830 94,-814" fill="none" stroke="#ff8c1a" stroke-width="8"/>`;
+    o += `<path d="M70,-812 Q130,-818 176,-796 Q178,-784 160,-782 Q120,-792 66,-790 Z" fill="${cc}" ${OL}/><path d="M74,-794 Q120,-796 160,-786" fill="none" stroke="${dk}" stroke-width="5"/>`;
+    o += `<circle cx="-10" cy="-926" r="8" fill="${cc}" ${OL}/>`;
+  } else {
+    o += `<path d="M-100,-766 Q-104,-820 -66,-852 L-14,-846 Q-34,-804 -44,-770 Z" fill="${hc}" opacity=".45"/>`;
+    o += `<path d="M-102,-796 Q-110,-880 -40,-908 Q30,-930 92,-890 Q80,-870 70,-858 Q36,-850 0,-856 Q-52,-848 -80,-796 Z" fill="${hc}" ${OL}/>`;
+  }
+  return o;
+}
 /* ---------- drawing ---------- */
 function headOnly(p, s, skin) {
   let o = '';
@@ -193,8 +228,8 @@ function batRig(p, opts) {
   // head (front-on cartoon head, eyes on the ball / bowler, tilted with the spine)
   const lean = Math.atan2(nk[0] - (HB[0] + HF[0]) / 2, (HB[1] + HF[1]) / 2 - nk[1]) * 180 / Math.PI;
   const lookScreen = view === 'point' ? S.look : 0;
-  const hs = { expr: opts.expr || 'normal', mouth: opts.mouth || 'tight', look: lookScreen, t: opts.t, noBlink: true };
-  items.push([td + 30, `<g transform="translate(${f(nk[0])},${f(nk[1] + 600 * sc)}) rotate(${f(lean * .55)} 0 ${f(-600 * sc)}) scale(${f(sc * .9 * 1000) / 1000})">${(view === 'point' && p.kohli ? `<g transform="scale(${M},1)">${kohliProfileHead(p, hs, skin)}</g>` : headOnly(p, hs, skin))}</g>`]);
+  const hs = { expr: opts.expr || 'normal', mouth: opts.mouth || 'tight', look: lookScreen, t: opts.t, noBlink: true, cap: opts.cap, capStyle: opts.capStyle };
+  items.push([td + 30, `<g transform="translate(${f(nk[0])},${f(nk[1] + 600 * sc)}) rotate(${f(lean * .55)} 0 ${f(-600 * sc)}) scale(${f(sc * .9 * 1000) / 1000})">${(view === 'point' && (p.kohli || p.rohit) ? `<g transform="scale(${M},1)">${p.rohit ? rohitProfileHead(p, hs, skin) : kohliProfileHead(p, hs, skin)}</g>` : headOnly(p, hs, skin))}</g>`]);
   // arms + hands + bat
   const arm = (sh, el, hd) => { const Sx = pr(sh), E = pr(el), H = pr(hd);
     return limbS([Sx, E, H], 34 * sc, skin) + limbS([Sx, [lerp(Sx[0], E[0], .45), lerp(Sx[1], E[1], .45)]], 52 * sc, j); };
