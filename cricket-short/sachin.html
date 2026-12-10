@@ -192,6 +192,12 @@ function confetti(t, n, cols, seed = 3) {
 function flash(t, c, d = .12, col = '#fff') { return t >= c && t < c + d ? `<rect width="1080" height="1920" fill="${col}" opacity="${f((1 - (t - c) / d) * 100) / 100}"/>` : ''; }
 
 
+/* ---------- flag wheel: 24 spokes, rim and hub ---------- */
+function chakra(cx, cy, r) {
+  let o = `<g transform="translate(${f(cx)},${f(cy)})"><circle r="${r}" fill="none" stroke="#000080" stroke-width="${f(r * .16)}"/>`;
+  for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; o += `<line x2="${f(Math.cos(a) * r)}" y2="${f(Math.sin(a) * r)}" stroke="#000080" stroke-width="${f(r * .07)}"/>`; }
+  return o + `<circle r="${f(r * .2)}" fill="#000080"/></g>`;
+}
 /* ---------- the coin ---------- */
 function coin(x, y, r, spin = 0, face = '₹1', glow = 0) {
   const c = Math.cos(spin), sy = Math.abs(c) * .96 + .04;
@@ -413,7 +419,7 @@ function sWC11(t) {
   // the flag in his hand
   const fx = X + 290 * .95, fyy = sy - 680 * .95, wv = Math.sin(t * 8) * 10;
   o += `<line x1="${f(fx)}" y1="${f(fyy + 60)}" x2="${f(fx)}" y2="${f(fyy - 110)}" stroke="#6b4a2e" stroke-width="10"/>`;
-  o += `<g transform="translate(${f(fx)},${f(fyy - 110)})"><path d="M0,0 Q90,${f(wv)} 180,0 L180,40 Q90,${f(40 + wv)} 0,40 Z" fill="#ff9933" stroke="#000" stroke-width="4"/><path d="M0,40 Q90,${f(40 + wv)} 180,40 L180,80 Q90,${f(80 + wv)} 0,80 Z" fill="#fff" stroke="#000" stroke-width="4"/><path d="M0,80 Q90,${f(80 + wv)} 180,80 L180,120 Q90,${f(120 + wv)} 0,120 Z" fill="#138808" stroke="#000" stroke-width="4"/><circle cx="90" cy="${f(60 + wv * .5)}" r="14" fill="none" stroke="#000080" stroke-width="4"/></g>`;
+  o += `<g transform="translate(${f(fx)},${f(fyy - 110)})"><path d="M0,0 Q90,${f(wv)} 180,0 L180,40 Q90,${f(40 + wv)} 0,40 Z" fill="#ff9933" stroke="#000" stroke-width="4"/><path d="M0,40 Q90,${f(40 + wv)} 180,40 L180,80 Q90,${f(80 + wv)} 0,80 Z" fill="#fff" stroke="#000" stroke-width="4"/><path d="M0,80 Q90,${f(80 + wv)} 180,80 L180,120 Q90,${f(120 + wv)} 0,120 Z" fill="#138808" stroke="#000" stroke-width="4"/>${chakra(90, 60 + wv * .5, 15)}</g>`;
   o += confetti(t, 80, ['#ff9933', '#fff', '#138808', '#ffd21f'], 4);
   o = cam(o, X, 1150, lerp(1.0, 1.08, prog(lt, 0, 5)));
   o += slam(520, 1420, 'WORLD CHAMPIONS.', 80, '#ffcc33', lt, .8, -4);
