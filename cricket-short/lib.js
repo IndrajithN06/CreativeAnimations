@@ -488,6 +488,71 @@ function rohitHead(p, s, skin) {
   if (e === 'confused') o += txt(150, -880, '?', 110, '#ffd21f', { sw: .12 });
   return o;
 }
+/* Sachin Tendulkar: round boyish face, clean-shaven, small rounded nose, big smile.
+   Hair by age: p.kid = big mop of curls; p.young (1989-99) = full curly crop; default (2011-13) = short neat crop;
+   p.grey (today) = short salt-and-pepper hair, a touch receded. */
+function sachinHead(p, s, skin) {
+  const hc = p.hairColor, e = s.expr || 'normal', m = s.mouth || 'smile';
+  const open = m === 'roar' ? (s.open == null ? 1 : s.open) : 0, ch = open * 50;
+  let o = '';
+  o += `<ellipse cx="-110" cy="-718" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="110" cy="-718" rx="18" ry="30" fill="${skin}" ${OL}/>`;
+  o += `<path d="M-110,-760 Q-118,-668 -92,-626 Q-62,${-588 + ch} 0,${-578 + ch} Q62,${-588 + ch} 92,-626 Q118,-668 110,-760 Q102,-876 0,-880 Q-102,-876 -110,-760 Z" fill="${skin}" ${OL}/>`;
+  // soft round cheeks
+  if (p.kid) o += `<ellipse cx="-66" cy="-684" rx="24" ry="14" fill="#ff7a6b" opacity=".35"/><ellipse cx="66" cy="-684" rx="24" ry="14" fill="#ff7a6b" opacity=".35"/>`;
+  // mouth
+  if (open > 0) {
+    const bot = -640 + 90 * open;
+    o += `<path d="M-46,-650 Q0,-662 46,-650 Q54,${f(bot - 22)} 0,${f(bot)} Q-54,${f(bot - 22)} -46,-650 Z" fill="#5a0f12" ${OL}/><path d="M-40,-650 Q0,-660 40,-650 L37,-638 Q0,-648 -37,-638 Z" fill="#fff"/>`;
+  } else if (m === 'smile' || m === 'grin') {
+    o += `<path d="M-46,-648 Q0,${m === 'grin' ? -600 : -614} 46,-648 Q0,-634 -46,-648 Z" fill="#fff" ${OL}/>`;
+  } else if (m === 'side') {
+    o += `<path d="M-24,-632 Q4,-640 30,-652" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  } else if (m === 'o') {
+    o += `<ellipse cx="0" cy="-632" rx="13" ry="16" fill="#5a0f12" ${OL}/>`;
+  } else {
+    o += `<path d="M-26,-640 Q0,-632 26,-640" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  // small rounded nose
+  o += `<g transform="translate(0,-700) scale(.78) translate(0,700)"><path d="M-4,-744 Q-10,-712 -20,-694 Q-24,-676 -8,-676 Q0,-672 8,-676 Q24,-676 20,-694 Q12,-712 8,-730" fill="${skin}" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  // eyes + brows
+  [-1, 1].forEach(side => {
+    const ex = side * 42, lk = clamp(s.look || 0, -1, 1) * 6;
+    if (e === 'happy' || e === 'calm') {
+      o += `<path d="M${ex - 18},-734 Q${ex},-752 ${ex + 18},-734" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+      o += `<path d="M${ex - side * 26},-774 Q${ex},-786 ${ex + side * 24},-776" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
+    } else if (e === 'sad') {
+      o += `<path d="M${ex - 18},-738 Q${ex},-752 ${ex + 18},-738 Q${ex},-726 ${ex - 18},-738 Z" fill="#fff" ${OL}/><circle cx="${ex}" cy="-738" r="7" fill="#2a170c"/>`;
+      o += `<path d="M${ex + side * 26},-768 L${ex - side * 20},-788" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
+    } else if (e === 'confused') {
+      const up = side < 0;
+      o += `<ellipse cx="${ex}" cy="-738" rx="18" ry="${up ? 18 : 9}" fill="#fff" ${OL}/><circle cx="${ex - 5}" cy="${up ? -744 : -739}" r="${up ? 7.5 : 5}" fill="#2a170c"/>`;
+      o += `<path d="M${ex - side * 26},${up ? -796 : -768} Q${ex},${up ? -812 : -770} ${ex + side * 24},${up ? -794 : -764}" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
+    } else if (e === 'angry') {
+      o += `<ellipse cx="${ex}" cy="-738" rx="18" ry="13" fill="#fff" ${OL}/><circle cx="${ex - side * 3}" cy="-738" r="6.5" fill="#2a170c"/>`;
+      o += `<path d="M${ex + side * 28},-784 L${ex - side * 20},-754" stroke="${hc}" stroke-width="13" stroke-linecap="round"/>`;
+    } else {
+      o += `<ellipse cx="${ex}" cy="-738" rx="18" ry="16" fill="#fff" ${OL}/><circle cx="${ex + lk}" cy="-737" r="7.5" fill="#2a170c"/><circle cx="${ex + lk + 3}" cy="-740" r="2.5" fill="#fff"/>`;
+      o += `<path d="M${ex - side * 26},-772 Q${ex},-782 ${ex + side * 24},-774" fill="none" stroke="${hc}" stroke-width="11" stroke-linecap="round"/>`;
+    }
+  });
+  // hair by age
+  const curls = (pts, r, col) => pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${r + (i % 3) * 3}" fill="${col}" ${OL}/>`).join('');
+  if (p.kid || p.young) {
+    const big = p.kid ? 1.18 : 1.0, sc = (x, y) => [Math.round(x * big), Math.round(-760 + (y + 760) * big)];
+    const back = [[-118, -760], [-112, -812], [-90, -860], [-56, -892], [-14, -906], [30, -902], [70, -884], [100, -848], [116, -800], [120, -756]].map(([x, y]) => sc(x, y));
+    o = curls(back, 34, hc).replace(/stroke-width="[^"]*"/g, 'stroke-width="6"') + o;              // curls behind the ears/head
+    const front = [[-92, -800], [-62, -838], [-26, -852], [12, -850], [48, -838], [80, -808], [-74, -872], [-36, -890], [6, -894], [46, -880], [82, -852]].map(([x, y]) => sc(x, y));
+    o += curls(front, 28, hc);
+    o += front.map(([x, y]) => `<path d="M${x - 10},${y + 2} q10,-14 20,0" fill="none" stroke="#4a3a30" stroke-width="4" stroke-linecap="round"/>`).join('');
+  } else {
+    const gc = p.grey ? '#8a8680' : hc;
+    o += `<path d="M-108,-780 Q-116,-872 -30,-896 Q44,-914 100,-882 Q116,-852 108,-780 Q100,-820 70,-832 Q30,-${p.grey ? 822 : 836} -6,-842 Q-46,-834 -78,-826 Q-100,-812 -108,-780 Z" fill="${gc}" ${OL}/>`;
+    o += `<path d="M-60,-872 q12,-10 24,0 M-20,-884 q12,-10 24,0 M20,-882 q12,-10 24,0 M56,-868 q12,-10 24,0" fill="none" stroke="${p.grey ? '#5a5650' : '#4a3a30'}" stroke-width="4" stroke-linecap="round"/>`;
+    if (p.grey) o += `<path d="M-104,-776 Q-108,-740 -104,-720 M104,-776 Q108,-740 104,-720" stroke="#c9c4bc" stroke-width="10" stroke-linecap="round"/>`;
+  }
+  if (e === 'confused') o += txt(150, -880, '?', 110, '#ffd21f', { sw: .12 });
+  return o;
+}
 
 
 
@@ -1139,6 +1204,7 @@ function player(p, s) {
   else if (p.kohli) o += kohliHead(p, s, skin);
   else if (p.dhoni) o += `<g transform="translate(0,-590) scale(.86) translate(0,590)">${dhoniHead(p, s, skin)}</g>`;   // smaller head: keeps the body in proportion
   else if (p.rohit) o += rohitHead(p, s, skin);
+  else if (p.sachin) o += sachinHead(p, s, skin);
   else if (p.trav) o += travHead(p, s, skin);
   else if (p.gayle) o += gayleHead(p, s, skin);
   else if (p.abd) o += abdHead(p, s, skin);
@@ -1213,6 +1279,7 @@ const ROHIT = { rohit: true, skin: '#d29a6c', hairStyle: 'short', hairColor: '#1
 const AUCTIONEER = { skin: '#e9b98f', hairStyle: 'baldsides', hairColor: '#b9b9c2', jersey: '#2b2b3a', jersey2: '#c9a227', trousers: '#1d1d28', num: '', headW: 1.06, chin: 8, moustache: true, glasses: true, noStripes: true };
 const TRAV = { helmet: '#0f5132', trav: true, skin: '#f2c8a2', hairStyle: 'none', hairColor: '#c98a4a', jersey: '#ffcd00', jersey2: '#00843d', trousers: '#e3b500', num: '', headW: 1.0, chin: 6, noStripes: true };
 const TRAV_TEST = { ...TRAV, jersey: '#f6f6f2', jersey2: '#00843d', trousers: '#f0f0ea', pads: true };
+const SACHIN = { sachin: true, skin: '#c48a5e', hairStyle: 'none', hairColor: '#1a1210', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 10, headW: 1.1 };
 const ROHIT_IND = { ...ROHIT, jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f' };
 const DOCTOR = { ...AUCTIONEER, jersey: '#f4f6f8', jersey2: '#7fc8e8', trousers: '#3a4a6a', stetho: true };
 const GAYLE = { lefty: true, locs: true, gayle: true, chain: true, skin: '#6b4226', hairStyle: 'none', hairColor: '#1a1210', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 333, headW: 1.0, chin: 10, noStripes: true, helmet: '#1c1c1c' };

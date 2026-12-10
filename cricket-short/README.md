@@ -400,3 +400,13 @@ Score (`audio_diary.py`): one continuous piece in D. Pizzicato and bassoon for t
 `./build_rohit.sh` → `out/rohit_forgets_everything_short.mp4`. Rides the Dec 2026 news (Rohit in the ODI squad v Sri Lanka, first ODI 13 Dec; his stated goal is the 2027 World Cup). Device: sticky notes.
 Hook: notes slap onto his head, "ROHIT SHARMA FORGETS EVERYTHING." → three one-second gags (passport left as the bus leaves, phone ringing in his own hand, the toss "..." bubble) → silence, one note on the mirror: 19 NOV 2023 → Ahmedabad, cap low, tears → Barbados 2024, he eats the grass, T20 World Cup → Champions Trophy 2025, "TWICE." → the CAPTAIN note peeled off his chair, he nods → LIGHTER / HUNGRIER, the pull for six, "JUST A BATTER." → old notes crossed out, new note "WC 2027", "13 DEC vs SRI LANKA" → "Will HITMAN win 2027? Comment 🔥".
 Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags (wah-wah stings, crickets at the toss), a drone and one piano note at the turn, piano + cello for 2023, brass and taikos for both trophies, a lone cello for the captaincy, hype drums for the comeback. `lib.js`: kiss pose `grass: true`.
+
+## Episode 18: "The One-Rupee Coin" (Sachin Tendulkar, 33 s + 0.4 s cover)
+
+- `sachin.html` scenes, `audio_sachin.py` score, `build_sachin.sh` build → `out/sachin_one_rupee_coin_short.mp4`
+- Device: the ₹1 coin his coach put on the stumps. Spinning-coin wipes between chapters, gold-rimmed plaque captions.
+- Beats: hook (coin on stumps) → Shivaji Park nets (×13 coins) → Karachi 1989 ("Main khelega", next ball four)
+  → Sharjah 1998 Desert Storm → 1999 (father, flew home, came back, 100, looked up) → 2011 carried on shoulders
+  → 2013 farewell touching the pitch, 100 hundreds → today: Kohli level on 60 List A hundreds, the coin passes on → end card (13 Dec).
+- Character: `sachinHead()` / `SACHIN` in `lib.js` (curls when `kid`/`young`, short crop, `grey` for today). Look sheet: `sachin_look.html` → `out/sachin_look.png`.
+- Thumbnail: `renderThumb()` → `out/sachin_thumbnail.png`, prepended as the first 0.4 s.

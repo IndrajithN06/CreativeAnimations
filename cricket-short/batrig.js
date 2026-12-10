@@ -178,6 +178,7 @@ function headOnly(p, s, skin) {
   let o = '';
   if (p.locs) o += gayleLocs(p, s);
   if (p.kohli) o += kohliHead(p, s, skin);
+  else if (p.sachin) o += sachinHead(p, s, skin);
   else if (p.abd) o += abdHead(p, s, skin);
   else if (p.gayle) o += gayleHead(p, s, skin);
   else if (p.rohit) o += rohitHead(p, s, skin);

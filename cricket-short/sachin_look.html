@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Sachin Look</title><style>html,body{margin:0;background:#f2efe6}</style></head><body>
+<svg id="s" width="1800" height="1000" viewBox="0 0 1800 1000"></svg>
+<script src="lib.js"></script><script src="batrig.js"></script>
+<script>
+FX.shade = FX.rim = true;
+const WH = { jersey: '#f6f4ec', jersey2: '#1a56c4', trousers: '#efede4', noStripes: true, num: '' };
+const KID = { ...SACHIN, ...WH, kid: true }, YOUNG = { ...SACHIN, ...WH, young: true }, Y99 = { ...SACHIN, young: true }, S11 = { ...SACHIN }, NOW = { ...SACHIN, grey: true, jersey: '#f4f4f4', jersey2: '#1a56c4', trousers: '#2a2f3a', num: '' };
+let o = '';
+[[KID, 'KID (Shivaji Park)', .72, 'happy', 'grin'], [YOUNG, '1989 (16 yrs)', .95, 'normal', 'flat'], [Y99, '1998–99', .95, 'angry', 'tight'], [S11, '2011–13', .95, 'happy', 'grin'], [NOW, 'TODAY', .95, 'happy', 'smile']].forEach(([p, lab, sc, e, m], i) => {
+  o += player(p, { x: 190 + i * 355, y: 900, scale: sc, pose: i === 0 ? 'rest' : 'rest', bat: i < 4, expr: e, mouth: m, t: 0 });
+  o += `<text x="${190 + i * 355}" y="975" font-family="Inter" font-weight="900" font-size="30" text-anchor="middle" fill="#222">${lab}</text>`;
+});
+document.getElementById('s').innerHTML = '<defs>' + fxDefs() + GOLD_DEFS + '</defs>' + o;
+</script></body></html>
