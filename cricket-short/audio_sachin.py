@@ -450,6 +450,33 @@ for at, ch in ((En, [62, 66, 69]), (En + .2, [59, 62, 66]), (En + .45, [62, 66, 
 add(pop(), En + .5, .5, 0, 'fx'); add(pop(), En + 1.0, .5, 0, 'fx'); add(ding(), En + 1.0, .35, 0, 'fx')
 add(choir([62, 66, 69, 74], 2.0, .2, 1.0), En + 1.5, .55, 0, 'music', .5)
 
+# ---- anime cut: hype layer + stings ----
+def powerup(d=.9):   # rising charge + flame burst for an aura
+    t = tv(d); sw = np.sin(2 * np.pi * np.cumsum(200 + 1400 * (t / d) ** 2) / SR) * .35 * (t / d)
+    return sw + lp(noise(d), 1500) * (t / d) ** 3 * 1.2
+def sting(ch, g=1.0): return brass(ch, .28, .02) * g
+def hype_bass(a, b, vol=.5):   # eighth-note driving bass in real time
+    rt, r1, k = W(a), W(b), 0
+    while rt < r1 - 1e-6:
+        st = Wi(rt); m = ROOTS[id(chord_at(st))] + (12 if k % 2 else 0); tt = tv(.24)
+        x = np.tanh(2.5 * (saw(mtof(m), tt) * .6 + np.sin(2 * np.pi * mtof(m) * tt))) * env(.24, .005, .08) * .35
+        add(lp(x, 1400), st, vol, 0, 'music'); rt += BEAT / 2; k += 1
+epic_drums(Ne, Ne + 2.6, .55, 1)
+hype_bass(Ne, Ne + 2.6, .45); hype_bass(Ka + 1.75, St, .5); hype_bass(St + 1.2, W9 - .1, .55); hype_bass(Nw + 1.85, En, .5)
+add(ding(), .45, .5, 0, 'fx'); add(coin_clink(1.2), .5, .6, .3, 'fx'); add(sting([62, 66, 69, 74]), .55, .8, 0, 'music', .4); add(punch(), .55, .6, 0, 'fx')   # money eyes / MINE.
+for c, ch in ((Ne + .55, [62, 66, 69]), (Ne + 1.85, [64, 67, 71])): add(sting(ch), c, .75, 0, 'music', .4); add(whoosh(.5), c + .05, .5, .4, 'fx')
+for k in range(3): add(coin_clink(1.0), Ne + 2.95 + k * .05, .7, .2, 'fx')
+add(ui_bell(96), Ne + 2.95, .4, 0, 'fx')          # KA-CHING
+add(boing(.5), Ne + 2.65, .35, .4, 'fx')           # waterfall tears
+add(sting([62, 65, 69]), Ka + .55, .8, 0, 'music', .4)   # WHAM
+add(powerup(.9), Ka + 1.3 + .05, .8, 0, 'fx'); add(fire_whoosh(1.2), Ka + 1.3 + .32, .8, 0, 'fx'); add(sting([62, 65, 69, 74], 1.1), Ka + 1.3 + .45, .9, 0, 'music', .4)
+add(fire_whoosh(1.0), Ka + 2.6 + .5, .7, 0, 'fx'); add(sting([62, 66, 69, 74]), Ka + 2.6 + .85, .9, 0, 'music', .4)   # BOOM / FOUR!
+for k in range(4): add(lp(noise(.18), 1200) * env(.18, .005, .08) * .8, St + .2 + k * .35, .4, (-1) ** k * .5, 'fx')   # coughs
+add(fire_whoosh(1.6), St + 1.2, .8, 0, 'fx'); add(sting([62, 65, 70, 74], 1.1), St + 1.5, .9, 0, 'music', .4); add(sting([65, 69, 72, 77], 1.1), St + 1.8, .9, 0, 'music', .4)
+add(celesta(93, 1.6), W9 + 2.4 + .8, .45, .2, 'music'); add(celesta(98, 1.6), W9 + 2.4 + .95, .35, .2, 'music')   # the star twinkles
+add(boing(.35), W1 + 1.8, .35, -.4, 'fx'); add(boing(.35), W1 + 2.2, .3, -.4, 'fx')   # wobbly legs
+add(powerup(.7), Nw + 1.7 + .05, .8, .3, 'fx'); add(fire_whoosh(1.2), Nw + 1.7 + .2, .7, .3, 'fx'); add(sting([62, 66, 69, 74], 1.1), Nw + 1.7 + .05, .85, 0, 'music', .4)
+
 # ============================ MIX ============================
 t_all = np.arange(N) / SR
 pump = np.ones(N)

@@ -404,7 +404,9 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
 ## Episode 18: "The One-Rupee Coin" (Sachin Tendulkar, 51 s + 0.4 s cover)
 
 - `sachin.html` scenes, `audio_sachin.py` score, `build_sachin.sh` build → `out/sachin_one_rupee_coin_short.mp4`
-- Device: the ₹1 coin his coach put on the stumps. Spinning-coin wipes between chapters, gold-rimmed plaque captions.
+- Device: the ₹1 coin his coach put on the stumps. Spinning-coin wipes between chapters.
+- Anime cut (matches the channel: funny, emotional, epic): money eyes, sweat drops, waterfall tears, glowing eyes + aura,
+  comet balls, tornado, cracked-screen impact, comic SFX words (`sfx`), short manga narration panels (`mangaBox`); hype bass + brass stings.
 - Beats: hook (coin on stumps) → Shivaji Park nets (×13 coins) → Karachi 1989 ("Main khelega", next ball four)
   → Sharjah 1998 Desert Storm → 1999 (father, flew home, came back, 100, looked up) → 2011 carried on shoulders
   → 2013 farewell touching the pitch, 100 hundreds → today: Kohli level on 60 List A hundreds, the coin passes on → end card (13 Dec).
