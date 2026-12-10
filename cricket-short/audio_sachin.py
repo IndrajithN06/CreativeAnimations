@@ -5,12 +5,17 @@ Usage: python3 audio_sachin.py out.wav  (fully synthesized, stereo)"""
 import sys, wave
 import numpy as np
 
-SR, DUR = 44100, 33.0
+SR, DUR = 44100, 51.0
 N = int(SR * DUR)
 rng = np.random.default_rng(1818)
 BUS = {k: np.zeros((N, 2)) for k in ('drums', 'music', 'pads', 'fx')}
-HITS = []          # big drum hits: the pads duck under them
-BEAT = .5          # 120 bpm
+HITS = []          # story times          # big drum hits: the pads duck under them
+BEAT = .6          # 100 bpm
+# pacing (same table as sachin.html): story seconds -> real seconds. Every add() takes STORY time.
+_WR = [0, 3.0, 7.0, 8.4, 11.0, 13.2, 15.4, 17.6, 22.0, 24.4, 26.2, 29.0, 35.0, 39.0, 41.4, 47.4, 51.0]
+_WS = [0, 2.5, 5.1, 5.9, 7.0, 8.3, 9.6, 11.0, 14.0, 15.4, 16.4, 18.0, 23.0, 25.6, 27.0, 31.0, 33.0]
+def W(s): return float(np.interp(s, _WS, _WR, right=_WR[-1] + (s - 33.0)))
+def Wi(r): return float(np.interp(r, _WR, _WS, right=33.0 + (r - _WR[-1])))
 
 
 def tv(d): return np.arange(max(1, int(d * SR))) / SR
@@ -24,6 +29,7 @@ def noise(d): return rng.standard_normal(len(tv(d)))
 def env(d, a=.005, r=.05):
     t = tv(d); return np.minimum(1, t / a) * np.clip((d - t) / r, 0, 1)
 def add(sig, at, gain=1.0, pan=0.0, bus='music', width=0.0):
+    at = W(at)
     i = int(at * SR); j = min(N, i + len(sig))
     if i >= N or j <= i or i < 0: return
     a = (pan + 1) * np.pi / 4
@@ -227,7 +233,7 @@ THEME = [(0, 74, 1), (1, 72, .5), (1.5, 70, .5), (2, 69, 1.5), (3.5, 65, .5),
 def theme(start, inst, tr=0, frm=0, upto=16, gain=1.0, beat=BEAT, pan=0.0):
     for b, m, l in THEME:
         if b < frm or b >= upto: continue
-        d = l * beat; at = start + (b - frm) * beat
+        beat2 = beat * 1.3; d = l * beat2; at = Wi(W(start) + (b - frm) * beat2)
         if inst == 'flute': add(flute(m + tr, d * 1.05 + .08), at, gain, pan, 'music', .4)
         elif inst == 'piano': add(piano(m + tr, d + 1.4, .85), at, gain, pan, 'music')
         elif inst == 'brass': add(brass([m + tr, m + tr - 12], d * 1.05, .06), at, gain, pan, 'music', .4)
@@ -241,16 +247,17 @@ def lowend(ch, at, d, vol=1.0):
     t = tv(d); m = ROOTS[id(ch)]
     add((np.sin(2 * np.pi * mtof(m) * t) + .2 * np.tanh(3 * np.sin(2 * np.pi * mtof(m) * 2 * t))) * env(d, .02, .2) * .45, at, vol, 0, 'music')
 def epic_drums(start, end, vol=1.0, dense=1):
-    tt = start
+    tt, end = W(start), W(end)
     while tt < end - 1e-6:
         for b, kind in ((0, 'T'), (1.5, 't'), (2, 'T'), (3, 's'), (3.5, 'tt')):
             at = tt + b * BEAT
             if at >= end: break
+            at = Wi(at)
             if kind == 'T': add(taiko_ens(1.0), at, vol, 0, 'drums'); HITS.append(at)
             elif kind == 't': add(taiko(.6, 60), at, vol, -.3, 'drums')
             elif kind == 's' and dense >= 2: add(snare(1.0), at, vol * .7, .1, 'drums')
             elif kind == 'tt' and dense >= 2:
-                add(tom(45, .7), at, vol, .4, 'drums'); add(tom(41, .8), at + BEAT / 4, vol, -.4, 'drums')
+                add(tom(45, .7), at, vol, .4, 'drums'); add(tom(41, .8), Wi(W(at) + BEAT / 4), vol, -.4, 'drums')
         tt += BEAT * 4
 def buzz(d=.9):     # phone vibrating on a table
     t = tv(d); g = ((t * 2.2) % 1 < .55).astype(float)
@@ -357,7 +364,7 @@ CH = [(0, D_), (.9, G_), (1.6, A7), (Ne, D_), (Ne + .9, G_), (Ne + 1.8, A7), (Ne
       (Nw, D_), (Nw + 1.0, Bm), (Nw + 1.7, G_), (Nw + 2.6, A7), (En, D_), (En + 1.0, G_), (En + 1.5, D_)]
 for k, (at, ch) in enumerate(CH):
     nxt = CH[k + 1][0] if k + 1 < len(CH) else 33.4
-    d = nxt - at
+    d = W(nxt) - W(at)
     pad(ch[:3], at, d + .8, .3 + .6 * I(at), 1200 + 3600 * I(at))
     if not (W9 <= at < C9): lowend(ch, at, d + .04, .3 + .6 * I(at))
     if I(at) > .75: add(choir([n + 12 for n in ch[:3]], d + .5, .3, .5), at, .15 + .5 * (I(at) - .6), 0, 'music', .5)
@@ -367,21 +374,21 @@ def chord_at(t):
         if at <= t + 1e-6: c = ch
     return c
 def comic(a, b, vol=1.0):
-    tt = a
+    r0, tt, b = W(a), W(a), W(b)
     while tt < b - 1e-6:
-        ch, k = chord_at(tt), int(round((tt - a) / (BEAT / 2)))
+        st = Wi(tt); ch, k = chord_at(st), int(round((tt - r0) / (BEAT / 2)))
         notes = ch + [ch[0] + 12]
-        add(pizz(notes[[0, 2, 1, 3, 2, 1, 3, 2][k % 8] % len(notes)] + 12, .45, .8 + .2 * (k % 2 == 0)), tt, .55 * vol, (-1) ** k * .35, 'music')
-        if k % 2 == 0: add(bassoon(ROOTS[id(ch)] + 12 + (7 if k % 4 == 2 else 0), .2), tt, .5 * vol, -.1, 'music')
+        add(pizz(notes[[0, 2, 1, 3, 2, 1, 3, 2][k % 8] % len(notes)] + 12, .45, .8 + .2 * (k % 2 == 0)), st, .55 * vol, (-1) ** k * .35, 'music')
+        if k % 2 == 0: add(bassoon(ROOTS[id(ch)] + 12 + (7 if k % 4 == 2 else 0), .2), st, .5 * vol, -.1, 'music')
         tt += BEAT / 2
 comic(0, Ne + 3.3, 1.0)
-tt = 0.0
-while tt < 32.4:
-    ch, k = chord_at(tt), int(round(tt / (BEAT / 2)))
+rt = 0.0
+while rt < W(32.4):
+    tt = Wi(rt); ch, k = chord_at(tt), int(round(rt / (BEAT / 2)))
     if (Ka + 1.3 < tt < W9 - .1) or (W1 < tt < By - .1) or (CATCH < tt < 32.4):
         m = (ch[:3] + [ch[0] + 12])[[0, 2, 1, 3, 2, 1, 3, 2][k % 8]] + 12
-        add(spicc([m], .22), tt, .15 + .5 * I(tt), (-1) ** k * .25, 'music')
-    tt += BEAT / 2
+        add(spicc([m], .26), tt, .15 + .5 * I(tt), (-1) ** k * .25, 'music')
+    rt += BEAT / 2
 epic_drums(Ka + 1.3, St, .7, 1); epic_drums(St, W9 - .1, .95, 2); epic_drums(W1, By - .1, .9, 2); epic_drums(CATCH, En, .65, 1); epic_drums(En, 32.6, .7, 1)
 # the theme, passed hand to hand
 theme(Ne + 3.4, 'flute', 12, 0, 4, .4, beat=.3)
@@ -403,33 +410,33 @@ for at in (Ne, Ka, St, W9, W1, By, Nw, En): add(coin_spin(.5), at - .25, .7, 0, 
 for c in (Ne + .55, Ne + 1.3 + .55): add(bat_crack(), c, .9, 0, 'fx'); add(coin_clink(), c + .1, .6, .4, 'fx'); add(boing(.4), c + .3, .35, -.3, 'fx')
 add(wahwah(), Ne + 2.0, .5, 0, 'music'); add(wahwah(), Ne + 2.7, .5, 0, 'music')
 for k in range(11): add(coin_clink(.6 + .04 * k), Ne + 2.6 + k * .065, .45, (-1) ** k * .3, 'fx')
-add(snore(1.8), Ne + 3.5, .4, -.3, 'fx'); add(celesta(86, 1.2), Ne + 3.5, .35, .3, 'music'); add(celesta(90, 1.2), Ne + 3.9, .3, .3, 'music')
+add(snore(2.6), Ne + 3.5, .4, -.3, 'fx'); add(celesta(86, 1.2), Ne + 3.5, .35, .3, 'music'); add(celesta(90, 1.2), Ne + 3.9, .3, .3, 'music')
 # Karachi
 HIT1 = Ka + .55
 add(whoosh(.4), HIT1 - .35, .6, .4, 'fx'); add(punch(), HIT1, 1.0, 0, 'fx'); add(impact(1.6), HIT1, .9, 0, 'fx'); add(boom(1.6), HIT1, .5, 0, 'fx'); HITS.append(HIT1)
 add(heartbeat(.8), HIT1 + .4, .5, 0, 'drums')
 add(taiko_ens(1.2), Ka + 1.65, 1.0, 0, 'drums'); add(braam(38, 1.2), Ka + 1.65, .7, 0, 'music', .5); HITS.append(Ka + 1.65)
-add(crowd(5, .3), Ka, .2, 0, 'fx', .5)
+add(crowd(7, .3), Ka, .2, 0, 'fx', .5)
 HIT2 = Ka + 2.6 + .5
 add(bat_crack(), HIT2, 1.2, 0, 'fx'); add(impact(1.6), HIT2, .8, 0, 'fx'); add(crash(2.0), HIT2, .5, 0, 'drums'); HITS.append(HIT2); add(crowd(1.5, .05) * 1.5, HIT2 + .05, .8, 0, 'fx', .5)
 # Sharjah
-add(wind(3.0, 1.0), St, .6, 0, 'fx'); add(rumble(1.4), St, .5, 0, 'fx')
+add(wind(4.6, 1.0), St, .6, 0, 'fx'); add(rumble(1.4), St, .5, 0, 'fx')
 HIT3 = St + 1.2
 add(riser(.7, .9), HIT3 - .7, .5, 0, 'fx'); add(bat_crack(), HIT3, 1.3, 0, 'fx'); add(impact(2.0), HIT3, 1.0, 0, 'fx'); add(crash(2.4), HIT3, .6, 0, 'drums'); HITS.append(HIT3)
 add(crowd(1.8, .05) * 1.6, HIT3 + .05, .95, 0, 'fx', .5); add(braam(50, 1.4), HIT3 + .25, .8, 0, 'music', .5)
 add(taiko_ens(1.1), St + 1.45, .9, 0, 'drums'); add(taiko_ens(1.2), St + 1.7, 1.0, 0, 'drums'); HITS += [St + 1.45, St + 1.7]
 # 1999
-add(rain(1.4), W9, .35, 0, 'fx'); add(phone_ring(.7), W9 + .02, .5, .3, 'fx')
-add(plane(1.1), F9 - .05, .5, 0, 'fx')
+add(rain(2.4), W9, .35, 0, 'fx'); add(phone_ring(.7), W9 + .02, .5, .3, 'fx')
+add(plane(1.8), F9 - .05, .5, 0, 'fx')
 add(riser(.6, .7), C9 - .6, .3, 0, 'fx'); add(choir([62, 65, 69, 74], 1.6, .4, .9), C9 + .4, .6, 0, 'music', .5)
 add(impact(1.2), C9 + .3, .6, 0, 'fx'); add(crowd(1.4, .2), C9 + .3, .4, 0, 'fx', .5)
 # 2011
 for k, (dt, p) in enumerate(((0, -.5), (.3, .5), (.7, 0), (1.4, -.3), (2.0, .4))): add(firework(1 - k * .1), W1 + dt, .5, p, 'fx')
-add(crowd(5.0, .2) * 1.3, W1, .7, 0, 'fx', .5); add(impact(1.8), W1, .8, 0, 'fx'); add(crash(2.4), W1, .5, 0, 'drums'); HITS.append(W1)
+add(crowd(6.5, .2) * 1.3, W1, .7, 0, 'fx', .5); add(impact(1.8), W1, .8, 0, 'fx'); add(crash(2.4), W1, .5, 0, 'drums'); HITS.append(W1)
 add(braam(50, 1.4), W1 + .8, .7, 0, 'music', .5); add(taiko_ens(1.2), W1 + .8, .9, 0, 'drums'); HITS.append(W1 + .8)
 add(choir([62, 66, 69, 74], 2.6, .3, 1.0), W1 + 1.6, .55, 0, 'music', .5)
 # farewell
-add(crowd(2.6, .6), By, .15, 0, 'fx', .5); add(footsteps(1.3, 3.5), By, .35, 0, 'fx'); add(thud(), By + 1.35, .4, 0, 'fx')
+add(crowd(4.0, .6), By, .15, 0, 'fx', .5); add(footsteps(2.0, 3.0), By, .35, 0, 'fx'); add(thud(), By + 1.35, .4, 0, 'fx')
 add(piano(74, 2.0, .7), By + 1.4, .45, 0, 'music')
 add(reverse_swell(.5), By + 2.1, .5, 0, 'fx'); add(coin_clink(1.3), By + 2.6, .9, 0, 'fx'); add(impact(1.4), By + 2.6, .7, 0, 'fx')
 add(brass([62, 66, 69, 74], 1.0, .04), By + 2.65, .75, 0, 'music', .5); add(taiko_ens(1.1), By + 2.65, .85, 0, 'drums'); HITS.append(By + 2.65)
@@ -447,6 +454,7 @@ add(choir([62, 66, 69, 74], 2.0, .2, 1.0), En + 1.5, .55, 0, 'music', .5)
 t_all = np.arange(N) / SR
 pump = np.ones(N)
 for tk in HITS:
+    tk = W(tk)
     i = int(tk * SR); j = min(N, i + int(.35 * SR))
     if 0 <= i < N: pump[i:j] = np.minimum(pump[i:j], 1 - .45 * np.exp(-(t_all[i:j] - tk) / .12))
 BUS['pads'] *= pump[:, None]

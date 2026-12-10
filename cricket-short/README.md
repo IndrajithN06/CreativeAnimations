@@ -401,7 +401,7 @@ Score (`audio_diary.py`): one continuous piece in D. Pizzicato and bassoon for t
 Hook: notes slap onto his head, "ROHIT SHARMA FORGETS EVERYTHING." → three one-second gags (passport left as the bus leaves, phone ringing in his own hand, the toss "..." bubble) → silence, one note on the mirror: 19 NOV 2023 → Ahmedabad, cap low, tears → Barbados 2024, he eats the grass, T20 World Cup → Champions Trophy 2025, "TWICE." → the CAPTAIN note peeled off his chair, he nods → LIGHTER / HUNGRIER, the pull for six, "JUST A BATTER." → old notes crossed out, new note "WC 2027", "13 DEC vs SRI LANKA" → "Will HITMAN win 2027? Comment 🔥".
 Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags (wah-wah stings, crickets at the toss), a drone and one piano note at the turn, piano + cello for 2023, brass and taikos for both trophies, a lone cello for the captaincy, hype drums for the comeback. `lib.js`: kiss pose `grass: true`.
 
-## Episode 18: "The One-Rupee Coin" (Sachin Tendulkar, 33 s + 0.4 s cover)
+## Episode 18: "The One-Rupee Coin" (Sachin Tendulkar, 51 s + 0.4 s cover)
 
 - `sachin.html` scenes, `audio_sachin.py` score, `build_sachin.sh` build → `out/sachin_one_rupee_coin_short.mp4`
 - Device: the ₹1 coin his coach put on the stumps. Spinning-coin wipes between chapters, gold-rimmed plaque captions.
@@ -410,3 +410,5 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
   → 2013 farewell touching the pitch, 100 hundreds → today: Kohli level on 60 List A hundreds, the coin passes on → end card (13 Dec).
 - Character: `sachinHead()` / `SACHIN` in `lib.js` (curls when `kid`/`young`, short crop, `grey` for today). Look sheet: `sachin_look.html` → `out/sachin_look.png`.
 - Thumbnail: `renderThumb()` → `out/sachin_thumbnail.png`, prepended as the first 0.4 s.
+- Pacing: the scenes are written in 33 s of "story time"; `WARP` (sachin.html) / `_WR,_WS` (audio_sachin.py) stretch them to 51 s,
+  giving caption-heavy beats the most extra time. Score at 100 bpm in real time, theme lines 1.3× longer.

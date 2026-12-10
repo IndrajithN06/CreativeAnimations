@@ -28,7 +28,11 @@
    hundreds, first ODI v Sri Lanka 13 Dec. Generic team-mates/bowlers/coach, no logos, "fan animation" label.
    ===================================================================== */
 FX.shade = FX.rim = FX.blink = true;
-const DURATION = 33.0;
+const STORY = 33.0, DURATION = 51.0;
+// pacing: real seconds -> story seconds. Caption-heavy beats get more real time so they can be read.
+const WARP = [[0, 0], [3.0, 2.5], [7.0, 5.1], [8.4, 5.9], [11.0, 7.0], [13.2, 8.3], [15.4, 9.6], [17.6, 11.0], [22.0, 14.0], [24.4, 15.4],
+              [26.2, 16.4], [29.0, 18.0], [35.0, 23.0], [39.0, 25.6], [41.4, 27.0], [47.4, 31.0], [51.0, 33.0]];
+function warp(t) { for (let i = 1; i < WARP.length; i++) if (t <= WARP[i][0]) { const [a, sa] = WARP[i - 1], [b, sb] = WARP[i]; return sa + (sb - sa) * (t - a) / (b - a); } return STORY; }
 const F = 'Inter', HAND = 'Caveat';
 const T = { hook: 0, nets: 2.5, karachi: 7.0, storm: 11.0, wc99: 14.0, wc11: 18.0, bye: 23.0, now: 27.0, end: 31.0 };
 const WH = { jersey: '#f6f4ec', jersey2: '#1a56c4', trousers: '#efede4', noStripes: true, num: '' };
@@ -482,12 +486,13 @@ function overlay(t) {
   [T.nets, T.karachi, T.storm, T.wc99, T.wc11, T.bye, T.now, T.end].forEach(c => o += coinWipe(t, c));
   [T.nets + 1.3, T.nets + 2.6, T.karachi + 1.3, T.karachi + 2.6, T.wc99 + 2.4, T.bye + 2.6].forEach(c => o += flash(t, c, .1));
   [T.nets + 3.4, T.wc99 + 1.4].forEach(c => { if (t > c - .2 && t < c + .2) o += `<rect width="1080" height="1920" fill="#000" opacity="${f((1 - Math.abs(t - c) / .2) * 100) / 100}"/>`; });
-  if (t > DURATION - .5) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .5, DURATION) * 100) / 100}"/>`;
+  if (t > STORY - .4) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, STORY - .4, STORY) * 100) / 100}"/>`;
   o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="#000" stroke-width="4" paint-order="stroke">fan animation</text>`;
   return o;
 }
 function renderFrame(t) {
   INK_ID = 0;
+  t = warp(t);
   let p = PLAN[0];
   PLAN.forEach(q => { if (t >= q[0]) p = q; });
   const b = p[1](t), ov = overlay(t);
