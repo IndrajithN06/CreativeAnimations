@@ -34,6 +34,7 @@ const WARP = [[0, 0], [3.0, 2.5], [7.0, 5.1], [8.4, 5.9], [11.0, 7.0], [13.2, 8.
               [26.2, 16.4], [29.0, 18.0], [35.0, 23.0], [39.0, 25.6], [41.4, 27.0], [47.4, 31.0], [51.0, 33.0]];
 function warp(t) { for (let i = 1; i < WARP.length; i++) if (t <= WARP[i][0]) { const [a, sa] = WARP[i - 1], [b, sb] = WARP[i]; return sa + (sb - sa) * (t - a) / (b - a); } return STORY; }
 const F = 'Inter', HAND = 'Caveat';
+const SAFE_TOP = 200;   // keep clear of the Shorts search bar (top) and title/subscribe/buttons (bottom ~420px, right column)
 const T = { hook: 0, nets: 2.5, karachi: 7.0, storm: 11.0, wc99: 14.0, wc11: 18.0, bye: 23.0, now: 27.0, end: 31.0 };
 const WH = { jersey: '#f6f4ec', jersey2: '#1a56c4', trousers: '#efede4', noStripes: true, num: '' };
 const KID = { ...SACHIN, ...WH, kid: true }, Y89 = { ...SACHIN, ...WH, young: true }, Y99 = { ...SACHIN, young: true };
@@ -207,7 +208,7 @@ function sparkle(x, y, s, t) { const k = .6 + .4 * Math.abs(Math.sin(t * 6)); re
 // the caption: a dark plaque with a gold rim, a coin badge on the left
 function plaque(lines, lt, head) {
   const k = easeOut(prog(lt, 0, .3)), h = 110 + lines.length * 76;
-  let o = `<g transform="translate(0,${f((1 - k) * -h - 20)})">`;
+  let o = `<g transform="translate(0,${f(SAFE_TOP + (1 - k) * -(h + SAFE_TOP) - 20)})">`;
   o += `<rect x="40" y="36" width="1000" height="${h}" rx="26" fill="#0d1428" opacity=".9" stroke="#e6b422" stroke-width="6"/>`;
   o += coin(112, 36 + h / 2, 42, 0, '₹1');
   if (head) o += `<text x="180" y="96" font-family="${F}" font-weight="900" font-size="30" fill="#e6b422" letter-spacing="5">${head}</text>`;
@@ -255,7 +256,7 @@ function sHook(t) {
 function sNets(t) {
   const lt = t - T.nets;
   let o, strip;
-  const counter = n => `<g transform="translate(900,560)">${coin(-70, 0, 46, t * 2, '₹1')}<text x="0" y="22" font-family="${F}" font-weight="900" font-size="70" fill="#fff" stroke="#000" stroke-width="12" paint-order="stroke">×${n}</text></g>`;
+  const counter = n => `<g transform="translate(880,620)">${coin(-70, 0, 46, t * 2, '₹1')}<text x="0" y="22" font-family="${F}" font-weight="900" font-size="70" fill="#fff" stroke="#000" stroke-width="12" paint-order="stroke">×${n}</text></g>`;
   if (lt < 2.6) {
     // two bowlers try, both fail
     const fast = lt > 1.3, ll = fast ? lt - 1.3 : lt, HIT = .55;
@@ -270,7 +271,7 @@ function sNets(t) {
     if (fast && ll > .1 && ll < HIT) o += speedLines(t, cx, cy, '#fff', 20, 300);
     o = cam(o, 560, 1300, 1.05);
     o += counter(fast ? (ll > HIT ? 2 : 1) : ll > HIT ? 1 : 0);
-    o += slam(540, 1560, fast ? 'NOPE.' : 'SAFE.', 120, '#fff', ll, HIT + .15, -4);
+    o += slam(540, 1380, fast ? 'NOPE.' : 'SAFE.', 120, '#fff', ll, HIT + .15, -4);
     strip = [["Coach's rule:", 0.05, '#e6b422'], ['Get him out → win ₹1.', .3]];
   } else if (lt < 3.4) {
     // the bowler begs
@@ -280,7 +281,7 @@ function sNets(t) {
     o += player(KID, { x: 380, y: 1890, scale: .95, pose: 'rest', bat: true, expr: 'happy', mouth: 'side', t });
     o = cam(o, 600, 1350, 1.12);
     o += counter(Math.min(13, 2 + Math.floor(ll * 14)));
-    o += slam(820, 1060, 'PLEASE?', 90, '#fff', ll, .1, 6);
+    o += slam(760, 1040, 'PLEASE?', 90, '#fff', ll, .1, 6);
     strip = [['Nobody could.', .05, '#e6b422']];
   } else {
     // night: asleep hugging the bat, the coin jar glowing
@@ -323,8 +324,8 @@ function sKarachi(t) {
     o += player(Y89, { x: 640, y: 1900, scale: 1.2, pose: 'reach', dir: -1, ext: 1, hand: 'open', expr: 'angry', mouth: 'tight', t });
     o += `<path d="M0,-10 Q7,2 0,8 Q-7,2 0,-10 Z" fill="#c8102e" transform="translate(646,${1900 - 640 * 1.2}) scale(1.6)"/>`;
     o = cam(o, 540, 1180, lerp(1.1, 1.0, easeOut(prog(ll, 0, .4))));
-    o += slam(540, 1440, 'MAIN KHELEGA.', 116, '#ffcc33', ll, .35, -4);
-    if (ll > .7) o += cap(540, 1560, '(I will play.)', 52, '#fff', prog(ll, .7, .9));
+    o += slam(520, 1300, 'MAIN KHELEGA.', 108, '#ffcc33', ll, .35, -4);
+    if (ll > .7) o += cap(520, 1410, '(I will play.)', 52, '#fff', prog(ll, .7, .9));
     strip = [["They came to take him off.", 1.35]];
   } else {
     // next ball: the straight drive, back past the bowler, straight at us
@@ -339,7 +340,7 @@ function sKarachi(t) {
       if (ll < HIT + .12) o += burst(cx, cy, 150, 12, '#fff7b0') + shockwave(cx, cy, prog(ll, HIT, HIT + .4)); }
     o = cam(o, 540, 1250, 1.0);
     o = impactFrame(o, ll, HIT, .07);
-    o += slam(540, 1500, 'NEXT BALL: FOUR.', 92, '#fff', ll, HIT + .3, -4);
+    o += slam(520, 1380, 'NEXT BALL: FOUR.', 88, '#fff', ll, HIT + .3, -4);
     strip = [['He stayed.', 2.65, '#e6b422']];
   }
   return o + plaque(strip, lt < 1.3 ? lt : lt < 2.6 ? lt : lt, 'KARACHI, 1989') + vignette();
@@ -364,7 +365,7 @@ function sStorm(t) {
   o = `<g transform="${shake(t, lt > HIT && lt < HIT + .3 ? 12 : 3 * dense)}">${cam(o, 540, 1250, lerp(1.15, 1.0, easeOut(prog(lt, 0, 1))))}</g>`;
   o = impactFrame(o, lt, HIT, .07);
   if (lt > HIT) o += lightBeams(t, [[540, 0, 300]]);
-  o += slam(540, 1500, 'DESERT', 160, '#fff', lt, HIT + .25, -5) + slam(540, 1680, 'STORM.', 180, '#ffcc33', lt, HIT + .5, -5);
+  o += slam(520, 1220, 'DESERT', 150, '#fff', lt, HIT + .25, -5) + slam(520, 1390, 'STORM.', 170, '#ffcc33', lt, HIT + .5, -5);
   return o + plaque([['A sandstorm stopped the game.', .1], [lt > 1.0 ? 'Then HE became the storm.' : '', 1.0, '#e6b422']], lt, 'SHARJAH, 1998') + vignette();
 }
 /* ---------------- 4: 1999 World Cup — he came back ---------------- */
@@ -394,7 +395,7 @@ function sWC99(t) {
     o += `<path d="M420,0 L660,0 L780,1400 L300,1400 Z" fill="#fff6c8" opacity="${f(k * 20) / 100}"/>`;
     o += player(Y99, { x: 540, y: 1900, scale: 1.15, pose: 'celebrate', up: k, expr: 'calm', mouth: 'flat', t });
     o = cam(o, 540, 1150, lerp(1.0, 1.1, prog(ll, 0, 1.6)));
-    o += slam(540, 1560, '100', 200, '#ffcc33', ll, .3, -4);
+    o += slam(520, 1380, '100', 190, '#ffcc33', ll, .3, -4);
     strip = [['A hundred. Then he looked up.', 2.45, '#e6b422']];
   }
   return o + plaque(strip, lt < 1.4 ? lt : lt < 2.4 ? lt - 1.4 + 1.45 : lt - 2.4 + 2.45) + vignette();
@@ -411,11 +412,11 @@ function sWC11(t) {
   o += player(S11, { x: X, y: sy, scale: .95, pose: 'open', expr: 'happy', mouth: 'grin', t });
   // the flag in his hand
   const fx = X + 290 * .95, fyy = sy - 680 * .95, wv = Math.sin(t * 8) * 10;
-  o += `<line x1="${f(fx)}" y1="${f(fyy + 60)}" x2="${f(fx)}" y2="${f(fyy - 260)}" stroke="#6b4a2e" stroke-width="10"/>`;
-  o += `<g transform="translate(${f(fx)},${f(fyy - 260)})"><path d="M0,0 Q90,${f(wv)} 180,0 L180,40 Q90,${f(40 + wv)} 0,40 Z" fill="#ff9933" stroke="#000" stroke-width="4"/><path d="M0,40 Q90,${f(40 + wv)} 180,40 L180,80 Q90,${f(80 + wv)} 0,80 Z" fill="#fff" stroke="#000" stroke-width="4"/><path d="M0,80 Q90,${f(80 + wv)} 180,80 L180,120 Q90,${f(120 + wv)} 0,120 Z" fill="#138808" stroke="#000" stroke-width="4"/><circle cx="90" cy="${f(60 + wv * .5)}" r="14" fill="none" stroke="#000080" stroke-width="4"/></g>`;
+  o += `<line x1="${f(fx)}" y1="${f(fyy + 60)}" x2="${f(fx)}" y2="${f(fyy - 110)}" stroke="#6b4a2e" stroke-width="10"/>`;
+  o += `<g transform="translate(${f(fx)},${f(fyy - 110)})"><path d="M0,0 Q90,${f(wv)} 180,0 L180,40 Q90,${f(40 + wv)} 0,40 Z" fill="#ff9933" stroke="#000" stroke-width="4"/><path d="M0,40 Q90,${f(40 + wv)} 180,40 L180,80 Q90,${f(80 + wv)} 0,80 Z" fill="#fff" stroke="#000" stroke-width="4"/><path d="M0,80 Q90,${f(80 + wv)} 180,80 L180,120 Q90,${f(120 + wv)} 0,120 Z" fill="#138808" stroke="#000" stroke-width="4"/><circle cx="90" cy="${f(60 + wv * .5)}" r="14" fill="none" stroke="#000080" stroke-width="4"/></g>`;
   o += confetti(t, 80, ['#ff9933', '#fff', '#138808', '#ffd21f'], 4);
   o = cam(o, X, 1150, lerp(1.0, 1.08, prog(lt, 0, 5)));
-  o += slam(540, 1640, 'WORLD CHAMPIONS.', 84, '#ffcc33', lt, .8, -4);
+  o += slam(520, 1420, 'WORLD CHAMPIONS.', 80, '#ffcc33', lt, .8, -4);
   return o + plaque([['21 years he carried India...', .1], [lt > 1.6 ? '...so they carried HIM.' : '', 1.65, '#e6b422']], lt, 'WANKHEDE, 2011') + vignette();
 }
 /* ---------------- 6: 2013 — goodbye to the pitch ---------------- */
@@ -433,9 +434,9 @@ function sBye(t) {
   } else {
     const ll = lt - 2.6;
     o = rays(540, 1100, t * .3, '#1a1240', '#2a1a60', 18);
-    o += coin(540, 1100, 300 * backOut(prog(ll, 0, .4)), ll < .5 ? (1 - ll / .5) * 12 : 0, '100', 1);
-    o += slam(540, 1580, 'INTERNATIONAL HUNDREDS', 62, '#fff', ll, .45, -3);
-    o += slam(540, 1700, '24 YEARS.', 96, '#ffcc33', ll, .8, -3);
+    o += coin(540, 960, 280 * backOut(prog(ll, 0, .4)), ll < .5 ? (1 - ll / .5) * 12 : 0, '100', 1);
+    o += slam(520, 1380, 'INTERNATIONAL HUNDREDS', 58, '#fff', ll, .45, -3);
+    o += slam(520, 1480, '24 YEARS.', 92, '#ffcc33', ll, .8, -3);
   }
   return o + plaque([['2013. His last day.', .05, '#e6b422'], [lt > 1.2 ? 'He said goodbye... to the pitch.' : '', 1.25]], lt) + vignette();
 }
@@ -443,7 +444,7 @@ function sBye(t) {
 function sNow(t) {
   const lt = t - T.now;
   let o = rays(540, 1100, t * .2, '#0b1f4a', '#13306e', 18);
-  o += `<g transform="translate(540,660)"><rect x="-440" y="-200" width="880" height="360" rx="18" fill="#0c1424" stroke="#ffcc33" stroke-width="8"/>
+  o += `<g transform="translate(540,780)"><rect x="-440" y="-200" width="880" height="360" rx="18" fill="#0c1424" stroke="#ffcc33" stroke-width="8"/>
     <text y="-130" font-family="${F}" font-weight="900" font-size="34" text-anchor="middle" fill="#ffcc33" letter-spacing="8">LIST A HUNDREDS</text>
     <text x="-220" y="-60" font-family="${F}" font-weight="900" font-size="44" text-anchor="middle" fill="#cfe0ff">SACHIN</text><text x="220" y="-60" font-family="${F}" font-weight="900" font-size="44" text-anchor="middle" fill="#cfe0ff">KOHLI</text>
     <text x="-220" y="110" font-family="${F}" font-weight="900" font-size="170" text-anchor="middle" fill="#fff">60</text><text x="220" y="110" font-family="${F}" font-weight="900" font-size="170" text-anchor="middle" fill="#fff">60</text>
@@ -455,7 +456,7 @@ function sNow(t) {
   else if (lt < CATCH) { const k = prog(lt, FLIP, CATCH); o += coin(lerp(500, 600, k), lerp(1480, 1490, k) - Math.sin(Math.PI * k) * 520, lerp(26, 34, Math.sin(Math.PI * k)), lt * 25, '₹1', .8); }
   else o += coin(800 - 270, 1950 - 470, 24, 1.2, '₹1', .5) + sparkle(560, 1440, .5, t);
   o = cam(o, 540, 1150, 1.0);
-  o += slam(540, 1680, 'THE COIN PASSES ON.', 72, '#ffcc33', lt, CATCH + .25, -3);
+  o += slam(520, 1440, 'THE COIN PASSES ON.', 68, '#ffcc33', lt, CATCH + .25, -3);
   return o + plaque([['Today, Kohli is level with him.', .1], [lt > 1.0 ? 'One more hundred...' : '', 1.05, '#e6b422']], lt, 'DEC 2026') + vignette();
 }
 /* ---------------- 8: end card ---------------- */
@@ -463,11 +464,11 @@ function sEnd(t) {
   const lt = t - T.end;
   let o = rays(540, 1100, t * .3, '#1a1240', '#2a1a60', 18);
   const land = prog(lt, 0, .7);
-  o += coin(540, 1150, 260, land < 1 ? (1 - easeOut(land)) * 16 : 0, land < 1 ? '₹1' : '13 DEC', 1);
-  o += cap(540, 420, 'Will Kohli pass Sachin?', 62, '#fff', prog(lt, .1, .3));
-  o += slam(540, 580, 'Comment 💯', 96, '#ffcc33', lt, .45, -3);
+  o += coin(540, 1000, 230, land < 1 ? (1 - easeOut(land)) * 16 : 0, land < 1 ? '₹1' : '13 DEC', 1);
+  o += cap(540, 380, 'Will Kohli pass Sachin?', 62, '#fff', prog(lt, .1, .3));
+  o += slam(540, 540, 'Comment 💯', 96, '#ffcc33', lt, .45, -3);
   const k = backOut(prog(lt, .9, 1.15));
-  o += `<g transform="translate(540,1620) scale(${f(k * 100) / 100})"><rect x="-230" y="-48" width="460" height="96" rx="48" fill="#e02020" stroke="#000" stroke-width="6"/><text y="17" font-family="${F}" font-weight="900" font-size="44" text-anchor="middle" fill="#fff">SUBSCRIBE</text></g>`;
+  o += `<g transform="translate(540,1380) scale(${f(k * 100) / 100})"><rect x="-230" y="-48" width="460" height="96" rx="48" fill="#e02020" stroke="#000" stroke-width="6"/><text y="17" font-family="${F}" font-weight="900" font-size="44" text-anchor="middle" fill="#fff">SUBSCRIBE</text></g>`;
   return o + vignette();
 }
 
@@ -487,7 +488,7 @@ function overlay(t) {
   [T.nets + 1.3, T.nets + 2.6, T.karachi + 1.3, T.karachi + 2.6, T.wc99 + 2.4, T.bye + 2.6].forEach(c => o += flash(t, c, .1));
   [T.nets + 3.4, T.wc99 + 1.4].forEach(c => { if (t > c - .2 && t < c + .2) o += `<rect width="1080" height="1920" fill="#000" opacity="${f((1 - Math.abs(t - c) / .2) * 100) / 100}"/>`; });
   if (t > STORY - .4) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, STORY - .4, STORY) * 100) / 100}"/>`;
-  o += `<text x="1050" y="1890" font-family="Inter" font-weight="700" font-size="26" text-anchor="end" fill="#fff" opacity=".7" stroke="#000" stroke-width="4" paint-order="stroke">fan animation</text>`;
+  o += `<text x="40" y="1470" font-family="Inter" font-weight="700" font-size="26" text-anchor="start" fill="#fff" opacity=".7" stroke="#000" stroke-width="4" paint-order="stroke">fan animation</text>`;
   return o;
 }
 function renderFrame(t) {
@@ -505,7 +506,7 @@ function renderThumb() {
   o += player(KID, { x: 300, y: 2000, scale: 1.0, pose: 'rest', bat: true, expr: 'happy', mouth: 'grin', look: 1, t: .3 });
   o += player(S11, { x: 790, y: 2060, scale: 1.2, pose: 'celebrate', up: .3, expr: 'happy', mouth: 'grin', t: .3 });
   o += coin(540, 900, 170, 0, '₹1', 0) + sparkle(670, 770, 1.1, .2) + sparkle(400, 1020, .7, .5);
-  o += `<g transform="translate(540,1790) rotate(-3)">${cap(0, 0, '→ 100 HUNDREDS', 84, '#fff')}</g>`;
+  o += `<g transform="translate(540,1440) rotate(-3)">${cap(0, 0, '→ 100 HUNDREDS', 84, '#fff')}</g>`;
   o += `<g transform="translate(540,290) rotate(-3)">${cap(0, 0, 'THIS ₹1 COIN', 140, '#fff')}</g>`;
   o += `<g transform="translate(540,450) rotate(-3)">${cap(0, 0, 'MADE', 130, '#ffcc33')}</g>`;
   o += `<g transform="translate(540,620) rotate(-3)">${cap(0, 0, 'SACHIN', 170, '#ffcc33')}</g>`;

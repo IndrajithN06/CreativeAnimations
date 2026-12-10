@@ -412,3 +412,5 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
 - Thumbnail: `renderThumb()` → `out/sachin_thumbnail.png`, prepended as the first 0.4 s.
 - Pacing: the scenes are written in 33 s of "story time"; `WARP` (sachin.html) / `_WR,_WS` (audio_sachin.py) stretch them to 51 s,
   giving caption-heavy beats the most extra time. Score at 100 bpm in real time, theme lines 1.3× longer.
+- Shorts safe zone: captions sit below the top 200px (`SAFE_TOP`), big text stays above y≈1480 (title/subscribe area)
+  and away from the right-hand button column; the "fan animation" label is at bottom-left of the safe area.
