@@ -445,3 +445,10 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
 - Retention fix after the POV Short's 20% stayed-to-watch: no static cover frame; frame 1 is moving and bright, with a hit on the soundtrack at 0.0 s.
 - `SHREYAS` in lib.js (Kohli-rig head with a dark swept-back pompadour, faded sides, light stubble, gold "C" badge in-scene); design sheet `shreyas_look.html`.
 - Hardik never speaks (captions are narration). Teams are plain jersey colours, no logos; Arshdeep appears only as a #2 jersey.
+
+## PLAN A TO PLAN Z — ABD (30 s)
+`./build_abd_plans.sh` → `out/abd_plan_a_to_z_short.mp4` (scene `abd_plan.html`, score `audio_abd_plans.py`).
+- **Hook (0–2s):** frame 1 is ABD already swinging. The six bursts through the "HOW TO STOP ABD?" whiteboard and hits the lens with a crack, then rewinds.
+- **Story:** the bowling coach (a generic character) writes Plan A (wide), B (bounce) and C (yorker). Each one is answered with a six and crossed out. Then a panic flip through Plans D–Y, a fan catching sixes in a bucket, "PLAN Z…", ball 31 in slow motion, 💯, and Plan Z: "Enjoy the show 👏". The scorecard is written in marker, followed by the MR. 360 end card.
+- **Facts:** 18 Jan 2015, Johannesburg, vs West Indies; 50 off 16 balls and 100 off 31 (both ODI records); 149 off 44 with 16 sixes. Shot directions are representative.
+- A continuous whiteboard state (`boardSvg`) keeps every cut consistent, and the HUD shows a 360° compass and a ball counter.
