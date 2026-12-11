@@ -724,7 +724,7 @@ function sBuild(t) {
     let o = roomBg(t) + boardAt(t, 40, 380, 1.25) + `<g transform="translate(0,120)">${coachSvg(t, 960, 1900, .9, true)}</g>`;
     o = cam(o, lerp(500, 420, lt / 1.6), lerp(1000, 1020, lt / 1.6), lerp(1.2, 1.45, lt / 1.6));
     o += sweat(820, 700, 2, t);
-    return o + counter(t, 540, 1420, 70);
+    return o + counter(t, 540, 1290, 70);
   }
   const l = lt - 1.6;   // ball 31: slow motion side-on, then the sky
   if (l < 1.5) {
@@ -793,11 +793,15 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
 const PLAN = [[T.hook, sHook], [T.room, sRoom], [T.planA, t => planScene(t, PLANS[0])], [T.planB, t => planScene(t, PLANS[1])], [T.planC, t => planScene(t, PLANS[2])],
   [T.flip, sFlip], [T.build, sBuild], [T.twist, sTwist], [T.card, sCard], [T.end, sEnd]];
 const WHIPS = [...PLANS.map(P => P.at + .7), T.flip + 1.6, T.build + 1.6, T.twist + 1.8, T.end];
-const VO_SUBS = [[0.1, 2.25, 'In a world… where no plan works…'], [8.15, 9.6, 'Zero answers.'], [11.1, 12.4, 'Pure… panic.']];
+const VO_SUBS = [[0.1, 1.9, 'bro got beamed down 👽'], [2.45, 4.6, 'team meeting. 26 plans. easy.'], [5.6, 6.9, 'plan A? cooked 💀'], [8.15, 9.6, 'plan B? also cooked.'],
+  [10.5, 12.6, "fifty in 16. he's speedrunning ⚡"], [12.65, 14.1, "crowd's catching more than the fielders 🪣"], [14.4, 15.9, 'ball 31. no pressure 😬'],
+  [17.5, 19.5, 'hundred. in 31. unreal.'], [19.8, 21.2, 'plan Z: just vibe ✌️'], [21.5, 22.9, 'main character energy 🔥'], [23.2, 25.2, 'no cap, these stats are real 📊']];
 function voSub(t) {   // trailer-style narration subtitle
   let o = '';
   VO_SUBS.forEach(([a, b, s]) => { if (t < a || t > b) return; const al = Math.min(1, (t - a) / .15, (b - t) / .15);
-    o += `<g opacity="${f(al)}"><text x="540" y="1405" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="56" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="9" paint-order="stroke" letter-spacing="2">${s}</text></g>`; });
+    let rows = [s];
+    if (s.length > 28) { const w = s.split(' '); let best = 1, bd = 1e9; for (let i = 1; i < w.length; i++) { const d = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length); if (d < bd) { bd = d; best = i; } } rows = [w.slice(0, best).join(' '), w.slice(best).join(' ')]; }
+    o += `<g opacity="${f(al)}">` + rows.map((r, k) => `<text x="540" y="${1440 - (rows.length - 1 - k) * 58}" font-family="Inter" font-weight="900" font-size="50" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="10" paint-order="stroke">${r}</text>`).join('') + `</g>`; });
   return o;
 }
 function overlay(t) {
