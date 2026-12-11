@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hardik Punjab Look</title><style>html,body{margin:0;background:#f2efe6}</style></head><body>
+<svg id="s" width="1800" height="1000" viewBox="0 0 1800 1000"></svg>
+<script src="lib.js"></script><script src="batrig.js"></script>
+<script>
+FX.shade = FX.rim = true;
+const HP = { ...HARDIK, name: 'PANDYA', backHair: '#2a2420' };
+const GT = { ...HP, jersey: '#1b2a4a', jersey2: '#c9a227', trousers: '#1b2a4a', noStripes: true };          // 2022 navy
+const MI = { ...HP, jersey: '#004ba0', jersey2: '#d1ab3e', trousers: '#0b2e63', noStripes: true };          // 2024 blue & gold
+const IND = { ...HP };                                                                                      // India blue
+const PB = { ...HP, jersey: '#d71920', jersey2: '#d9d9de', trousers: '#9e1016', noStripes: true };          // 2027 red & silver
+let o = '';
+[[GT, '2022 · NAVY', 'happy', 'grin'], [MI, '2024 · BLUE & GOLD', 'sad', 'flat'], [IND, 'JUNE 2024 · INDIA', 'happy', 'smile'], [PB, '2027 · RED (PUNJAB)', 'angry', 'tight']].forEach(([p, lab, e, m], i) => {
+  o += player(p, { x: 230 + i * 450, y: 900, scale: .95, pose: 'rest', bat: true, expr: e, mouth: m, t: 0, glow: i === 3 ? 1 : 0, glowCol: '#ff3b1f' });
+  o += `<text x="${230 + i * 450}" y="975" font-family="Inter" font-weight="900" font-size="30" text-anchor="middle" fill="#222">${lab}</text>`;
+});
+document.getElementById('s').innerHTML = '<defs>' + fxDefs() + (typeof GOLD_DEFS !== 'undefined' ? GOLD_DEFS : '') + '</defs>' + o;
+</script></body></html>
