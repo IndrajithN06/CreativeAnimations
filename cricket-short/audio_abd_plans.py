@@ -536,6 +536,55 @@ add(impact(1.6), En, .8, 0, 'fx'); add(taiko_ens(1.1), En, .9, 0, 'drums'); HITS
 add(choir([62, 66, 69, 74], 3.0, .3, 1.0), En + .2, .45, 0, 'music', .5); epic_drums(En + .3, 29.6, .6, 1)
 add(pop(), En + .9, .5, 0, 'fx'); add(ding(), En + .95, .35, 0, 'fx'); add(sting([62, 66, 69, 74]), En + 1.6, .7, 0, 'music', .4)
 
+
+# ===== LIVE STADIUM CROWD: babble of many voices, a roar band, applause, whistles =====
+_crng = np.random.default_rng(2015)
+def bp(x, lo, hi): return lp(x, hi) - lp(x, lo)
+def babble(d, voices=28):
+    t = tv(d); out = np.zeros(len(t))
+    for v in range(voices):
+        f0 = 100 + _crng.random() * 160; vib = 1 + .04 * np.sin(2 * np.pi * (2 + _crng.random() * 4) * t + _crng.random() * 6)
+        src = saw(f0, t * vib) * .5 + np.sin(2 * np.pi * f0 * 2 * t) * .2
+        F = [(600, 1100), (350, 2300), (500, 1600), (300, 900), (700, 1300)][v % 5]
+        sy = np.clip(np.sin(2 * np.pi * (2.5 + _crng.random() * 3) * t + _crng.random() * 6), 0, 1) ** .7    # syllables
+        sy *= (np.sin(2 * np.pi * (.15 + _crng.random() * .3) * t + _crng.random() * 6) > -.3)                # phrases and pauses
+        out += (bp(src, F[0] * .7, F[0] * 1.3) + .6 * bp(src, F[1] * .8, F[1] * 1.2)) * smooth(sy, .02 * SR)[:len(t)]
+    return out / np.sqrt(voices) * .5
+def applause(d, dens=180):
+    n = int(d * SR); out = np.zeros(n); k = int(d * dens)
+    at = _crng.integers(0, max(1, n - 3000), k); L = 1200; tt = np.arange(L) / SR
+    for a in at:
+        c = _crng.standard_normal(L) * np.exp(-tt * (250 + _crng.random() * 200)); out[a:a + L] += c * (.4 + .6 * _crng.random())
+    return bp(out, 800, 6000) * .25
+def whistle(d=.7):
+    t = tv(d); f = 2400 + 500 * np.sin(np.pi * t / d) + 60 * np.sin(2 * np.pi * 9 * t)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(d, .05, .15) * .12
+def stadium_bed(d, ex=.5):
+    """ex 0 = murmur, 1 = full roar"""
+    t = tv(d); roar = bp(noise(d), 250, 2600) * (.5 + .5 * np.sin(2 * np.pi * .23 * t) ** 2) * (.15 + .9 * ex)
+    x = babble(d) * (.8 + .7 * ex) + roar + applause(d, 40 + 260 * ex) * (.3 + ex)
+    for _ in range(int(d * (.6 + 2.5 * ex))):
+        w = whistle(min(.4 + _crng.random() * .6, d * .8)); i = int(_crng.random() * max(1, len(x) - len(w))); m = min(len(w), len(x) - i); x[i:i + m] += w[:m] * (.5 + .5 * ex)
+    return x * env(d, .25, .35)
+def crowd_live(a, b, ex, gain=1.0, muffled=False):
+    x = stadium_bed(b - a, ex)
+    if muffled: x = lp(x, 700) * .55
+    add(x, a, gain * .8, -.35, 'fx', .9); add(np.roll(x, int(.031 * SR)), a, gain * .8, .35, 'fx', .9)
+def roar_swell(d=2.0):   # the "OHHH!" lift when a six goes up
+    t = tv(d); sw = np.minimum(1, t / .18) * np.exp(-np.maximum(t - .5, 0) * 1.3)
+    x = (babble(d, 36) * 2.2 + bp(noise(d), 300, 3000) * 1.1) * sw + applause(d, 420) * sw * 1.4
+    return x
+# 0-2 hook (in the stadium), room (muffled through the window), the field shots, the stands, ball 31, celebration, end
+crowd_live(0, 2.05, .7, .9)
+crowd_live(Rm, PA, .3, .8, True)
+for P in (PA, PB, PC):
+    crowd_live(P, P + .75, .3, .7, True); crowd_live(P + .7, P + 1.95, .6, 1.0); add(roar_swell(2.0), P + .7 + .78, 1.1, 0, 'fx', .9)
+    crowd_live(P + 1.9, P + 2.6, .4, .75, True)
+crowd_live(Fl, Fl + 1.6, .4, .7, True); crowd_live(Fl + 1.6, Bd, .9, 1.1)
+crowd_live(Bd, Bd + 1.6, .25, .6, True); crowd_live(Bd + 1.6, Tw, .5, .9); add(roar_swell(3.0), Bd + 1.6 + .95, 1.4, 0, 'fx', .9)
+crowd_live(Tw, Tw + 1.8, .5, .8, True); crowd_live(Tw + 1.8, Cd, 1.0, 1.1); add(roar_swell(2.0), Tw + 1.8, 1.0, 0, 'fx', .9)
+crowd_live(Cd, En, .35, .6, True); crowd_live(En, 29.8, .6, .55)
+
 # ============================ MIX ============================
 t_all = np.arange(N) / SR
 pump = np.ones(N)
