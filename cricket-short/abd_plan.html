@@ -344,13 +344,22 @@ function kidHands(k, skin = '#c68642') {   // the kid's two hands catching us: r
   }));
   return o;
 }
-function fanFace(x, y, r, skin, hair, t, i) {
-  const bob = Math.sin(t * 9 + i) * r * .06;
-  return `<g transform="translate(${f(x)},${f(y + bob)})"><path d="M${f(-r * .9)},${f(-r * .2)} Q0,${f(-r * 1.4)} ${f(r * .9)},${f(-r * .2)} Z" fill="${hair}" stroke="#000" stroke-width="${f(r * .06)}"/>
-    <circle r="${f(r)}" fill="${skin}" stroke="#000" stroke-width="${f(r * .07)}"/><path d="M${f(-r * .9)},${f(-r * .35)} Q0,${f(-r * 1.25)} ${f(r * .9)},${f(-r * .35)} Q0,${f(-r * .8)} ${f(-r * .9)},${f(-r * .35)} Z" fill="${hair}"/>
-    <ellipse cx="${f(-r * .35)}" cy="${f(-r * .1)}" rx="${f(r * .17)}" ry="${f(r * .22)}" fill="#fff" stroke="#000" stroke-width="${f(r * .04)}"/><ellipse cx="${f(r * .35)}" cy="${f(-r * .1)}" rx="${f(r * .17)}" ry="${f(r * .22)}" fill="#fff" stroke="#000" stroke-width="${f(r * .04)}"/>
-    <circle cx="${f(-r * .35)}" cy="${f(-r * .1)}" r="${f(r * .08)}" fill="#111"/><circle cx="${f(r * .35)}" cy="${f(-r * .1)}" r="${f(r * .08)}" fill="#111"/>
-    <ellipse cy="${f(r * .45)}" rx="${f(r * .3)}" ry="${f(r * .26)}" fill="#5a1010" stroke="#000" stroke-width="${f(r * .05)}"/></g>`;
+function fanFace(x, y, r, skin, hair, t, i) {   // a cheering fan: oval face, ears, brows, a nose, a big open smile with teeth
+  const bob = Math.sin(t * 9 + i) * r * .06, sw = f(r * .06), styl = Math.abs(i) % 3;
+  let o = `<g transform="translate(${f(x)},${f(y + bob)})">`;
+  o += `<ellipse cx="${f(-r * .86)}" cy="${f(r * .05)}" rx="${f(r * .16)}" ry="${f(r * .24)}" fill="${skin}" stroke="#000" stroke-width="${sw}"/><ellipse cx="${f(r * .86)}" cy="${f(r * .05)}" rx="${f(r * .16)}" ry="${f(r * .24)}" fill="${skin}" stroke="#000" stroke-width="${sw}"/>`;
+  o += `<path d="M${f(-r * .82)},${f(-r * .2)} Q${f(-r * .85)},${f(r * .95)} 0,${f(r * 1.05)} Q${f(r * .85)},${f(r * .95)} ${f(r * .82)},${f(-r * .2)} Q${f(r * .8)},${f(-r * 1.0)} 0,${f(-r * 1.02)} Q${f(-r * .8)},${f(-r * 1.0)} ${f(-r * .82)},${f(-r * .2)} Z" fill="${skin}" stroke="#000" stroke-width="${sw}"/>`;
+  // hair: short crop, side part or cap
+  if (styl === 0) o += `<path d="M${f(-r * .84)},${f(-r * .25)} Q${f(-r * .9)},${f(-r * 1.15)} 0,${f(-r * 1.12)} Q${f(r * .9)},${f(-r * 1.15)} ${f(r * .84)},${f(-r * .25)} Q${f(r * .6)},${f(-r * .7)} 0,${f(-r * .68)} Q${f(-r * .6)},${f(-r * .7)} ${f(-r * .84)},${f(-r * .25)} Z" fill="${hair}" stroke="#000" stroke-width="${sw}"/>`;
+  else if (styl === 1) o += `<path d="M${f(-r * .86)},${f(-r * .1)} Q${f(-r * .95)},${f(-r * 1.2)} ${f(r * .1)},${f(-r * 1.15)} Q${f(r * .95)},${f(-r * 1.1)} ${f(r * .84)},${f(-r * .2)} Q${f(r * .3)},${f(-r * .75)} ${f(-r * .3)},${f(-r * .62)} Q${f(-r * .7)},${f(-r * .5)} ${f(-r * .86)},${f(-r * .1)} Z" fill="${hair}" stroke="#000" stroke-width="${sw}"/>`;
+  else o += `<path d="M${f(-r * .9)},${f(-r * .45)} Q${f(-r * .9)},${f(-r * 1.25)} 0,${f(-r * 1.2)} Q${f(r * .9)},${f(-r * 1.25)} ${f(r * .9)},${f(-r * .45)} Z" fill="#0b7a4b" stroke="#000" stroke-width="${sw}"/><path d="M${f(-r * .95)},${f(-r * .45)} L${f(r * 1.3)},${f(-r * .45)} Q${f(r * 1.3)},${f(-r * .3)} ${f(r * .95)},${f(-r * .3)} L${f(-r * .95)},${f(-r * .3)} Z" fill="#ffb612" stroke="#000" stroke-width="${sw}"/>`;
+  // brows (raised, excited), eyes, nose, open smile
+  o += `<path d="M${f(-r * .55)},${f(-r * .42)} Q${f(-r * .35)},${f(-r * .56)} ${f(-r * .15)},${f(-r * .44)} M${f(r * .15)},${f(-r * .44)} Q${f(r * .35)},${f(-r * .56)} ${f(r * .55)},${f(-r * .42)}" stroke="${hair}" stroke-width="${f(r * .09)}" fill="none" stroke-linecap="round"/>`;
+  [-1, 1].forEach(sd => o += `<ellipse cx="${f(sd * r * .34)}" cy="${f(-r * .2)}" rx="${f(r * .12)}" ry="${f(r * .15)}" fill="#fff" stroke="#000" stroke-width="${f(r * .035)}"/><circle cx="${f(sd * r * .34)}" cy="${f(-r * .18)}" r="${f(r * .07)}" fill="#1a1a1a"/><circle cx="${f(sd * r * .32)}" cy="${f(-r * .21)}" r="${f(r * .025)}" fill="#fff"/>`);
+  o += `<path d="M${f(-r * .04)},${f(-r * .1)} Q${f(r * .1)},${f(r * .18)} ${f(-r * .08)},${f(r * .2)}" stroke="#000" stroke-width="${f(r * .04)}" fill="none" stroke-linecap="round" opacity=".6"/>`;
+  o += `<path d="M${f(-r * .4)},${f(r * .38)} Q0,${f(r * .42)} ${f(r * .4)},${f(r * .38)} Q${f(r * .3)},${f(r * .85)} 0,${f(r * .85)} Q${f(-r * .3)},${f(r * .85)} ${f(-r * .4)},${f(r * .38)} Z" fill="#7a1a1a" stroke="#000" stroke-width="${f(r * .04)}"/>`;
+  o += `<path d="M${f(-r * .36)},${f(r * .4)} Q0,${f(r * .44)} ${f(r * .36)},${f(r * .4)} L${f(r * .32)},${f(r * .52)} Q0,${f(r * .56)} ${f(-r * .32)},${f(r * .52)} Z" fill="#fff"/><ellipse cx="0" cy="${f(r * .72)}" rx="${f(r * .17)}" ry="${f(r * .08)}" fill="#e0606a"/>`;
+  return o + `</g>`;
 }
 function pigeon(x, y, s, t) {
   const fl = Math.sin(t * 30) * 40;
@@ -393,13 +402,15 @@ function standsTV(t) {   // a TV camera on the stands: rows of fans, the railing
   let o = `<rect width="1080" height="1920" fill="#241e38"/>`;
   for (let r = 0; r < 9; r++) o += `<rect y="${560 + r * 150}" width="1080" height="26" fill="#352e50"/>`;
   const sk = ['#e0ac69', '#8d5524', '#f1c27d', '#b07a50', '#c68642'], hr = ['#1b1b1b', '#3a2416', '#111', '#5a3a1a'];
-  const shirts = ['#1a56c4', '#ff9933', '#ffffff', '#138808', '#e02020'];
+  const shirts = ['#0b7a4b', '#ffb612', '#ffffff', '#0b5a38', '#7a1f3d'];
   [[640, 70, 0], [900, 90, 85], [1180, 110, 0]].forEach(([y, r, off], row) => {
     for (let x = -40 + off; x < 1140; x += r * 2.6) {
       const i = Math.round(x + row * 97), sh = shirts[Math.abs(i) % 5], skn = sk[Math.abs(i) % 5], up = Math.sin(t * 8 + i) * 12;
       if (row === 2 && Math.abs(x - 540) < 200) continue;          // room for the kid
       o += `<path d="M${f(x - r * 1.1)},${f(y + r * 2.6)} Q${f(x - r * 1.1)},${f(y + r * .9)} ${f(x)},${f(y + r * .9)} Q${f(x + r * 1.1)},${f(y + r * .9)} ${f(x + r * 1.1)},${f(y + r * 2.6)} Z" fill="${sh}" stroke="#000" stroke-width="5"/>`;
-      o += `<circle cx="${f(x - r * 1.0)}" cy="${f(y - r * .5 + up)}" r="${f(r * .35)}" fill="${skn}" stroke="#000" stroke-width="4"/><circle cx="${f(x + r * 1.0)}" cy="${f(y - r * .5 - up)}" r="${f(r * .35)}" fill="${skn}" stroke="#000" stroke-width="4"/>`;
+      [-1, 1].forEach(sd => { const hx = x + sd * r * 1.15, hy = y - r * 1.55 + sd * up;
+        o += `<path d="M${f(x + sd * r * .8)},${f(y + r * 1.2)} L${f(hx)},${f(hy)}" stroke="${sh}" stroke-width="${f(r * .42)}" stroke-linecap="round"/><path d="M${f(x + sd * r * .8)},${f(y + r * 1.2)} L${f(hx)},${f(hy)}" stroke="#000" stroke-width="${f(r * .5)}" stroke-linecap="round" opacity="0"/>`;
+        o += `<rect x="${f(hx - r * .22)}" y="${f(hy - r * .26)}" width="${f(r * .44)}" height="${f(r * .46)}" rx="${f(r * .14)}" fill="${skn}" stroke="#000" stroke-width="4"/>`; });
       o += fanFace(x, y, r, skn, hr[Math.abs(i) % 4], t, i);
     }
   });

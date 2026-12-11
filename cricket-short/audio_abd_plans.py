@@ -387,6 +387,47 @@ def clap_loop(a, b, g=.6):
     while rt < b:
         for k in range(6): add(slap() * .5, rt + r.random() * .04, g * (.4 + .4 * r.random()), r.random() * 1.2 - .6, 'fx')
         rt += .38
+
+# ===== NEW STYLE: premium sporty anthem (128 bpm): 808 kicks, claps, hats, supersaw stabs, pluck lead =====
+BEAT = 60 / 128
+KICKS = []
+def supersaw(m, d, det=.18, n=7, ph=0):
+    t = tv(d); x = np.zeros(len(t))
+    for k in range(n): x += saw(mtof(m), t, det * (k - (n - 1) / 2) / ((n - 1) / 2), (k * .37 + ph) % 1)
+    return x / n
+def kick808(g=1.0):
+    t = tv(.45); f = 45 + 110 * np.exp(-t * 28)
+    return (np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t * 7) + hp(noise(.45), 3000) * np.exp(-t * 300) * .5) * g
+def clapS(g=1.0):
+    d = .3; t = tv(d); n = hp(lp(noise(d), 4000), 900); e = np.zeros(len(t))
+    for k, o in enumerate((0, .012, .024)): e += (t >= o) * np.exp(-np.maximum(t - o, 0) * (90 if k < 2 else 16))
+    return n * e * .8 * g
+def hatS(op=False):
+    d = .25 if op else .05; t = tv(d); return hp(noise(d), 7500) * np.exp(-t * (14 if op else 90)) * .5
+def stab(ch, d=.2):
+    x = sum(supersaw(m + 12, d) for m in ch[:3]) / 3; t = tv(d)
+    return lp(x, 4200) * np.exp(-t * 9) * 1.1
+def pluck(m, d):
+    t = tv(d); x = saw(mtof(m), t) * .6 + np.sign(np.sin(2 * np.pi * mtof(m) * t)) * .3 + np.sin(2 * np.pi * mtof(m) * 2 * t) * .2
+    return (lp(x, 5000) * .6 + lp(x, 1200) * .4) * np.exp(-t * 5) * env(d, .003, .05)
+def pad(ch, at, d, vol=1.0, cutoff=2800):
+    x = sum(supersaw(m, d + .1, .14, 5, i * .2) for i, m in enumerate(ch + [ch[0] + 12])) / 4
+    x = lp(x, min(cutoff, 3400)) * env(d + .1, .25, .5)
+    add(x, at, vol * .55, -.3, 'pads', .6); add(x[::-1][::-1], at + .012, vol * .55, .3, 'pads', .6)
+def theme(start, inst, tr=0, frm=0, upto=16, gain=1.0, beat=BEAT, pan=0.0):
+    for b, m, l in THEME:
+        if b < frm or b >= upto: continue
+        d = l * beat * 1.3; at = start + (b - frm) * beat * 1.3
+        if inst in ('brass', 'strings'): dd = d * 1.05 + .05; add(lp(supersaw(m + tr, dd, .12, 5), 5200) * env(dd, .01, .12) * .9, at, gain * .8, pan, 'music', .5)
+        else: add(pluck(m + tr + 12, d + .4), at, gain * .9, pan, 'music', .3)
+def taiko_ens(g=1.0):   # the "big hit" becomes an 808 + clap stack with a sub tail
+    t = tv(1.2); sub = np.sin(2 * np.pi * np.cumsum(38 + 60 * np.exp(-t * 12)) / SR) * np.exp(-t * 2.5) * .9
+    x = sub; k = kick808(1.0); x[:len(k)] += k; c = clapS(1.0); x[:len(c)] += c * .8
+    return x * g
+def braam(root, d=2.2):  # sub drop: distorted 808 sliding down an octave
+    t = tv(d); f = mtof(root + 12) * 2 ** (-t / d * 1.2)
+    return np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * env(d, .005, .6) * .7 + lp(noise(d), 300) * env(d, .005, .3) * .3
+def epic_drums(start, end, vol=1.0, dense=1): pass   # the continuous groove (below) carries the drums
 IK = [(0, 1.0), (Rm, .35), (PA, .55), (PA + .7, .8), (PB, .6), (PB + .7, .85), (PC, .65), (PC + .7, .9), (Fl, .7), (Bd, .3), (Bd + 1.6, .6), (Bd + 2.5, 1.0), (Tw, .75), (Tw + 1.8, 1.0), (Cd, .6), (En, .9), (30, .8)]
 def I(t): return float(np.interp(t, [p for p, _ in IK], [v for _, v in IK]))
 CH = [(0, Dm), (1, Bb), (Rm, Dm), (Rm + 1, A_), (PA, Dm), (PA + .7, Bb), (PA + 1.9, A_), (PB, Dm), (PB + .7, Bb), (PB + 1.9, C_), (PC, Dm), (PC + .7, Gm), (PC + 1.9, A_),
@@ -414,6 +455,26 @@ def spiccs(a, b, g=.4):
     while rt < b:
         ch, k = chord_at(rt), int(round(rt / (BEAT / 2))); m = (ch[:3] + [ch[0] + 12])[[0, 2, 1, 3, 2, 1, 3, 2][k % 8]] + 12
         add(spicc([m], .2), rt, g, (-1) ** k * .25, 'music'); rt += BEAT / 2
+
+def spiccs(a, b, g=.4):   # 16th-note pluck arp
+    rt = a
+    while rt < b:
+        ch, k = chord_at(rt), int(round(rt / (BEAT / 4))); m = (ch[:3] + [ch[0] + 12])[[0, 1, 2, 3, 2, 1, 3, 2][k % 8]] + 12
+        add(pluck(m, .25), rt, g * .8, (-1) ** k * .35, 'music'); rt += BEAT / 4
+def groove(a, b):
+    k = int(np.ceil(a / (BEAT / 4)))
+    while k * BEAT / 4 < b:
+        at = k * BEAT / 4; lv = I(at); q = k % 16
+        quiet = Bd <= at < Bd + 2.5
+        dense = 0 if quiet else 2 if lv > .78 else 1 if lv > .45 else 0
+        if not quiet:
+            if q % 4 == 0 and (dense >= 1 or q % 8 == 0): add(kick808(), at, .95 * (.6 + .4 * lv), 0, 'drums'); KICKS.append(at)
+            if q in (4, 12) and dense >= 1: add(clapS(), at, .7, .05, 'drums')
+            if dense >= 2 and q in (3, 7, 10, 14): add(stab(chord_at(at)), at, .45 * lv, (-1) ** q * .3, 'music', .4)
+            if dense >= 2 and q % 8 == 6: add(hatS(True), at, .35, .3, 'drums')
+        if q % 2 == 0 or dense >= 2: add(hatS(), at, (.3 if q % 4 == 2 else .16) * (.5 + .5 * lv), -.25, 'drums')
+        k += 1
+groove(0, 29.6)
 # 1 HOOK — the alien craft swoops in on frame 1, the landing beam hums, the #17 jersey comes down, ABD materialises
 def ufo_warble(d):   # sci-fi theremin warble with a sweeping ring-mod shimmer
     t = tv(d); f = 520 + 260 * np.sin(2 * np.pi * 5.5 * t) + 400 * (1 - t / d)
@@ -478,10 +539,10 @@ add(pop(), En + .9, .5, 0, 'fx'); add(ding(), En + .95, .35, 0, 'fx'); add(sting
 # ============================ MIX ============================
 t_all = np.arange(N) / SR
 pump = np.ones(N)
-for tk in HITS:
+for tk in HITS + KICKS:
     tk = W(tk)
     i = int(tk * SR); j = min(N, i + int(.35 * SR))
-    if 0 <= i < N: pump[i:j] = np.minimum(pump[i:j], 1 - .45 * np.exp(-(t_all[i:j] - tk) / .12))
+    if 0 <= i < N: pump[i:j] = np.minimum(pump[i:j], 1 - .5 * np.exp(-(t_all[i:j] - tk) / .12))
 BUS['pads'] *= pump[:, None]
 
 def ir(seed, rt, bright):
