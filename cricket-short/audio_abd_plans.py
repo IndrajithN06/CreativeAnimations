@@ -414,13 +414,20 @@ def spiccs(a, b, g=.4):
     while rt < b:
         ch, k = chord_at(rt), int(round(rt / (BEAT / 2))); m = (ch[:3] + [ch[0] + 12])[[0, 2, 1, 3, 2, 1, 3, 2][k % 8]] + 12
         add(spicc([m], .2), rt, g, (-1) ** k * .25, 'music'); rt += BEAT / 2
-# 1 HOOK — bat crack on frame 1, the ball through the whiteboard, into the lens
-add(bat_crack(), 0, 1.5, 0, 'fx'); add(crash(2.4), 0, .8, 0, 'drums'); add(taiko_ens(1.3), 0, 1.0, 0, 'drums'); add(braam(38, 1.6), 0, .9, 0, 'music', .5); HITS.append(0)
-add(crowd(1.0, .05) * 1.8, 0, .7, 0, 'fx', .5); add(whoosh(.5), .3, 1.0, 0, 'fx')
-add(impact(2.0), .85, 1.1, 0, 'fx'); add(glass(1.6), .85, 1.2, 0, 'fx'); add(taiko_ens(1.2), .85, 1.0, 0, 'drums'); HITS.append(.85)
-add(riser(.7, 1.0), 1.0, .6, 0, 'fx'); add(thud(), 1.57, 1.3, 0, 'fx'); add(glass(1.0), 1.57, .8, 0, 'fx'); add(impact(1.4), 1.57, .9, 0, 'fx'); HITS.append(1.57)
-epic_drums(.2, 1.5, .7, 2); hype_bass(.2, 1.5, .5)
-add(tape_rewind(.4), 1.75, .7, 0, 'fx'); add(rec_scratch(.3), 1.85, .6, 0, 'fx')
+# 1 HOOK — the alien craft swoops in on frame 1, the landing beam hums, the #17 jersey comes down, ABD materialises
+def ufo_warble(d):   # sci-fi theremin warble with a sweeping ring-mod shimmer
+    t = tv(d); f = 520 + 260 * np.sin(2 * np.pi * 5.5 * t) + 400 * (1 - t / d)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.6 + .4 * np.sin(2 * np.pi * 37 * t))
+    return x * env(d, .01, .2) * .45
+def beam_hum(d):     # tractor beam: a detuned low drone with rising shimmer
+    t = tv(d); x = saw(55, t) * .3 + saw(55.7, t) * .3 + np.sin(2 * np.pi * 110 * t) * .4
+    return lp(x, 900) * env(d, .15, .3) * .6 + hp(noise(d), 5000) * (t / d) * .15 * env(d, .1, .3)
+add(crash(2.0), 0, .8, 0, 'drums'); add(taiko_ens(1.3), 0, 1.0, 0, 'drums'); add(braam(38, 1.6), 0, .9, 0, 'music', .5); add(impact(1.6), 0, .9, 0, 'fx'); HITS.append(0)
+add(whoosh(.6), 0, 1.1, .5, 'fx'); add(ufo_warble(1.4), 0, .9, .3, 'fx'); add(crowd(1.4, .05) * 1.5, 0, .5, 0, 'fx', .5)
+add(beam_hum(1.5), .4, 1.0, 0, 'fx'); add(powerup(.95), .45, .8, 0, 'fx'); add(riser(.9, 1.0), .45, .6, 0, 'fx')
+for k, m in enumerate((86, 90, 93, 98)): add(celesta(m, 1.0), .55 + k * .18, .4, (-1) ** k * .3, 'music')
+add(impact(2.0), 1.35, 1.1, 0, 'fx'); add(taiko_ens(1.2), 1.35, 1.0, 0, 'drums'); add(sting([62, 66, 69, 74]), 1.37, .7, 0, 'music', .4); HITS.append(1.35)
+add(crowd(.8, .05) * 1.8, 1.4, .7, 0, 'fx', .5); add(whoosh(.4), 1.9, .6, 0, 'fx')
 # 2 THE ROOM — tense pulse, nervous sweat
 add(whoosh(.4), Rm - .05, .5, 0, 'fx'); theme(Rm + .1, 'flute', 0, 0, 4, .5, beat=.3); add(heartbeat(.6), Rm + .6, .5, 0, 'drums')
 # 3-5 PLANS A, B, C

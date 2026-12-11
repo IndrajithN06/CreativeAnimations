@@ -448,7 +448,7 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
 
 ## PLAN A TO PLAN Z — ABD (30 s)
 `./build_abd_plans.sh` → `out/abd_plan_a_to_z_short.mp4` (scene `abd_plan.html`, score `audio_abd_plans.py`).
-- **Hook (0–2s):** frame 1 is ABD already swinging. The six bursts through the "HOW TO STOP ABD?" whiteboard and hits the lens with a crack, then rewinds.
+- **Hook (0–2s):** "HOW DO YOU STOP AN ALIEN? 👽". On frame 1 an alien craft is already swooping in. Its landing beam brings down ABD's #17 jersey, then ABD materialises in it with a flash.
 - **Story:** the bowling coach (a generic character) writes Plan A (wide), B (bounce) and C (yorker). Each one is answered with a six and crossed out. Then a panic flip through Plans D–Y, a fan catching sixes in a bucket, "PLAN Z…", ball 31 in slow motion, 💯, and Plan Z: "Enjoy the show 👏". The scorecard is written in marker, followed by the MR. 360 end card.
 - **Facts:** 18 Jan 2015, Johannesburg, vs West Indies; 50 off 16 balls and 100 off 31 (both ODI records); 149 off 44 with 16 sixes. Shot directions are representative.
 - A continuous whiteboard state (`boardSvg`) keeps every cut consistent, and the HUD shows a 360° compass and a ball counter.

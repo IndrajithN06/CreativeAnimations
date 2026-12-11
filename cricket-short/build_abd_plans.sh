@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# "PLAN A TO PLAN Z" — ABD's 31-ball ODI hundred (30 s). Frame 1 is already moving: the six through the whiteboard is the hook.
+# "PLAN A TO PLAN Z" — ABD's 31-ball ODI hundred (30 s). Frame 1 is already moving: the alien craft beams down the #17 jersey.
 set -e
 cd "$(dirname "$0")"
 SCENE=abd_plan.html node render.js out/abd_plans_silent.mp4 30
