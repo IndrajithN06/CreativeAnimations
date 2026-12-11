@@ -423,3 +423,10 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
 - Beats: glowing-eyes close-up ("TARGET: 300") → walk-out with aura, fielders gulp → side-on cover drive in slow motion,
   comet along the grass, diving fielder, bowler's waterfall tears → montage (RUN!, NEED 30→0, winning hit) → roar → ring kiss + look up → "THE CHASE MASTER."
 - Reuses the anime FX from episode 18 (`glowEyes`, `aura`, `sfx`, `mangaBox`, `comet`, `waterfall`, `sweat`). Shorts safe zone.
+
+## "POV: You're the Ball" (Kohli, 18 s + 0.4 s cover)
+
+- `pov_ball.html` scenes, `audio_pov_ball.py` score, `build_pov_ball.sh` build → `out/pov_ball_kohli_short.mp4`
+- First-person from the ball: red stitched "eyelids" (`lids`, `lidK` blinks) frame every shot; the ball's thoughts are the subtitles (`thought`).
+- Beats: bowler's grip → bouncing run-up → rocketing at Kohli (glowing eyes, aura) → slow-mo bat → KRAK! → spinning flight
+  over the stadium (top-down, pigeon) → falling into the crowd → a kid in an 18 shirt catches it → "...worth it" → end card.
