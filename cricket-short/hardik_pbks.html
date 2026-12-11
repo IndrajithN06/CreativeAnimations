@@ -529,18 +529,18 @@ function sWC(t) {
   const lt = t - T.wc;
   let o = nightBg(t, 1) + `<rect width="1080" height="1920" fill="#ffcf6a" opacity=".14"/>` + rays(540, 900, t * .2, '#1a2a6a', '#3a5ab8', 18);
   o += confetti(t, 80, ['#ff9933', '#fff', '#138808', GOLD], 4);
-  o += player(IND, { x: 540, y: 2300, scale: 1.55, pose: 'celebrate', kneel: true, expr: 'happy', mouth: 'grin', t });
+  o += player(IND, { x: 540, y: 2300, scale: 1.55, pose: 'celebrate', kneel: true, noBat: true, expr: 'happy', mouth: 'grin', t });
   o += tears(540, 2300 + 250 * 1.55, 1.55, t);
   o = memory(cam(o, 540, 1100, lerp(1.0, 1.08, prog(lt, 0, 1.5))));
-  return o + yearStamp('JUNE 2024', lt, '#ffb366') + narr('Then he won them back. 🥹', lt, .25, 1400, 60);
+  return o + yearStamp('JUNE 2024', lt, '#ffb366') + narr('Bowled the last over.', lt, .15, 470, 60) + narr('INDIA: WORLD CHAMPIONS 🏆', lt, .55, 570, 60, GOLD);
 }
 /* ---------------- 6: THE CALL ---------------- */
 function phone(x, y, sc, lt, buzz) {
   const sh = buzz ? Math.sin(lt * 90) * 6 : 0;
   return `<g transform="translate(${f(x + sh)},${f(y)}) scale(${f(sc * 100) / 100})">
     <rect x="-130" y="-250" width="260" height="500" rx="36" fill="#111" stroke="#000" stroke-width="8"/><rect x="-115" y="-225" width="230" height="450" rx="24" fill="#0d1a33"/>
-    <rect x="-105" y="-150" width="210" height="120" rx="18" fill="#f4f6fa"/><circle cx="-70" cy="-90" r="24" fill="#d71920"/><text x="-70" y="-80" font-family="${F}" font-weight="900" font-size="28" text-anchor="middle" fill="#fff">⇄</text>
-    <text x="-36" y="-108" font-family="${F}" font-weight="900" font-size="26" fill="#111">TRADE</text><text x="-36" y="-76" font-family="${F}" font-weight="700" font-size="20" fill="#555">Mumbai ⇄ Punjab</text><text x="-36" y="-50" font-family="${F}" font-weight="700" font-size="18" fill="#888">now</text>
+    <rect x="-110" y="-150" width="220" height="120" rx="18" fill="#f4f6fa"/><circle cx="-80" cy="-90" r="20" fill="#d71920"/><text x="-80" y="-81" font-family="${F}" font-weight="900" font-size="24" text-anchor="middle" fill="#fff">⇄</text>
+    <text x="-52" y="-108" font-family="${F}" font-weight="900" font-size="26" fill="#111">TRADE</text><text x="-52" y="-78" font-family="${F}" font-weight="700" font-size="17" fill="#555">Mumbai ⇄ Punjab</text><text x="-52" y="-52" font-family="${F}" font-weight="700" font-size="16" fill="#888">now</text>
     <text y="80" font-family="${F}" font-weight="800" font-size="56" text-anchor="middle" fill="#fff">23:47</text></g>`;
 }
 function sCall(t) {

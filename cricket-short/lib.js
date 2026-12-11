@@ -1084,11 +1084,11 @@ function player(p, s) {
     front = (Math.cos(ang * Math.PI / 180) < -0.2 ? b : '') + front + (Math.cos(ang * Math.PI / 180) >= -0.2 ? b : '') + hand(hx, hy, 30);
   } else if (pose === 'celebrate') {
     const w = Math.sin((s.t || 0) * 14) * 12;
-    front += bat(184 + w, -800, 172 + w * .3);
-    front += arm(sh.r, [176, -650], [182 + w, -780]) + hand(182 + w, -800, 32);
-    front += arm(sh.l, [-176, -650], [-182 - w, -780]);
+    if (!s.noBat) front += bat(184 + w, -800, 172 + w * .3);
+    front += arm(sh.r, [176, -650], [182 + w, -780]) + hand(182 + w, -800, 32, s.noBat ? 'fist' : undefined);
+    front += arm(sh.l, [-176, -650], [-182 - w, -780]) + (s.noBat ? hand(-182 - w, -800, 32, 'fist') : '');
     const hx = -182 - w, hy = -850;
-    front += `<path d="M${f(hx - 70)},${hy + 30} Q${f(hx - 74)},${hy - 80} ${f(hx)},${hy - 86} Q${f(hx + 74)},${hy - 80} ${f(hx + 70)},${hy + 30} Z" fill="${p.helmet || '#14336e'}" ${OL}/>
+    if (!s.noBat) front += `<path d="M${f(hx - 70)},${hy + 30} Q${f(hx - 74)},${hy - 80} ${f(hx)},${hy - 86} Q${f(hx + 74)},${hy - 80} ${f(hx + 70)},${hy + 30} Z" fill="${p.helmet || '#14336e'}" ${OL}/>
       <path d="M${f(hx - 64)},${hy + 30} L${f(hx + 64)},${hy + 30} M${f(hx - 56)},${hy + 54} L${f(hx + 56)},${hy + 54} M${f(hx - 30)},${hy + 30} L${f(hx - 30)},${hy + 70} M${f(hx + 30)},${hy + 30} L${f(hx + 30)},${hy + 70}" stroke="#9aa3ad" stroke-width="7" stroke-linecap="round"/>` + hand(hx, -800, 32);
   } else if (pose === 'keeper') {
     front += arm(sh.l, [-140, -450], [-44, -392]) + arm(sh.r, [140, -450], [44, -392]) + hand(-40, -384) + hand(40, -384);
