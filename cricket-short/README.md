@@ -416,3 +416,10 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
   giving caption-heavy beats the most extra time. Score at 100 bpm in real time, theme lines 1.3× longer.
 - Shorts safe zone: captions sit below the top 200px (`SAFE_TOP`), big text stays above y≈1480 (title/subscribe area)
   and away from the right-hand button column; the "fan animation" label is at bottom-left of the safe area.
+
+## "The Chase" (Kohli anime edit, 15 s + 0.4 s cover)
+
+- `kohli_chase.html` scenes, `audio_kohli_chase.py` score, `build_kohli_chase.sh` build → `out/kohli_chase_master_short.mp4`
+- Beats: glowing-eyes close-up ("TARGET: 300") → walk-out with aura, fielders gulp → side-on cover drive in slow motion,
+  comet along the grass, diving fielder, bowler's waterfall tears → montage (RUN!, NEED 30→0, winning hit) → roar → ring kiss + look up → "THE CHASE MASTER."
+- Reuses the anime FX from episode 18 (`glowEyes`, `aura`, `sfx`, `mangaBox`, `comet`, `waterfall`, `sweat`). Shorts safe zone.
