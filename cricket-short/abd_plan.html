@@ -793,9 +793,7 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
 const PLAN = [[T.hook, sHook], [T.room, sRoom], [T.planA, t => planScene(t, PLANS[0])], [T.planB, t => planScene(t, PLANS[1])], [T.planC, t => planScene(t, PLANS[2])],
   [T.flip, sFlip], [T.build, sBuild], [T.twist, sTwist], [T.card, sCard], [T.end, sEnd]];
 const WHIPS = [...PLANS.map(P => P.at + .7), T.flip + 1.6, T.build + 1.6, T.twist + 1.8, T.end];
-const VO_SUBS = [[0.1, 1.9, 'bro got beamed down 👽'], [2.45, 4.6, 'team meeting. 26 plans. easy.'], [5.6, 6.9, 'plan A? cooked 💀'], [8.15, 9.6, 'plan B? also cooked.'],
-  [10.5, 12.6, "fifty in 16. he's speedrunning ⚡"], [12.65, 14.1, "crowd's catching more than the fielders 🪣"], [14.4, 15.9, 'ball 31. no pressure 😬'],
-  [17.5, 19.5, 'hundred. in 31. unreal.'], [19.8, 21.2, 'plan Z: just vibe ✌️'], [21.5, 22.9, 'main character energy 🔥'], [23.2, 25.2, 'no cap, these stats are real 📊']];
+const VO_SUBS = [];   // narration removed (music + SFX only)
 function voSub(t) {   // trailer-style narration subtitle
   let o = '';
   VO_SUBS.forEach(([a, b, s]) => { if (t < a || t > b) return; const al = Math.min(1, (t - a) / .15, (b - t) / .15);
