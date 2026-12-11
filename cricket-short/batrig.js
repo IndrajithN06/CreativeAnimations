@@ -177,7 +177,7 @@ function rohitProfileHead(p, s, skin) {
 function headOnly(p, s, skin) {
   let o = '';
   if (p.locs) o += gayleLocs(p, s);
-  if (p.kohli) o += kohliHead(p, s, skin);
+  if (p.kohli) o += kohliHead(p, s, skin) + headGlow(s, 38, -741);
   else if (p.sachin) o += sachinHead(p, s, skin);
   else if (p.abd) o += abdHead(p, s, skin);
   else if (p.gayle) o += gayleHead(p, s, skin);
@@ -229,7 +229,7 @@ function batRig(p, opts) {
   // head (front-on cartoon head, eyes on the ball / bowler, tilted with the spine)
   const lean = Math.atan2(nk[0] - (HB[0] + HF[0]) / 2, (HB[1] + HF[1]) / 2 - nk[1]) * 180 / Math.PI;
   const lookScreen = view === 'point' ? S.look : 0;
-  const hs = { expr: opts.expr || 'normal', mouth: opts.mouth || 'tight', look: lookScreen, t: opts.t, noBlink: true, cap: opts.cap, capStyle: opts.capStyle };
+  const hs = { expr: opts.expr || 'normal', mouth: opts.mouth || 'tight', look: lookScreen, t: opts.t, noBlink: true, cap: opts.cap, capStyle: opts.capStyle, glow: opts.glow, glowCol: opts.glowCol };
   items.push([td + 30, `<g transform="translate(${f(nk[0])},${f(nk[1] + 600 * sc)}) rotate(${f(lean * .55)} 0 ${f(-600 * sc)}) scale(${f(sc * .9 * 1000) / 1000})">${(view === 'point' && (p.kohli || p.rohit) ? `<g transform="scale(${M},1)">${p.rohit ? rohitProfileHead(p, hs, skin) : kohliProfileHead(p, hs, skin)}</g>` : headOnly(p, hs, skin))}</g>`]);
   // arms + hands + bat
   const arm = (sh, el, hd) => { const Sx = pr(sh), E = pr(el), H = pr(hd);

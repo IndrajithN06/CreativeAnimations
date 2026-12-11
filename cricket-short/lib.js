@@ -94,6 +94,15 @@ function kohliEye(ex, side, lk, squint, iy) {      // almond eye, brown iris wit
   o += `<path d="M${ex - 16},${f(bot + 2)} Q${ex},${f(bot + 6)} ${ex + 16},${f(bot + 2)}" fill="none" stroke="#7a4a36" stroke-width="2" opacity=".4"/>`;
   return o;
 }
+// anime glowing eyes drawn in head space, so they stay on the eyes through head bob, tilt and batting-rig transforms.
+// s.glow (0..1), s.glowCol; ex/ey = the eye centre for that head.
+function headGlow(s, ex, ey) {
+  const k = s.glow || 0;
+  if (k <= 0) return '';
+  const col = s.glowCol || '#ffd21f', t = s.t || 0;
+  return [-1, 1].map((side, i) => { const fl = 1 + .15 * Math.sin(t * 30 + i);
+    return `<g transform="translate(${side * ex},${ey}) scale(${f(k * fl * 100) / 100})" filter="url(#glowFx)"><ellipse rx="26" ry="12" fill="${col}"/><path d="M${side * 16},-3 L${side * 100},-26 L${side * 24},7 Z" fill="${col}" opacity=".8"/><ellipse rx="12" ry="6" fill="#fff"/></g>`; }).join('');
+}
 function kohliHead(p, s, skin) {
   const open = s.mouth === 'roar' ? (s.open == null ? 1 : s.open) : 0;
   const ch = open * 60;                       // jaw drop when roaring
@@ -1201,7 +1210,7 @@ function player(p, s) {
   if (s.back) o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><path d="${headPath(w, 0)}" fill="${p.backHair || p.hairColor}" ${OL}/><path d="M-60,-880 Q0,-900 60,-880" fill="none" stroke="#ffffff30" stroke-width="8" stroke-linecap="round"/>`;
   else if (p.hardik) o += `<g transform="translate(0,-590) scale(1.04,.95) translate(0,590)">${kohliHead(p, s, skin)}</g>`;
   else if (p.siraj) o += sirajHead(p, s, skin);
-  else if (p.kohli) o += kohliHead(p, s, skin);
+  else if (p.kohli) o += kohliHead(p, s, skin) + headGlow(s, 38, -741);
   else if (p.dhoni) o += `<g transform="translate(0,-590) scale(.86) translate(0,590)">${dhoniHead(p, s, skin)}</g>`;   // smaller head: keeps the body in proportion
   else if (p.rohit) o += rohitHead(p, s, skin);
   else if (p.sachin) o += sachinHead(p, s, skin);

@@ -406,7 +406,8 @@ for k, (dt, p) in enumerate(((.2, -.5), (.6, .5), (1.1, 0), (1.7, -.3))): add(fi
 add(flap(14), Fl + 1.0, .6, -.3, 'fx'); add(boing(.4), Fl + 1.6, .35, .3, 'fx')
 add(sting([65, 69, 72, 77]), Fl + 1.2, .8, 0, 'music', .4)
 # falling into the crowd
-add(whistle_down(1.9), Fa, .7, 0, 'fx'); add(crowd(2.5, .9) * 1.3, Fa, .6, 0, 'fx', .5)
+add(whistle_down(1.3), Fl + 1.8, .6, 0, 'fx'); add(riser(1.2, .9), Fl + 1.8, .4, 0, 'fx'); add(whoosh(.6), Fa - .2, .8, 0, 'fx')
+add(whistle_down(1.9), Fa, .5, 0, 'fx'); add(crowd(2.5, .9) * 1.3, Fa, .6, 0, 'fx', .5)
 add(thud(), Fa + 2.45, .9, 0, 'fx'); add(slap(), Fa + 2.45, .8, 0, 'fx')
 # the kid
 add(crowd(2.5, .05) * 1.8, Ki, 1.0, 0, 'fx', .5); add(impact(1.6), Ki, .8, 0, 'fx'); add(taiko_ens(1.2), Ki, .9, 0, 'drums'); HITS.append(Ki)

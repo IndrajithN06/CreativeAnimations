@@ -334,10 +334,9 @@ function pigeon(x, y, s, t) {
     <circle cx="92" cy="-62" r="22" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="96" cy="-62" r="5" fill="#111"/>
     <path d="M10,-10 Q60,${f(-120 + fl)} 150,${f(-90 + fl)} Q70,-30 10,10 Z" fill="#8a94a6" stroke="#000" stroke-width="6"/></g>`;
 }
-function topDownGround(t, h, rot) {   // the stadium seen from above while we fly; h grows = higher
-  const s = 1 / (1 + h * 1.6);
+function topDownGround(t, s, rot, focus = 0) {   // the stadium seen from above; s = zoom, focus 0..1 swoops to a spot in the stands
   let o = `<rect width="1080" height="1920" fill="#1a1240"/>`;
-  o += `<g transform="translate(540,1200) rotate(${f(rot)}) scale(${f(s * 100) / 100})">`;
+  o += `<g transform="translate(540,${f(lerp(1200, 960, focus))}) rotate(${f(rot)}) scale(${f(s * 1000) / 1000}) translate(0,${f(-1260 * focus)})">`;
   o += `<ellipse rx="1500" ry="1500" fill="#2a2440"/>`;
   const r = rng(12);
   for (let i = 0; i < 380; i++) { const a = r() * Math.PI * 2, d = 1050 + r() * 420; o += `<circle cx="${f(Math.cos(a) * d)}" cy="${f(Math.sin(a) * d)}" r="${f(14 + r() * 10)}" fill="${['#ff9933', '#fff', '#1a56c4', '#ffd21f', '#138808', '#e0b090'][i % 6]}"/>`; }
@@ -382,8 +381,7 @@ function sRel(t) {
   o += rope(1230 + k * 60) + fielders(t, FIELD_SPOTS.map(([x, fy, fs]) => [540 + (x - 540) * (1 + k * 1.5), fy + k * 80, fs * (1 + k)]));
   o += stumpSet(540 + 30 * sc, y - 70 * sc, 340 * sc, .9);
   if (pw > 0) o += aura(540, y, sc, t, '#ff3b1f', '#ffd21f');
-  o += batRig(VK_BAT, { view: 'bowler', x: 540, y, scale: sc, keys: KF.kohliDrive, u: lerp(0, .28, prog(lt, .6, 1.6)), expr: 'angry', mouth: 'tight', t });
-  o += glowEyes(VK, 540 - 8 * sc, y + 40 * sc, sc, pw, t, '#ffd21f');
+  o += batRig(VK_BAT, { view: 'bowler', x: 540, y, scale: sc, keys: KF.kohliDrive, u: lerp(0, .28, prog(lt, .6, 1.6)), expr: 'angry', mouth: 'tight', t, glow: pw });
   o += speedLines(t, 540, 900, '#ffffff', 44, 260 - k * 100);
   o += grip(lerp(.55, 0, prog(lt, 0, .3)), t);
   o = `<g transform="${shake(t, 4 + k * 10)}">${o}</g>`;
@@ -431,36 +429,40 @@ function sSmash(t) {
   o += crack(540, 960, easeOut(prog(lt, 0, .1)) * 1.3);
   return o + sfx(300, 700, 'KRAK!', 150, '#ff3b3b', lt, 0, -8);
 }
-/* ---------------- 5: flight ---------------- */
+/* ---------------- 5: flight — up, hover, then a swoop down into the stands ---------------- */
 function sFly(t) {
-  const lt = t - T.fly, h = easeOut(prog(lt, 0, 2.0)) - easeIn(prog(lt, 2.0, 3.0)) * .6, rot = lt * lerp(260, 60, prog(lt, 0, 3));
-  let o = topDownGround(t, h * 2.4, rot);
-  o += fireworks(lt, [[220, 500, .2, '#ffd21f'], [860, 560, .6, '#4dd2ff'], [520, 420, 1.1, '#ff4d6d'], [300, 700, 1.7, '#9be04a']]);
-  o += speedLines(t, 540, 960, '#ffffff', 30, 420);
-  const px = lerp(-300, 1400, prog(lt, .9, 2.4));
-  if (lt > .9 && lt < 2.4) o += pigeon(px, 760 + Math.sin(lt * 4) * 30, 1.3, t);
-  o = `<g transform="rotate(${f(Math.sin(lt * 5) * 6)} 540 960)">${o}</g>`;
-  return o + thought(lt < 1.2 ? 'WHEEEEE—' : 'I CAN SEE MY HOUSE!', lt, .3);
+  const lt = t - T.fly;
+  const up = easeOut(prog(lt, 0, 1.4)), down = easeIn(prog(lt, 1.8, 3.0));
+  const sc = lt < 1.8 ? lerp(1.0, .34, up) : lerp(.34, 2.4, down);
+  const spin = lerp(0, 330, easeOut(prog(lt, 0, 1.8))) + lerp(0, 50, easeOut(prog(lt, 1.8, 3.0)));
+  let o = topDownGround(t, sc, spin, easeInOut(prog(lt, 1.8, 3.0)));
+  if (lt < 2.2) o += fireworks(lt, [[220, 500, .2, '#ffd21f'], [860, 560, .5, '#4dd2ff'], [520, 420, .9, '#ff4d6d'], [300, 700, 1.4, '#9be04a']]);
+  o += speedLines(t, 540, 960, '#ffffff', lt > 1.8 ? 44 : 26, lt > 1.8 ? 300 : 440);
+  const px = lerp(-300, 1400, prog(lt, .7, 2.0));
+  if (lt > .7 && lt < 2.0) o += pigeon(px, 760 + Math.sin(lt * 4) * 30, 1.3, t);
+  o = `<g transform="rotate(${f(Math.sin(lt * 5) * 5 * (1 - down))} 540 960)">${o}</g>`;
+  return o + thought(lt < 1.0 ? 'WHEEEEE—' : lt < 1.9 ? 'I CAN SEE MY HOUSE!' : 'wait. going DOWN?!', lt, .3);
 }
-/* ---------------- 6: falling into the crowd ---------------- */
+/* ---------------- 6: falling into the crowd — rows of fans from above, the kid leaps ---------------- */
 function sFall(t) {
-  const lt = t - T.fall, k = easeIn(prog(lt, 0, 2.0));
-  let o = `<rect width="1080" height="1920" fill="#2a2030"/>`;
-  const r = rng(31), skins = ['#c68642', '#e0ac69', '#8d5524', '#f1c27d', '#b07a50'];
-  const faces = [];
-  for (let i = 0; i < 26; i++) faces.push([r() * 1080, r() * 1920, 40 + r() * 40, i]);
-  const zs = lerp(1.0, 3.2, k);
-  faces.forEach(([x, y, rr, i]) => {
-    const X = 540 + (x - 540) * zs, Y = 960 + (y - 960) * zs;
-    o += fanFace(X, Y, rr * zs, skins[i % 5], '#1b1b1b', t, i);
-    o += `<circle cx="${f(X + rr * zs * 1.1)}" cy="${f(Y - rr * zs * 1.2)}" r="${f(rr * zs * .45)}" fill="${skins[i % 5]}" stroke="#000" stroke-width="4"/>`;
-  });
-  // the kid leaps up in the middle
-  const kk = easeOut(prog(lt, .9, 2.0));
-  if (kk > 0) o += player(KIDF, { x: 540, y: lerp(3400, 2900, kk), scale: lerp(1.6, 2.6, kk), pose: 'reach', dir: 1, ext: 1, hand: 'open', expr: 'happy', mouth: 'grin', t });
-  o += speedLines(t, 540, 960, '#ffffff', 30, 380);
+  const lt = t - T.fall, z = lerp(1.0, 2.1, easeIn(prog(lt, 0, 2.0)));
+  let w = `<rect x="-600" y="-400" width="2280" height="2720" fill="#2a2440"/>`;
+  for (let r = -6; r <= 6; r++) w += `<rect x="-600" y="${960 + r * 200 + 70}" width="2280" height="40" fill="#3a3456"/>`;
+  const skins = ['#c68642', '#e0ac69', '#8d5524', '#f1c27d', '#b07a50'], hair = ['#1b1b1b', '#3a2416', '#111', '#5a3a1a'];
+  for (let r = -5; r <= 5; r++) for (let c = -4; c <= 4; c++) {
+    if (r === 0 && c === 0) continue;                   // the kid's seat
+    const x = 540 + c * 170 + (r % 2 ? 85 : 0), y = 960 + r * 200, i = (r + 9) * 13 + c;
+    const sk = skins[Math.abs(i) % 5], wave = Math.sin(t * 8 + i) * 10;
+    w += `<circle cx="${f(x - 70)}" cy="${f(y - 40 + wave)}" r="22" fill="${sk}" stroke="#000" stroke-width="4"/><circle cx="${f(x + 70)}" cy="${f(y - 40 - wave)}" r="22" fill="${sk}" stroke="#000" stroke-width="4"/>`;
+    w += fanFace(x, y, 52, sk, hair[Math.abs(i) % 4], t, i);
+  }
+  // the kid in the middle leaps up toward us
+  const kk = easeOut(prog(lt, .7, 1.9));
+  w += player(KIDF, { x: 540, y: lerp(1500, 1700, kk), scale: lerp(.7, 1.0, kk), pose: 'open', expr: 'happy', mouth: 'grin', t });
+  let o = `<g transform="translate(540,960) scale(${f(z * 1000) / 1000}) translate(-540,-960)">${w}</g>`;
+  o += speedLines(t, 540, 960, '#ffffff', 34, 340);
   o += kidHands(easeIn(prog(lt, 1.8, 2.5)));
-  return o + thought(lt < 1.0 ? 'oh no oh no oh no' : '', lt, .1);
+  return o + thought(lt < 1.0 ? 'oh no oh no oh no' : lt < 1.8 ? 'a KID?!' : '', lt, .1);
 }
 /* ---------------- 7: the kid — deep in the stands, Kohli far away ---------------- */
 function sKid(t) {
@@ -510,8 +512,7 @@ function sEnd(t) {
 function renderThumb() {
   INK_ID = 0;
   let o = `<rect width="1080" height="1920" fill="#0a0a18"/>` + aura(540, 2500, 3.0, .3, '#ff3b1f', '#ffd21f');
-  o += batRig(VK_BAT, { view: 'bowler', x: 540, y: 2050, scale: 1.7, keys: KF.kohliDrive, u: .28, expr: 'angry', mouth: 'tight', t: .3 });
-  o += glowEyes(VK, 540 - 8 * 1.7, 2050 + 40 * 1.7, 1.7, 1, .3, '#ffd21f');
+  o += batRig(VK_BAT, { view: 'bowler', x: 540, y: 2050, scale: 1.7, keys: KF.kohliDrive, u: .28, expr: 'angry', mouth: 'tight', t: .3, glow: 1 });
   o += speedLines(.3, 540, 960, '#fff', 40, 380);
   o += `<g transform="translate(540,330) rotate(-4)">${cap(0, 0, "POV: YOU'RE", 120, '#fff')}</g><g transform="translate(540,500) rotate(-4)">${cap(0, 0, 'THE BALL', 170, '#ffcc33')}</g>`;
   o += sweat(900, 700, 2.2, .3);
