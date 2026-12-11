@@ -1293,6 +1293,20 @@ function player(p, s) {
     o += `<path d="M-74,-880 Q-50,-904 -20,-900 M-30,-906 Q4,-924 36,-906 M20,-880 Q52,-892 76,-872 M-84,-846 Q-60,-870 -30,-866 M-12,-862 Q20,-880 52,-860 M40,-840 Q66,-852 86,-834 M-66,-820 Q-40,-836 -14,-828 M8,-826 Q34,-842 60,-826" fill="none" stroke="#9c968c" stroke-width="4.5" stroke-linecap="round"/>`;
     o += `<path d="M-52,-898 Q-10,-922 34,-908" fill="none" stroke="#fff" stroke-width="7" opacity=".55" stroke-linecap="round"/>`;
     o += `<path d="M-60,-830 Q0,-848 60,-830" fill="none" stroke="#6e685e" stroke-width="5" opacity=".5" stroke-linecap="round"/>`;
+  } else if (s.back && p.abd) {         // back of ABD's head: ears, neck, short light-brown crop with a soft fade at the sides and nape
+    const hp_ = headPath(w, 0), sk = skin, dk = mixHex(skin, '#3a1a10', .35), hc = p.hairColor || '#8a6038', hl = mixHex(hc, '#ffffff', .35), hd = mixHex(hc, '#000000', .35);
+    o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${sk}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${sk}" ${OL}/>`;
+    o += `<path d="M-40,-640 Q-42,-600 -46,-568 L46,-568 Q42,-600 40,-640 Z" fill="${sk}" ${OL}/><path d="M-24,-596 Q0,-586 24,-596" fill="none" stroke="${dk}" stroke-width="4" opacity=".6"/>`;
+    o += `<linearGradient id="abdFadeBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hc}"/><stop offset=".62" stop-color="${hc}"/><stop offset=".86" stop-color="${hc}" stop-opacity=".35"/><stop offset="1" stop-color="${hc}" stop-opacity="0"/></linearGradient>`;
+    o += `<path d="${hp_}" fill="${sk}" ${OL}/><path d="${hp_}" fill="url(#abdFadeBack)"/>`;
+    const rr = rng(57);                  // short textured strands, sweeping down towards the nape (clipped to the skull)
+    o += `<clipPath id="abdBackClip"><path d="${hp_}"/></clipPath><g clip-path="url(#abdBackClip)">`;
+    for (let i = 0; i < 260; i++) { const x = (rr() * 2 - 1) * 90 * w, y = -900 + rr() * 210, edge = Math.abs(x) / (92 * w);
+      if (y > -700 - 40 * (1 - edge * edge) || y < -905 + 60 * edge * edge) continue;
+      o += `<path d="M${f(x)},${f(y)} q${f(x * .03)},6 ${f(x * .05)},12" stroke="${rr() < .5 ? hd : hl}" stroke-width="3" stroke-linecap="round" fill="none" opacity="${f(.35 + .35 * rr())}"/>`; }
+    o += `<path d="M-60,-830 Q0,-856 60,-830" fill="none" stroke="${hl}" stroke-width="10" opacity=".5" stroke-linecap="round"/></g>`;   // crown highlight
+    o += `<path d="M-58,-640 Q0,-626 58,-640" fill="none" stroke="${hd}" stroke-width="3" opacity=".4"/>`;                           // nape line
+    o += `<path d="M-84,-700 Q-70,-664 -50,-644 M84,-700 Q70,-664 50,-644" fill="none" stroke="${dk}" stroke-width="4" opacity=".3"/>`;
   } else
   if (s.back) o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><path d="${headPath(w, 0)}" fill="${p.backHair || p.hairColor}" ${OL}/><path d="M-60,-880 Q0,-900 60,-880" fill="none" stroke="#ffffff30" stroke-width="8" stroke-linecap="round"/>`;
   else if (p.hardik) o += `<g transform="translate(0,-590) scale(1.04,.95) translate(0,590)">${kohliHead(p, s, skin) + headGlow(s, 38, -741)}</g>`;

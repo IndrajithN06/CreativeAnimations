@@ -648,11 +648,18 @@ function sY25(t) {
     const l = lt - 1.2, k = easeOut(prog(l, 0, .9)), hug = l > .9;
     let o = nightBg(t, 1) + redCrowd(t, 840, 320, 1.5) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/>` + confetti(t, 80, [RD, GD, '#fff'], 9);
     o += fireworks(l, [[200, 420, .1, GD], [860, 360, .3, RD], [540, 260, .7, '#fff']]);
-    o += player(VKR, { x: lerp(-150, hug ? 515 : 430, k), y: 1800, scale: 1.0, pose: hug ? 'reach' : 'step', step: hug ? 0 : (Math.sin(l * 20) * .5 + .5), dir: 1, ext: .15, hand: 'open', expr: 'happy', mouth: 'grin', t });
-    o += player(ABC, { x: 625, y: 1800, scale: 1.0, pose: hug ? 'reach' : 'celebrate', noBat: true, dir: -1, ext: .15, hand: 'open', expr: 'happy', mouth: hug ? 'smile' : 'grin', t });
+    const vx = lerp(-150, hug ? 455 : 420, k), bob = hug ? 0 : -Math.abs(Math.sin(l * 16)) * 26;
+    if (hug) {   // side hug: shoulder to shoulder, arms round each other
+      o += player(ABC, { x: 640, y: 1800, scale: 1.0, pose: 'reach', dir: -1, ext: .08, hand: 'open', expr: 'happy', mouth: 'smile', t });
+      o += player(VKR, { x: vx, y: 1800, scale: 1.0, pose: 'reach', dir: 1, ext: .08, hand: 'open', expr: 'happy', mouth: 'grin', t });
+    } else {     // Kohli sprints in, arms up; AB turns to him
+      o += player(ABC, { x: 640, y: 1800, scale: 1.0, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'grin', t });
+      o += `<g transform="rotate(${f(6 * (1 - k))} ${f(vx)} 1800)">` + player(VKR, { x: vx, y: 1800 + bob, scale: 1.0, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'roar', t }) + `</g>`;
+      if (k < .95) o += speedLines(t, vx - 200, 1300, '#ffffff', 10, 300);
+    }
     if (hug) o += tears(640, 1800, 1.0, t) + hearts(t, 560, 1000, 8);
     if (l > .9 && l < 1.2) o += burst(555, 1200, 300, 16, GD);
-    o = cam2(o, hug ? 555 : 400, 1300, hug ? lerp(1.0, 1.25, prog(l, .9, 2)) : 1.0);
+    o = cam2(o, hug ? 550 : 460, 1300, hug ? lerp(1.0, 1.25, prog(l, .9, 2)) : 1.0);
     return o + narr('CHAMPIONS 🏆', l, .05, 330, 96, GD);
   }
   const l = lt - 3.2;   // on stage together, the trophy up
