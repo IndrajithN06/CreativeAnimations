@@ -771,15 +771,29 @@ function sCard(t) {
   let o = roomBg(t) + boardAt(t, 40, 420, 1.25, 'card') + `<g transform="translate(0,160)">${coachSvg(t, 960, 1900, .9, lt < 2.7, lt >= 2.7 ? 'clap' : null)}</g>`;
   return cam(o, 540, lerp(1000, 960, lt / 3.5), lerp(1.12, 1.0, easeOut(prog(lt, 0, 1))));
 }
-/* ---------------- 10: END CARD ---------------- */
+/* ---------------- 10: END CARD — mission complete: the craft beams him back up to Planet 360 ---------------- */
 function sEnd(t) {
   const lt = t - T.end;
   let o = rays(540, 1100, t * .3, '#06402a', '#8a6a0c', 20) + `<circle cx="540" cy="1100" r="420" fill="${GLD}" opacity=".12" filter="url(#dof)"/>`;
-  o += aura(540, 1300, .62, t, '#1fbf6a', GLD) + player(SA, { x: 540, y: 1300, scale: .62, pose: 'rest', bat: true, expr: 'happy', mouth: 'grin', t });
-  o += slam(540, 340, 'AB DE VILLIERS 🐐', 96, GLD, lt, .05, -4);
-  o += `<g opacity="${f(prog(lt, .4, .6))}">${cap(540, 1350, 'Do you call him an', 56, '#fff')}${cap(540, 1420, 'ALIEN 👽 or MR. 360? 👇', 56, GLD)}</g>`;
-  const k = backOut(prog(lt, .9, 1.1));
-  return o + `<g transform="translate(540,500) scale(${f(k * 100) / 100})"><rect x="-230" y="-48" width="460" height="96" rx="48" fill="#e02020" stroke="#000" stroke-width="6"/><text y="17" font-family="${F}" font-weight="900" font-size="44" text-anchor="middle" fill="#fff">SUBSCRIBE</text></g>`;
+  const zip = Math.max(0, lt - 3.1), ux = 540 + Math.sin(lt * 3) * 12 + zip * zip * 4000, uy = lerp(-200, 610, easeOut(prog(lt, .05, .6))) + Math.sin(lt * 4) * 8 - zip * zip * 2500;
+  const bk = prog(lt, .55, .75) * (1 - prog(lt, 3.0, 3.2));
+  if (bk > 0) {
+    const fl = .85 + .15 * Math.sin(lt * 40);
+    o += `<path d="M${f(ux - 60)},${f(uy + 80)} L${f(ux + 60)},${f(uy + 80)} L860,1320 L220,1320 Z" fill="#c8ff9e" opacity="${f(.38 * bk * fl)}"/><path d="M${f(ux - 30)},${f(uy + 80)} L${f(ux + 30)},${f(uy + 80)} L720,1320 L360,1320 Z" fill="#fff" opacity="${f(.28 * bk * fl)}"/>`;
+    for (let i = 0; i < 6; i++) { const yy = uy + 80 + ((-lt * 700 + i * 120) % (1320 - uy - 80) + (1320 - uy - 80)) % (1320 - uy - 80), w = lerp(60, 320, (yy - uy - 80) / (1320 - uy - 80));
+      o += `<ellipse cx="540" cy="${f(yy)}" rx="${f(w)}" ry="${f(w * .12)}" fill="none" stroke="#efffd8" stroke-width="4" opacity="${f(.5 * bk)}"/>`; }
+  }
+  const up = easeInOut(prog(lt, 1.3, 3.0)), py = lerp(1300, uy + 120, up), ps = lerp(.62, .12, up);
+  if (up < .98) o += `<g opacity="${f(1 - prog(up, .85, .98))}">` + aura(540, py, ps, t, '#1fbf6a', GLD) + player(SA, { x: 540, y: py, scale: ps, pose: up > 0 ? 'celebrate' : 'rest', bat: true, expr: 'happy', mouth: 'grin', t }) + `</g>`;
+  o += ufo(ux, uy, .55, t, Math.sin(lt * 5) * 3 + zip * 60);
+  if (lt > 3.0 && lt < 3.15) o += burst(540, 680, 160, 14, '#efffd8');
+  o += slam(540, 330, 'AB DE VILLIERS 🐐', 96, GLD, lt, .05, -4);
+  const k = backOut(prog(lt, .5, .7));
+  o += `<g transform="translate(540,455) scale(${f(k * 100) / 100})"><rect x="-200" y="-40" width="400" height="80" rx="40" fill="#e02020" stroke="#000" stroke-width="6"/><text y="15" font-family="${F}" font-weight="900" font-size="38" text-anchor="middle" fill="#fff">SUBSCRIBE</text></g>`;
+  const s1 = prog(lt, .3, .5) * (1 - prog(lt, 2.1, 2.3)), s2 = prog(lt, 2.3, 2.5);
+  if (s1 > 0) o += `<g opacity="${f(s1)}">${cap(540, 1375, 'Mission complete. ✅', 54, '#fff')}${cap(540, 1445, 'Returning to Planet 360… 🛸', 50, '#7dffb0')}</g>`;
+  if (s2 > 0) o += `<g opacity="${f(s2)}" transform="translate(540,1410) scale(${f(backOut(s2) * 100) / 100}) translate(-540,-1410)">${cap(540, 1410, 'Alien 👽 or Mr. 360 🐐? 👇', 60, GLD)}</g>`;
+  return o;
 }
 function renderThumb() { renderFrame(.15); }
 

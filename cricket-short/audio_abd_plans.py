@@ -531,7 +531,8 @@ epic_drums(Tw + 2.0, Cd, .8, 2); theme(Tw + 1.9, 'brass', 0, 0, 8, .7, beat=.26)
 # 9 SCORECARD — marker on a soft bed, a ding on the circle
 add(whoosh(.4), Cd - .05, .5, 0, 'fx'); add(squeak(.7, 60), Cd + .15, .6, 0, 'fx'); add(squeak(.5, 61), Cd + .9, .6, 0, 'fx'); add(squeak(.6, 62), Cd + 1.5, .6, 0, 'fx'); add(squeak(.5, 63), Cd + 2.2, .6, 0, 'fx')
 theme(Cd + .1, 'strings', 12, 0, 6, .5, beat=.3); add(ding(), Cd + 2.7, .5, 0, 'fx'); clap_loop(Cd + 2.8, Cd + 3.4, .4)
-# 10 END
+# 10 END — the craft returns and beams him up
+add(ufo_warble(1.2), En, .6, .2, 'fx'); add(beam_hum(2.6), En + .55, .7, 0, 'fx'); add(powerup(1.7), En + 1.3, .5, 0, 'fx'); add(whoosh(.5), En + 3.0, .7, 0, 'fx')
 add(impact(1.6), En, .8, 0, 'fx'); add(taiko_ens(1.1), En, .9, 0, 'drums'); HITS.append(En); theme(En + .1, 'brass', 0, 12, 16, .7, beat=.3)
 add(choir([62, 66, 69, 74], 3.0, .3, 1.0), En + .2, .45, 0, 'music', .5); epic_drums(En + .3, 29.6, .6, 1)
 add(pop(), En + .9, .5, 0, 'fx'); add(ding(), En + .95, .35, 0, 'fx'); add(sting([62, 66, 69, 74]), En + 1.6, .7, 0, 'music', .4)
