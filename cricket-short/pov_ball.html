@@ -247,6 +247,22 @@ function drool(x, y, s, t) { const k = .6 + .4 * Math.abs(Math.sin(t * 1.5)); re
 
 
 
+/* ---------- ground: boundary rope, fielders, stumps ---------- */
+const FLD = { skin: '#c58c62', hairStyle: 'shaggy', hairColor: '#2a1e16', headW: 1, jersey: '#7a1f3d', jersey2: '#f2c230', trousers: '#4a1426', num: '', noStripes: true };
+function rope(y = 1250, k = 1) {   // the circular boundary seen from the field
+  return `<path d="M-200,${y + 70 * k} Q540,${y - 40 * k} 1280,${y + 70 * k}" stroke="#1a3a8a" stroke-width="22" fill="none"/><path d="M-200,${y + 62 * k} Q540,${y - 48 * k} 1280,${y + 62 * k}" stroke="#fff" stroke-width="9" fill="none"/>`;
+}
+function fielders(t, list) {   // [[x, feetY, scale, pose]]
+  return list.map(([x, y, sc, pose], i) => player(FLD, { x, y, scale: sc, pose: pose || 'rest', expr: 'normal', mouth: 'flat', look: x < 540 ? 1 : -1, t: t + i })).join('');
+}
+function stumpSet(x, y, h, w = 1) {   // three stumps + bails, base at (x,y), height h
+  const g = h * .16 * w;
+  let o = '';
+  [-g, 0, g].forEach(d => o += `<rect x="${f(x + d - h * .035)}" y="${f(y - h)}" width="${f(h * .07)}" height="${f(h)}" rx="${f(h * .03)}" fill="#f4ecd8" stroke="#000" stroke-width="${f(Math.max(1.5, h * .02))}"/>`);
+  return o + `<rect x="${f(x - g - h * .05)}" y="${f(y - h - h * .05)}" width="${f(2 * g + h * .1)}" height="${f(h * .05)}" rx="${f(h * .02)}" fill="#e8c88a" stroke="#000" stroke-width="${f(Math.max(1, h * .015))}"/>`;
+}
+const FIELD_SPOTS = [[90, 1330, .1], [270, 1275, .075], [430, 1255, .06], [700, 1258, .065], [850, 1280, .08], [1000, 1335, .1]];
+
 /* ---------- POV kit ---------- */
 function ballFace(x, y, r, t, scared = 1) {
   return ball(x, y, r, 0) + `<g transform="translate(${f(x)},${f(y)})"><ellipse cx="${f(-r * .35)}" cy="${f(-r * .1)}" rx="${f(r * .26)}" ry="${f(r * .34)}" fill="#fff" stroke="#000" stroke-width="${f(r * .06)}"/><ellipse cx="${f(r * .35)}" cy="${f(-r * .1)}" rx="${f(r * .26)}" ry="${f(r * .34)}" fill="#fff" stroke="#000" stroke-width="${f(r * .06)}"/>
@@ -327,6 +343,8 @@ function topDownGround(t, h, rot) {   // the stadium seen from above while we fl
   for (let i = 0; i < 380; i++) { const a = r() * Math.PI * 2, d = 1050 + r() * 420; o += `<circle cx="${f(Math.cos(a) * d)}" cy="${f(Math.sin(a) * d)}" r="${f(14 + r() * 10)}" fill="${['#ff9933', '#fff', '#1a56c4', '#ffd21f', '#138808', '#e0b090'][i % 6]}"/>`; }
   o += `<ellipse rx="1000" ry="1000" fill="url(#grass)" stroke="#fff" stroke-width="16"/><ellipse rx="560" ry="560" fill="none" stroke="#fff" stroke-width="8" opacity=".5"/>`;
   o += `<rect x="-60" y="-240" width="120" height="480" fill="#d8c48a"/>`;
+  [[-500, -500], [600, -300], [-700, 200], [400, 600], [-200, 750], [800, 400], [0, -800], [-850, -250], [300, -650]].forEach(([x, y]) => o += `<circle cx="${x}" cy="${y}" r="26" fill="#7a1f3d" stroke="#fff" stroke-width="6"/>`);
+  o += `<circle cx="0" cy="-260" r="24" fill="#7a1f3d" stroke="#fff" stroke-width="6"/><circle cx="0" cy="260" r="24" fill="#1a56c4" stroke="#fff" stroke-width="6"/>`;
   [[-1100, -1100], [1100, -1100], [-1100, 1100], [1100, 1100]].forEach(([x, y]) => o += `<rect x="${x - 40}" y="${y - 40}" width="80" height="80" fill="#fff6c8"/><circle cx="${x}" cy="${y}" r="160" fill="#fff6c8" opacity=".25"/>`);
   return o + `</g>`;
 }
@@ -344,10 +362,13 @@ function sGrip(t) {
 function sRun(t) {
   const lt = t - T.run, bob = Math.abs(Math.sin(lt * 7)) * 40, sway = Math.sin(lt * 3.5) * 3;
   let o = stadium(t, 0);
-  o += `<path d="M470,1180 L610,1180 L900,1920 L180,1920 Z" fill="#d8c48a"/>`;
-  [500, 540, 580].forEach(x => o += `<rect x="${x - 4}" y="1110" width="8" height="70" fill="#f4ecd8" stroke="#000" stroke-width="2"/>`);
+  o += rope(1230) + fielders(t, FIELD_SPOTS);
+  o += `<path d="M470,1180 L610,1180 L900,1920 L180,1920 Z" fill="#d8c48a"/><path d="M455,1192 L625,1192" stroke="#fff" stroke-width="4"/>`;
+  o += stumpSet(540, 1182, 64);
   o += batRig(VK_BAT, { view: 'bowler', x: 540, y: 1185, scale: lerp(.16, .22, lt / 2), keys: KF.kohliDrive, u: 0, expr: 'angry', mouth: 'tight', t });
   o += speedLines(t, 540, 1150, '#ffffff', 26, 520);
+  { const nk = easeIn(prog(lt, 1.2, 2.0));   // the bowler's-end stumps and crease rushing past
+    if (nk > 0) o += `<path d="M${f(lerp(380, -400, nk))},${f(lerp(1600, 1980, nk))} L${f(lerp(700, 1500, nk))},${f(lerp(1600, 1980, nk))}" stroke="#fff" stroke-width="${f(lerp(8, 30, nk))}"/>` + stumpSet(lerp(330, -120, nk), lerp(1600, 2000, nk), lerp(260, 900, nk)); }
   o += grip(lerp(1, .55, prog(lt, 0, 2)), t);
   o = `<g transform="translate(0,${f(bob - 20)}) rotate(${f(sway)} 540 960)">${cam(o, 540, 1150, lerp(1.0, 1.25, prog(lt, 0, 2)))}</g>`;
   return o + thought(lt < 1.1 ? 'Wait... beard... 18...' : 'is that...?!', lt, .25);
@@ -358,6 +379,8 @@ function sRel(t) {
   let o = stadium(t, 0);
   o += `<path d="M${f(540 - 150 * (1 + k * 4))},1180 L${f(540 + 150 * (1 + k * 4))},1180 L1300,1920 L-220,1920 Z" fill="#d8c48a"/>`;
   const y = 860 + 738 * sc * .78;
+  o += rope(1230 + k * 60) + fielders(t, FIELD_SPOTS.map(([x, fy, fs]) => [540 + (x - 540) * (1 + k * 1.5), fy + k * 80, fs * (1 + k)]));
+  o += stumpSet(540 + 30 * sc, y - 70 * sc, 340 * sc, .9);
   if (pw > 0) o += aura(540, y, sc, t, '#ff3b1f', '#ffd21f');
   o += batRig(VK_BAT, { view: 'bowler', x: 540, y, scale: sc, keys: KF.kohliDrive, u: lerp(0, .28, prog(lt, .6, 1.6)), expr: 'angry', mouth: 'tight', t });
   o += glowEyes(VK, 540 - 8 * sc, y + 40 * sc, sc, pw, t, '#ffd21f');
@@ -370,7 +393,11 @@ function sRel(t) {
 /* ---------------- 3: slow motion — the side-on cover drive ---------------- */
 const DRV = { ox: 400, oy: 1600, sc: 1.1 };
 function driveFrame(t, u, bx, by, br, scared) {
-  let o = stadium(t, 0);
+  let o = stadium(t, 0) + rope(1235) + fielders(t, [[120, 1300, .09], [330, 1262, .065], [700, 1262, .065], [930, 1300, .09]]);
+  o += `<path d="M-200,${DRV.oy - 40} L1300,${DRV.oy - 40} L1300,${DRV.oy + 60} L-200,${DRV.oy + 60} Z" fill="#d8c48a"/>`;
+  o += `<path d="M${DRV.ox + 150},${DRV.oy - 40} L${DRV.ox + 130},${DRV.oy + 60}" stroke="#fff" stroke-width="7"/>`;   // popping crease
+  o += stumpSet(DRV.ox - 210, DRV.oy - 5, 330 * DRV.sc / 1.1, .35);                                                   // stumps behind Kohli
+  o += stumpSet(1010, DRV.oy - 30, 150, .35) + player(FLD, { x: 940, y: DRV.oy - 25, scale: .42, pose: 'bowl', expr: 'scared', mouth: 'o', look: -1, t });   // the bowler, follow-through
   o += aura(DRV.ox + 40, DRV.oy, DRV.sc * .9, t, '#ff3b1f', '#ffd21f');
   o += batRig(VK_BAT, { view: 'point', x: DRV.ox, y: DRV.oy, scale: DRV.sc, keys: KF.kohliDrive, u, expr: 'angry', mouth: 'tight', t });
   if (bx !== null) o += ballFace(bx, by, br, t, scared);
@@ -441,6 +468,8 @@ function sKid(t) {
   let o = stadium(t, 1) + confetti(t, 50, ['#ff9933', '#fff', '#138808', '#ffd21f'], 4);
   // far away on the field: a tiny Kohli pointing up at the stands
   const KX = 760, KY = 1230;
+  o += rope(1235, .6) + fielders(t, [[130, 1275, .05], [330, 1252, .04], [980, 1270, .05]]);
+  o += `<rect x="${KX - 90}" y="${KY - 8}" width="180" height="16" fill="#d8c48a"/>` + stumpSet(KX - 80, KY + 2, 26, .5) + stumpSet(KX + 85, KY - 2, 22, .5);
   o += `<ellipse cx="${KX}" cy="${KY}" rx="90" ry="22" fill="#fff6c8" opacity=".35"/>`;
   o += player(VK_BAT, { x: KX, y: KY, scale: .12, pose: 'reach', dir: -1, ext: 1, hand: 'point', expr: 'happy', mouth: 'smile', t });
   // the near stands: railing, seat rows, fans all around the kid
