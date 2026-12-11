@@ -1202,10 +1202,23 @@ function player(p, s) {
     o += `<path d="${hp_}" fill="${sk}" ${OL}/><path d="${hp_}" fill="url(#hFadeBack)"/>`;
     o += `<path d="M-62,-618 Q0,-596 62,-618" fill="none" stroke="#2a2018" stroke-width="3" opacity=".45"/>`;      // nape line-up
     o += `<path d="M-84,-700 Q-70,-660 -50,-640 M84,-700 Q70,-660 50,-640" fill="none" stroke="${dk}" stroke-width="4" opacity=".35"/>`;
+    // textured fade: short dark stubble dots thinning out towards the nape
+    const rr = rng(41);
+    for (let i = 0; i < 260; i++) { const x = (rr() * 2 - 1) * 96 * w, y = -820 + rr() * 200, edge = Math.abs(x) / (96 * w);
+      if (y > -640 - 30 * (1 - edge) || rr() > 1 - (y + 820) / 230) continue;
+      o += `<path d="M${f(x)},${f(y)} l${f((rr() - .5) * 4)},-7" stroke="#141010" stroke-width="2.4" stroke-linecap="round" opacity="${f(.35 + .4 * (1 - (y + 820) / 200))}"/>`; }
+    o += `<path d="M${f(-96 * w)},-770 Q${f(-60 * w)},-786 0,-788 Q${f(60 * w)},-786 ${f(96 * w)},-770" fill="none" stroke="#1a1412" stroke-width="10" opacity=".55" stroke-linecap="round"/>`;   // fade line
+    // bleached textured crop: the same spiky tufts as the front, seen from behind, with dark roots at the base
     const tc = p.topColor || '#ddd';
-    o += `<path d="M-98,-800 Q-108,-900 -40,-922 Q-20,-940 0,-926 Q20,-942 42,-922 Q108,-900 98,-800 Q60,-828 0,-832 Q-60,-828 -98,-800 Z" fill="${tc}" ${OL}/>`;
-    o += `<path d="M-70,-860 Q-30,-890 20,-886 M-50,-832 Q0,-858 60,-846 M-80,-820 Q-60,-846 -30,-856 M30,-900 Q60,-890 84,-860" fill="none" stroke="#9c968c" stroke-width="5" stroke-linecap="round"/>`;
-    o += `<path d="M-50,-900 Q0,-920 50,-906" fill="none" stroke="#fff" stroke-width="7" opacity=".5" stroke-linecap="round"/>`;
+    let top = 'M-96,-800 Q-100,-836 -92,-858';
+    [[-78, -890, -98, -884], [-60, -902, -68, -916], [-40, -914, -50, -932], [-18, -922, -26, -942], [4, -924, -4, -946], [26, -920, 20, -944], [48, -912, 46, -936], [66, -900, 70, -922], [82, -882, 90, -900], [94, -852, 102, -868]]
+      .forEach(([x, y, qx, qy]) => top += ` Q${qx},${qy} ${x},${y}`);
+    top += ' Q100,-826 96,-800 L84,-790 L76,-806 L62,-792 L50,-808 L34,-794 L18,-810 L0,-796 L-18,-810 L-34,-794 L-50,-808 L-62,-792 L-76,-806 L-84,-790 Z';
+    o += `<path d="${top}" transform="translate(0,10)" fill="#2a2018" ${OL}/>`;                                // dark roots peeking under the crop
+    o += `<path d="${top}" fill="${tc}" ${OL}/>`;
+    o += `<path d="M-74,-880 Q-50,-904 -20,-900 M-30,-906 Q4,-924 36,-906 M20,-880 Q52,-892 76,-872 M-84,-846 Q-60,-870 -30,-866 M-12,-862 Q20,-880 52,-860 M40,-840 Q66,-852 86,-834 M-66,-820 Q-40,-836 -14,-828 M8,-826 Q34,-842 60,-826" fill="none" stroke="#9c968c" stroke-width="4.5" stroke-linecap="round"/>`;
+    o += `<path d="M-52,-898 Q-10,-922 34,-908" fill="none" stroke="#fff" stroke-width="7" opacity=".55" stroke-linecap="round"/>`;
+    o += `<path d="M-60,-830 Q0,-848 60,-830" fill="none" stroke="#6e685e" stroke-width="5" opacity=".5" stroke-linecap="round"/>`;
   } else
   if (s.back) o += `<ellipse cx="${f(-102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><ellipse cx="${f(102 * w)}" cy="-716" rx="18" ry="30" fill="${skin}" ${OL}/><path d="${headPath(w, 0)}" fill="${p.backHair || p.hairColor}" ${OL}/><path d="M-60,-880 Q0,-900 60,-880" fill="none" stroke="#ffffff30" stroke-width="8" stroke-linecap="round"/>`;
   else if (p.hardik) o += `<g transform="translate(0,-590) scale(1.04,.95) translate(0,590)">${kohliHead(p, s, skin) + headGlow(s, 38, -741)}</g>`;
