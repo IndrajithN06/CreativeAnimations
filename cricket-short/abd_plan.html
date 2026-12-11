@@ -670,7 +670,7 @@ function sHook(t) {
 function sRoom(t) {
   const lt = t - T.room;
   let o = roomShot(t, lerp(1.0, 1.08, prog(lt, 0, 1.6)), 540, 1100, false, { mood: 'scared' });
-  return o + narr('18 Jan 2015 · Johannesburg', lt, .1, 300, 50, '#cfe0ff') + narr('They had a plan. 📝', lt, .5, 390, 60);
+  return o + narr('18 Jan 2015 · Johannesburg', lt, .1, 300, 50, '#cfe0ff') + narr('One team. 26 plans. 📝', lt, .5, 390, 60);
 }
 /* ---------------- 3–5: PLAN A / B / C ---------------- */
 function planScene(t, P) {
@@ -793,8 +793,15 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
 const PLAN = [[T.hook, sHook], [T.room, sRoom], [T.planA, t => planScene(t, PLANS[0])], [T.planB, t => planScene(t, PLANS[1])], [T.planC, t => planScene(t, PLANS[2])],
   [T.flip, sFlip], [T.build, sBuild], [T.twist, sTwist], [T.card, sCard], [T.end, sEnd]];
 const WHIPS = [...PLANS.map(P => P.at + .7), T.flip + 1.6, T.build + 1.6, T.twist + 1.8, T.end];
-function overlay(t) {
+const VO_SUBS = [[0.1, 2.25, 'In a world… where no plan works…'], [8.15, 9.6, 'Zero answers.'], [11.1, 12.4, 'Pure… panic.']];
+function voSub(t) {   // trailer-style narration subtitle
   let o = '';
+  VO_SUBS.forEach(([a, b, s]) => { if (t < a || t > b) return; const al = Math.min(1, (t - a) / .15, (b - t) / .15);
+    o += `<g opacity="${f(al)}"><text x="540" y="1405" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="56" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="9" paint-order="stroke" letter-spacing="2">${s}</text></g>`; });
+  return o;
+}
+function overlay(t) {
+  let o = voSub(t);
   [T.room, ...PLANS.map(P => P.at), ...PLANS.map(P => P.at + 1.9), T.flip, T.build, T.twist, T.card].forEach(c => o += flash(t, c, .06));
   if (t > DURATION - .4) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .4, DURATION) * 100) / 100}"/>`;
   o += `<text x="40" y="1470" font-family="Inter" font-weight="700" font-size="26" text-anchor="start" fill="#fff" opacity=".75" stroke="#000" stroke-width="4" paint-order="stroke">Fan Animation</text>`;
