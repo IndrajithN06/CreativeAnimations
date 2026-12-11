@@ -177,7 +177,8 @@ function rohitProfileHead(p, s, skin) {
 function headOnly(p, s, skin) {
   let o = '';
   if (p.locs) o += gayleLocs(p, s);
-  if (p.kohli) o += kohliHead(p, s, skin) + headGlow(s, 38, -741);
+  if (p.shreyas) o += shreyasHead(p, s, skin);
+  else if (p.kohli) o += kohliHead(p, s, skin) + headGlow(s, 38, -741);
   else if (p.sachin) o += sachinHead(p, s, skin);
   else if (p.abd) o += abdHead(p, s, skin);
   else if (p.gayle) o += gayleHead(p, s, skin);
