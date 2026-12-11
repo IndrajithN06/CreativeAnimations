@@ -790,9 +790,8 @@ function sEnd(t) {
   o += slam(540, 330, 'AB DE VILLIERS 🐐', 96, GLD, lt, .05, -4);
   const k = backOut(prog(lt, .5, .7));
   o += `<g transform="translate(540,455) scale(${f(k * 100) / 100})"><rect x="-200" y="-40" width="400" height="80" rx="40" fill="#e02020" stroke="#000" stroke-width="6"/><text y="15" font-family="${F}" font-weight="900" font-size="38" text-anchor="middle" fill="#fff">SUBSCRIBE</text></g>`;
-  const s1 = prog(lt, .3, .5) * (1 - prog(lt, 2.1, 2.3)), s2 = prog(lt, 2.3, 2.5);
+  const s1 = prog(lt, .3, .5);
   if (s1 > 0) o += `<g opacity="${f(s1)}">${cap(540, 1375, 'Mission complete. ✅', 54, '#fff')}${cap(540, 1445, 'Returning to Planet 360… 🛸', 50, '#7dffb0')}</g>`;
-  if (s2 > 0) o += `<g opacity="${f(s2)}" transform="translate(540,1410) scale(${f(backOut(s2) * 100) / 100}) translate(-540,-1410)">${cap(540, 1410, 'Alien 👽 or Mr. 360 🐐? 👇', 60, GLD)}</g>`;
   return o;
 }
 function renderThumb() { renderFrame(.15); }
