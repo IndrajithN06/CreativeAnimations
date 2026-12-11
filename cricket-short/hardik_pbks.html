@@ -443,7 +443,7 @@ function redCrowd(t, y0 = 760, h = 460, cheer = 1) {
   for (let i = 0; i < 260; i++) { const x = r() * 1080, y = y0 + 20 + r() * (h - 30), up = cheer * Math.abs(Math.sin(t * 7 + i)) * 10;
     o += `<circle cx="${f(x)}" cy="${f(y - up)}" r="9" fill="${['#ff3b3b', '#d71920', '#ffd21f', '#fff', '#ff7a5a'][i % 5]}" opacity=".8"/>`; }
   for (let i = 0; i < 7; i++) { const x = 70 + i * 150, y = y0 + 60 + (i % 2) * 120, w = Math.sin(t * 5 + i) * 18;
-    o += `<path d="M${x},${y + 90} L${x},${y - 40}" stroke="#ddd" stroke-width="5"/><path d="M${x},${y - 40} Q${x + 40},${y - 40 + w} ${x + 80},${y - 30} L${x + 80},${y + 10} Q${x + 40},${y + w} ${x},${y} Z" fill="${i % 2 ? '#d71920' : '#ffd21f'}" stroke="#000" stroke-width="3"/>`; }
+    o += `<path d="M${x},${y + 90} L${x},${y - 40}" stroke="#ddd" stroke-width="5"/><path d="M${x},${y - 40} Q${x + 40},${y - 40 + w} ${x + 80},${y - 30} L${x + 80},${y + 10} Q${x + 40},${y + w} ${x},${y} Z" fill="${i % 2 ? '#d71920' : '#b5121b'}" stroke="#000" stroke-width="3"/>`; }
   return o;
 }
 function towers(t, on) {   // four light towers; on = number lit (0..4, fractional fades)
