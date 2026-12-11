@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ABD Look</title><style>html,body{margin:0;background:#f2efe6}</style></head><body>
+<svg id="s" width="1400" height="1000" viewBox="0 0 1400 1000"></svg>
+<script src="lib.js"></script><script src="batrig.js"></script>
+<script>
+FX.shade = FX.rim = true;
+const SA = { ...ABD, jersey: '#0b7a4b', jersey2: '#ffb612', trousers: '#0b5a38', helmet: '#0b5a38' };
+const SAH = { ...SA, helmet: null };
+const WIB = { skin: '#6b4226', hairStyle: 'undercut', hairColor: '#1a1210', jersey: '#7a1f3d', jersey2: '#f2c94c', trousers: '#5a1630', num: '', headW: 1.0, chin: 8, beard: 'stubble', noStripes: true };
+let o = '';
+o += player(SAH, { x: 230, y: 900, scale: .95, pose: 'rest', bat: true, expr: 'happy', mouth: 'smile', t: 0 }) + `<text x="230" y="975" font-family="Inter" font-weight="900" font-size="28" text-anchor="middle" fill="#222">ABD · #17 (no helmet)</text>`;
+o += player(SA, { x: 700, y: 900, scale: .95, pose: 'rest', bat: true, expr: 'angry', mouth: 'tight', t: 0 }) + `<text x="700" y="975" font-family="Inter" font-weight="900" font-size="28" text-anchor="middle" fill="#222">ABD · BATTING</text>`;
+o += player(WIB, { x: 1160, y: 900, scale: .95, pose: 'rest', expr: 'scared', mouth: 'o', t: 0 }) + `<text x="1160" y="975" font-family="Inter" font-weight="900" font-size="28" text-anchor="middle" fill="#222">BOWLER (generic)</text>`;
+document.getElementById('s').innerHTML = '<defs>' + fxDefs() + GOLD_DEFS + '</defs>' + o;
+</script></body></html>
