@@ -776,8 +776,8 @@ function sEnd(t) {
   const lt = t - T.end;
   let o = rays(540, 1100, t * .3, '#06402a', '#8a6a0c', 20) + `<circle cx="540" cy="1100" r="420" fill="${GLD}" opacity=".12" filter="url(#dof)"/>`;
   o += aura(540, 1300, .62, t, '#1fbf6a', GLD) + player(SA, { x: 540, y: 1300, scale: .62, pose: 'rest', bat: true, expr: 'happy', mouth: 'grin', t });
-  o += slam(540, 340, 'MR. 360 🐐', 120, GLD, lt, .05, -4);
-  o += `<g opacity="${f(prog(lt, .4, .6))}">${cap(540, 1390, "What's YOUR plan", 58, '#fff')}${cap(540, 1460, 'to stop him? 👇', 58, GLD)}</g>`;
+  o += slam(540, 340, 'AB DE VILLIERS 🐐', 96, GLD, lt, .05, -4);
+  o += `<g opacity="${f(prog(lt, .4, .6))}">${cap(540, 1350, 'Do you call him an', 56, '#fff')}${cap(540, 1420, 'ALIEN 👽 or MR. 360? 👇', 56, GLD)}</g>`;
   const k = backOut(prog(lt, .9, 1.1));
   return o + `<g transform="translate(540,500) scale(${f(k * 100) / 100})"><rect x="-230" y="-48" width="460" height="96" rx="48" fill="#e02020" stroke="#000" stroke-width="6"/><text y="17" font-family="${F}" font-weight="900" font-size="44" text-anchor="middle" fill="#fff">SUBSCRIBE</text></g>`;
 }
