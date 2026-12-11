@@ -4,7 +4,7 @@ on the catch, a soft sting on "...worth it".  Usage: python3 audio_pov_ball.py o
 import sys, wave
 import numpy as np
 
-SR, DUR = 44100, 33.0
+SR, DUR = 44100, 35.0
 N = int(SR * DUR)
 rng = np.random.default_rng(1919)
 BUS = {k: np.zeros((N, 2)) for k in ('drums', 'music', 'pads', 'fx')}
@@ -336,7 +336,7 @@ def peel():
 
 D_, G_, A7, Bm = [50, 54, 57], [43, 47, 50], [45, 49, 52, 55], [47, 50, 54]
 ROOTS.update({id(D_): 38, id(G_): 31, id(A7): 33, id(Bm): 35})
-Op, Rw, Y22, Y24, WC, Ca, Sw, Ar, Bu, Au, Ti, En = 0, 2, 3, 6, 8.5, 10, 13, 16, 19, 23.5, 28.5, 30.5
+Op, Rw, Y22, Y24, WC, Ca, Sw, Ar, Sh, Bu, Au, Ti, En = 0, 2, 3, 6, 8.5, 10, 13, 16, 19, 21, 25.5, 30.5, 32.5
 CRACK = Au + 2.0 + .9 + .08          # bat on ball after the hit-stop
 def tape_rewind(d=1.0):   # tape whizzing backwards: chirpy high sweep + hiss
     t = tv(d); f = 900 + 1800 * (t / d) + 300 * np.sin(2 * np.pi * 23 * t)
@@ -367,13 +367,13 @@ def flap(n=6):
     out = np.zeros(int(n * .09 * SR) + 4000)
     for k in range(n): x = lp(noise(.06), 900) * env(.06, .005, .03); i = int(k * .09 * SR); out[i:i + len(x)] += x
     return out
-IK = [(0, 1.0), (Rw, .3), (Y22, .85), (Y24, .35), (WC, .8), (Ca, .15), (Sw, .5), (Ar, .3), (Bu, .55), (Au - .1, .8), (Au, 1.0), (Ti, 1.0), (En, .9), (33, .8)]
+IK = [(0, 1.0), (Rw, .3), (Y22, .85), (Y24, .35), (WC, .8), (Ca, .15), (Sw, .5), (Ar, .3), (Sh, .45), (Sh + 1.1, .75), (Bu, .55), (Au - .1, .8), (Au, 1.0), (Ti, 1.0), (En, .9), (35, .8)]
 def I(t): return float(np.interp(t, [p for p, _ in IK], [v for _, v in IK]))
 CH = [(0, Dm), (1, Bb), (Rw, A_), (Y22, D_), (Y22 + 1.5, G_), (Y24, Dm), (Y24 + 1.25, Gm), (WC, D_), (WC + .75, G_),
-      (Ca, Dm), (Ca + 1.5, Bb), (Sw, Gm), (Sw + 1.5, A_), (Ar, Dm), (Ar + 1.5, Bb), (Bu, Gm), (Bu + 2.3, A_),
+      (Ca, Dm), (Ca + 1.5, Bb), (Sw, Gm), (Sw + 1.5, A_), (Ar, Dm), (Ar + 1.5, Bb), (Sh, F_), (Sh + 1.1, D_), (Bu, Gm), (Bu + 2.3, A_),
       (Au, Dm), (Au + 1.0, Bb), (Au + 2.0, C_), (Au + 3.0, Dm), (Au + 4.0, A_), (Ti, D_), (Ti + 1.0, G_), (En, D_), (En + 1.2, G_), (En + 2.0, D_)]
 for k, (at, ch) in enumerate(CH):
-    nxt = CH[k + 1][0] if k + 1 < len(CH) else 33.4
+    nxt = CH[k + 1][0] if k + 1 < len(CH) else 35.4
     d = nxt - at
     pad(ch[:3], at, d + .8, .3 + .6 * I(at), 1200 + 3600 * I(at))
     if not (Ca <= at < Sw): lowend(ch, at, d + .04, .3 + .6 * I(at))
@@ -423,6 +423,10 @@ add(ui_bell(88), Sw + 2.4, .45, .3, 'fx'); add(ui_bell(93), Sw + 2.5, .4, -.3, '
 add(whoosh(.5), Ar - .1, .6, 0, 'fx'); add(footsteps(3.0, 2.4), Ar + .1, .7, 0, 'fx', .4); add(wind(3.0, .5), Ar, .4, 0, 'fx')
 for k in range(3): add(heartbeat(.8), Ar + .5 + k * 1.0, .55, 0, 'drums')
 theme(Ar + .2, 'cello', -12, 0, 6, .5, beat=.36)
+# 8b HANDSHAKE — footsteps in, the clasp lands like a hit, warm choir
+add(whoosh(.5), Sh - .1, .6, 0, 'fx'); add(footsteps(.9, 3.5), Sh, .6, -.3, 'fx'); add(riser(1.1, .8), Sh, .45, 0, 'fx')
+add(slap(), Sh + 1.1, 1.2, 0, 'fx'); add(impact(1.6), Sh + 1.1, .8, 0, 'fx'); add(taiko_ens(1.2), Sh + 1.1, .9, 0, 'drums'); HITS.append(Sh + 1.1)
+add(choir([62, 66, 69, 74], 1.2, .05, .6), Sh + 1.12, .6, 0, 'music', .5); add(sting([62, 66, 69, 74]), Sh + 1.15, .7, 0, 'music', .4); add(crowd(1.0, .1), Sh + 1.15, .35, 0, 'fx', .5)
 # 9 BUILD-UP — accelerating heartbeat, riser, hits on every cut, lights clank on
 rt, gap = Bu, .7
 while rt < Au - .1:

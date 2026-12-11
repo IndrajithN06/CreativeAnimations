@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Shreyas Look</title><style>html,body{margin:0;background:#f2efe6}</style></head><body>
+<svg id="s" width="1400" height="1000" viewBox="0 0 1400 1000"></svg>
+<script src="lib.js"></script><script src="batrig.js"></script>
+<script>
+FX.shade = FX.rim = true;
+const PB = { ...HARDIK, name: 'PANDYA', jersey: '#d71920', jersey2: '#d9d9de', trousers: '#9e1016', noStripes: true };
+let o = '';
+o += player(SHREYAS, { x: 260, y: 900, scale: .95, pose: 'rest', bat: true, expr: 'happy', mouth: 'smile', t: 0 }) + `<text x="260" y="975" font-family="Inter" font-weight="900" font-size="30" text-anchor="middle" fill="#222">SHREYAS (CAPTAIN)</text>`;
+o += player(SHREYAS, { x: 760, y: 900, scale: .95, pose: 'reach', dir: 1, ext: .4, hand: 'open', expr: 'happy', mouth: 'grin', t: 0 });
+o += player(PB, { x: 760 + 388 * .95, y: 900, scale: .95, pose: 'reach', dir: -1, ext: .4, hand: 'open', expr: 'normal', mouth: 'smile', t: 0 });
+o += `<text x="944" y="975" font-family="Inter" font-weight="900" font-size="30" text-anchor="middle" fill="#222">THE HANDSHAKE</text>`;
+document.getElementById('s').innerHTML = '<defs>' + fxDefs() + GOLD_DEFS + '</defs>' + o;
+</script></body></html>
