@@ -453,3 +453,22 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
 - **Facts:** 18 Jan 2015, Johannesburg, vs West Indies; 50 off 16 balls and 100 off 31 (both ODI records); 149 off 44 with 16 sixes. Shot directions are representative.
 - A continuous whiteboard state (`boardSvg`) keeps every cut consistent, and the HUD shows a 360° compass and a ball counter.
 - **Narration:** off in the final cut (music and SFX only). `NARRATION=1` adds a Gen-Z deadpan voice (12 lines with subtitles) using an original voice from the open Kokoro TTS model, so no real person is imitated. The script is `vo_abd_plans.py`. The build adds a light EQ and a small room and ducks the music under it. Set `KOKORO_DIR` to the folder with `kokoro-v1.0.onnx` and `voices-v1.0.bin` (from the kokoro-onnx GitHub release); `pip install kokoro-onnx soundfile`. Use `SKIP_RENDER=1` to re-mix audio only.
+
+## 17 — ABD × Bengaluru (33 s, music only)
+`./build_abd17.sh` (scene `abd17.html`, score `audio_abd17.py`) makes two files:
+- `out/abd17_short.mp4`: the full emotional score, plus crowd and sound effects.
+- `out/abd17_short_nomusic.mp4`: only crowd, rain and impacts, kept quieter, for adding a song in the Shorts editor. `NOMUSIC=1` makes the score script write this bed.
+
+The story is told through the #17 shirt:
+- the trophy-night hook
+- 2011, a new home
+- the 360° montage
+- 2016, the 229 stand with Kohli
+- the 2016 final, lost by 8 runs
+- the grey years, 2017–2021
+- Nov 2021, the goodbye
+- 26 Mar 2023, the Hall of Fame and #17 retired
+- 3 Jun 2025, the hug and the trophy
+- "Once RCB. Always RCB."
+
+Kits are generic with no logos, and real players never speak.
