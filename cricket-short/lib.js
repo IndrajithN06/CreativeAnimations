@@ -336,73 +336,78 @@ function sirajHead(p, s, skin) {
   return o;
 }
 
-/* ---------- Shreyas Iyer: his own head ----------
-   broad face with full cheeks, rounded jaw and chin; dense, neatly trimmed full beard joined to the moustache
-   with a clean mid-cheek line; calm, slightly hooded eyes under thick gently arched brows; straight nose;
-   black pompadour swept up and back over short faded sides. */
+/* ---------- Shreyas Iyer: his own head (matched to reference photos) ----------
+   lean, longish face with high cheekbones and a tapering jaw; dense black beard with a clean angled cheek line,
+   extending a little below the chin in a soft V, full moustache; deep-set almond eyes under thick, low, nearly
+   straight brows; straight nose; wide bright grin; short textured crop over a high skin fade with angular
+   temple corners; diamond studs in both ears. */
 function shreyasEye(ex, side, lk, squint, iy) {
-  const w = 25, top = -744 - 20 * (1 - squint), bot = -744 + 13 * (1 - squint * .6);
-  const shape = `M${ex - w},-743 Q${ex - 3 * side},${f(top)} ${ex + w},-742 Q${ex + 2 * side},${f(bot)} ${ex - w},-743 Z`;
+  const w = 24, top = -743 - 17 * (1 - squint), bot = -743 + 11 * (1 - squint * .6);
+  const shape = `M${ex - w},-742 Q${ex - 2 * side},${f(top)} ${ex + w},-743 Q${ex + 2 * side},${f(bot)} ${ex - w},-742 Z`;
   const id = `shE${side > 0 ? 'r' : 'l'}${Math.round(squint * 10)}`;
-  let o = `<path d="${shape}" fill="#fbf7f2" stroke="${INK}" stroke-width="3"/><clipPath id="${id}"><path d="${shape}"/></clipPath>`;
-  o += `<g clip-path="url(#${id})"><circle cx="${f(ex + lk)}" cy="${iy}" r="12" fill="#2e1a10"/><circle cx="${f(ex + lk)}" cy="${iy}" r="6" fill="#0a0503"/>
-    <circle cx="${f(ex + lk + 4)}" cy="${iy - 4}" r="3.3" fill="#fff"/><rect x="${ex - w}" y="${f(top - 4)}" width="${2 * w}" height="9" fill="${INK}" opacity=".18"/></g>`;
-  o += `<path d="M${ex - w - 1},-742 Q${ex - 3 * side},${f(top - 2)} ${ex + w + 1},-741" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;   // heavy upper lid
-  o += `<path d="M${ex - w + 4},${f(top - 7)} Q${ex},${f(top - 12)} ${ex + w - 2},${f(top - 5)}" fill="none" stroke="#8a5a3a" stroke-width="2.5" opacity=".6"/>`;   // hooded crease
+  let o = `<ellipse cx="${ex}" cy="-750" rx="32" ry="16" fill="#5a3020" opacity=".22"/>`;   // deep-set socket shadow
+  o += `<path d="${shape}" fill="#fbf7f2" stroke="${INK}" stroke-width="3"/><clipPath id="${id}"><path d="${shape}"/></clipPath>`;
+  o += `<g clip-path="url(#${id})"><circle cx="${f(ex + lk)}" cy="${iy}" r="11.5" fill="#2a160c"/><circle cx="${f(ex + lk)}" cy="${iy}" r="5.8" fill="#080403"/>
+    <circle cx="${f(ex + lk + 4)}" cy="${iy - 4}" r="3.2" fill="#fff"/><rect x="${ex - w}" y="${f(top - 4)}" width="${2 * w}" height="8" fill="${INK}" opacity=".2"/></g>`;
+  o += `<path d="M${ex - w - 1},-741 Q${ex - 2 * side},${f(top - 2)} ${ex + w + 1},-742" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  o += `<path d="M${ex - 16},${f(bot + 5)} Q${ex},${f(bot + 9)} ${ex + 16},${f(bot + 5)}" fill="none" stroke="#5a3422" stroke-width="2.4" opacity=".5"/>`;
   return o;
 }
-function shreyasBrow(ex, side, yi, yo, arch = 6) {   // thick, gently arched, tapering at the tail
-  const xi = ex - side * 32, xo = ex + side * 32, xm = ex + side * 2;
-  return `<path d="M${f(xi)},${f(yi - 8)} Q${f(xm)},${f((yi + yo) / 2 - 8 - arch)} ${f(xo)},${f(yo - 2)} Q${f(xm)},${f((yi + yo) / 2 + 1 - arch)} ${f(xi)},${f(yi + 7)} Z" fill="#0e0a08" stroke="#0e0a08" stroke-width="2" stroke-linejoin="round"/>`;
+function shreyasBrow(ex, side, yi, yo) {   // thick, low, nearly straight, slight taper
+  const xi = ex - side * 32, xo = ex + side * 32;
+  return `<path d="M${f(xi)},${f(yi - 8)} Q${f(ex)},${f((yi + yo) / 2 - 11)} ${f(xo)},${f(yo - 3)} L${f(xo - side * 2)},${f(yo + 3)} Q${f(ex)},${f((yi + yo) / 2 - 1)} ${f(xi)},${f(yi + 7)} Z" fill="#0c0806" stroke="#0c0806" stroke-width="2" stroke-linejoin="round"/>`;
 }
 function shreyasHead(p, s, skin) {
   const open = s.mouth === 'roar' ? (s.open == null ? 1 : s.open) : 0, ch = open * 60;
   const hc = p.hairColor, e = s.expr || 'normal';
-  const shade = mixHex(skin, '#3a1a10', .35), lk = clamp(s.look || 0, -1, 1) * 7;
-  let o = `<ellipse cx="0" cy="${-582 + ch}" rx="62" ry="24" fill="#2a120a" opacity=".3"/>`;
-  o += `<path d="M-92,-752 Q-122,-756 -120,-718 Q-118,-682 -90,-684" fill="${skin}" ${OL}/><path d="M92,-752 Q122,-756 120,-718 Q118,-682 90,-684" fill="${skin}" ${OL}/>`;
-  o += `<path d="M-100,-740 Q-112,-726 -108,-706 M100,-740 Q112,-726 108,-706" fill="none" stroke="${shade}" stroke-width="4" stroke-linecap="round"/>`;
-  // face: broad and full, rounded jaw, soft wide chin
-  o += `<path d="M-96,-800 Q-102,-716 -92,-664 Q-80,-612 -48,${-586 + ch} Q0,${-568 + ch} 48,${-586 + ch} Q80,-612 92,-664 Q102,-716 96,-800 Q92,-902 0,-906 Q-92,-902 -96,-800 Z" fill="${skin}" ${OL}/>`;
-  o += `<path d="M-94,-806 Q-92,-750 -78,-718 Q-88,-762 -84,-810 Z M94,-806 Q92,-750 78,-718 Q88,-762 84,-810 Z" fill="${shade}" opacity=".3"/>`;
-  [-1, 1].forEach(sd => { o += `<ellipse cx="${sd * 40}" cy="-760" rx="28" ry="8" fill="${shade}" opacity=".25"/><ellipse cx="${sd * 60}" cy="-704" rx="20" ry="10" fill="#ff7a6b" opacity=".13"/>`; });   // full cheeks
-  // beard: dense, neatly trimmed, clean line across mid-cheek, follows the rounded jaw, joined to the moustache
-  const bp = `M-95,-728 L-89,-728 Q-86,-694 -72,-676 Q-54,-660 -30,-660 Q0,-666 30,-660 Q54,-660 72,-676 Q86,-694 89,-728 L95,-728
-        Q99,-684 88,-640 Q74,${-596 + ch} 40,${-576 + ch} Q0,${-566 + ch} -40,${-576 + ch} Q-74,${-596 + ch} -88,-640 Q-99,-684 -95,-728 Z`;
-  o += `<path d="${bp}" fill="#1a130e" opacity=".72"/><path d="${bp}" fill="none" stroke="${INK}" stroke-width="2.5" opacity=".6"/>`;
+  const shade = mixHex(skin, '#2a1208', .38), lk = clamp(s.look || 0, -1, 1) * 7;
+  let o = `<ellipse cx="0" cy="${-578 + ch}" rx="54" ry="22" fill="#1a0a04" opacity=".3"/>`;
+  // ears + diamond studs
+  o += `<path d="M-84,-754 Q-116,-758 -114,-718 Q-112,-682 -84,-686" fill="${skin}" ${OL}/><path d="M84,-754 Q116,-758 114,-718 Q112,-682 84,-686" fill="${skin}" ${OL}/>`;
+  o += `<path d="M-92,-742 Q-104,-728 -100,-708 M92,-742 Q104,-728 100,-708" fill="none" stroke="${shade}" stroke-width="4" stroke-linecap="round"/>`;
+  [-1, 1].forEach(sd => o += `<path d="M${sd * 104},-700 l6,6 l-6,6 l-6,-6 Z" fill="#e8f6ff" stroke="${INK}" stroke-width="2.5"/><circle cx="${sd * 103 - 1}" cy="-698" r="1.8" fill="#fff"/>`);
+  // face: lean and long, high cheekbones, tapering jaw
+  o += `<path d="M-86,-804 Q-92,-734 -84,-684 Q-74,-630 -42,${-590 + ch} Q0,${-564 + ch} 42,${-590 + ch} Q74,-630 84,-684 Q92,-734 86,-804 Q82,-906 0,-910 Q-82,-906 -86,-804 Z" fill="${skin}" ${OL}/>`;
+  o += `<path d="M-84,-808 Q-82,-752 -68,-716 Q-78,-764 -74,-812 Z M84,-808 Q82,-752 68,-716 Q78,-764 74,-812 Z" fill="${shade}" opacity=".35"/>`;
+  [-1, 1].forEach(sd => o += `<path d="M${sd * 44},-722 Q${sd * 66},-728 ${sd * 78},-708" fill="none" stroke="#fff" stroke-width="5" opacity=".18" stroke-linecap="round"/>`);   // cheekbone highlight
+  o += `<path d="M-30,-800 Q0,-806 30,-800" fill="none" stroke="#fff" stroke-width="7" opacity=".12" stroke-linecap="round"/>`;
+  // beard: clean angled cheek line, dense, a soft V just below the chin
+  const bp = `M-87,-730 L-81,-730 Q-74,-700 -58,-680 Q-46,-668 -30,-664 Q0,-670 30,-664 Q46,-668 58,-680 Q74,-700 81,-730 L87,-730
+        Q91,-686 80,-646 Q66,${-604 + ch} 30,${-582 + ch} Q0,${-570 + ch} -30,${-582 + ch} Q-66,${-604 + ch} -80,-646 Q-91,-686 -87,-730 Z`;
+  o += `<path d="${bp}" fill="#110c09" opacity=".9"/><path d="${bp}" fill="none" stroke="${INK}" stroke-width="3"/>`;
   const r = rng(27);
-  for (let i = 0; i < 50; i++) { const u = r() * 2 - 1, x = u * 84, y = lerp(-664 + Math.abs(u) * -45, -582 + ch - Math.abs(u) * 44, r());
-    o += `<path d="M${f(x)},${f(y)} q${f(-u * 2)},4 ${f(-u * 1.5)},7" fill="none" stroke="#3a2e26" stroke-width="2" opacity=".5" stroke-linecap="round"/>`; }
-  o += `<path d="M-93,-728 Q-90,-756 -88,-778 M93,-728 Q90,-756 88,-778" stroke="#14100c" stroke-width="6" opacity=".55" stroke-linecap="round"/>`;   // sideburns into the fade
-  o += `<path d="M-46,-664 Q-24,-686 0,-676 Q24,-686 46,-664 L42,-654 Q22,-668 0,-662 Q-22,-668 -42,-654 Z" fill="#14100c" stroke="${INK}" stroke-width="3"/>`;
-  // mouth: broad easy smile
+  for (let i = 0; i < 55; i++) { const u = r() * 2 - 1, x = u * 76, y = lerp(-664 + Math.abs(u) * -50, -580 + ch - Math.abs(u) * 50, r());
+    o += `<path d="M${f(x)},${f(y)} q${f(-u * 2)},5 ${f(-u * 1.5)},9" fill="none" stroke="#3a2c24" stroke-width="2.2" opacity=".55" stroke-linecap="round"/>`; }
+  o += `<path d="M-48,-668 Q-24,-690 0,-680 Q24,-690 48,-668 L44,-656 Q22,-672 0,-666 Q-22,-672 -44,-656 Z" fill="#110c09" stroke="${INK}" stroke-width="3"/>`;   // full moustache
+  // mouth: the wide bright grin is his trademark
   if (open > 0) {
-    const bot = -640 + 100 * open;
-    o += `<path d="M-46,-652 Q0,-664 46,-652 Q56,${f(bot - 24)} 0,${f(bot)} Q-56,${f(bot - 24)} -46,-652 Z" fill="#5a0f12" ${OL}/><path d="M-40,-652 Q0,-662 40,-652 L37,-638 Q0,-648 -37,-638 Z" fill="#fff"/>`;
+    const bot = -646 + 100 * open;
+    o += `<path d="M-48,-656 Q0,-668 48,-656 Q58,${f(bot - 24)} 0,${f(bot)} Q-58,${f(bot - 24)} -48,-656 Z" fill="#5a0f12" ${OL}/><path d="M-42,-656 Q0,-666 42,-656 L39,-642 Q0,-652 -39,-642 Z" fill="#fff"/>`;
   } else if (s.mouth === 'smile' || s.mouth === 'grin') {
-    o += `<path d="M-42,-650 Q0,${s.mouth === 'grin' ? -608 : -618} 42,-650 Q0,-636 -42,-650 Z" fill="#fff" ${OL}/><path d="M-28,-642 L28,-642" stroke="#d9d4cc" stroke-width="2"/>`;
+    o += `<path d="M-58,-658 Q0,-646 58,-658 Q48,${s.mouth === 'grin' ? -606 : -616} 0,${s.mouth === 'grin' ? -600 : -610} Q-48,${s.mouth === 'grin' ? -606 : -616} -58,-658 Z" fill="#5a0f12" ${OL}/><path d="M-52,-655 Q0,-644 52,-655 L48,-634 Q0,-626 -48,-634 Z" fill="#fff"/><path d="M-40,-638 L-40,-652 M-20,-634 L-20,-650 M0,-632 L0,-648 M20,-634 L20,-650 M40,-638 L40,-652" stroke="#ddd6cc" stroke-width="1.6"/>`;
+    
   } else {
-    o += `<ellipse cx="0" cy="-634" rx="20" ry="7" fill="#9a4a3e" opacity=".7"/><path d="M-24,-642 Q0,${s.mouth === 'tight' ? -646 : -638} 24,-642" fill="none" stroke="#4a140e" stroke-width="6" stroke-linecap="round"/>`;
+    o += `<ellipse cx="0" cy="-638" rx="20" ry="7" fill="#8a3a32" opacity=".7"/><path d="M-24,-646 Q0,${s.mouth === 'tight' ? -650 : -642} 24,-646" fill="none" stroke="#3a100c" stroke-width="6" stroke-linecap="round"/>`;
   }
-  // nose: straight bridge, medium rounded tip
-  o += `<path d="M-3,-758 L-8,-708 Q-20,-702 -20,-690 Q-18,-680 -6,-683 Q0,-678 6,-683 Q18,-680 20,-690 Q20,-702 8,-708" fill="${skin}" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  o += `<path d="M-12,-690 Q-8,-686 -4,-690 M4,-690 Q8,-686 12,-690" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M2,-752 L-1,-714" stroke="#fff" stroke-width="4" opacity=".3" stroke-linecap="round"/>`;
+  // nose: straight, fairly prominent, rounded tip
+  o += `<path d="M-3,-762 L-8,-710 Q-21,-704 -21,-692 Q-19,-680 -6,-684 Q0,-679 6,-684 Q19,-680 21,-692 Q21,-704 8,-710" fill="${skin}" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  o += `<path d="M-12,-692 Q-8,-688 -4,-692 M4,-692 Q8,-688 12,-692" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M2,-756 L-1,-716" stroke="#fff" stroke-width="4" opacity=".3" stroke-linecap="round"/>`;
   [-1, 1].forEach(side => {
-    const ex = side * 38;
-    if (e === 'angry') { o += shreyasEye(ex, side, lk, .4, -742) + `<path d="M${ex - side * 32},-764 L${ex + side * 30},-788" stroke="#0e0a08" stroke-width="15" stroke-linecap="round"/>`; }
-    else if (e === 'sad') { o += shreyasEye(ex, side, 0, .35, -740) + `<path d="M${ex - side * 32},-774 L${ex + side * 28},-788" stroke="#0e0a08" stroke-width="13" stroke-linecap="round"/>`; }
-    else { o += shreyasEye(ex, side, lk, e === 'happy' ? .25 : .08, -742) + shreyasBrow(ex, side, -774, -778, e === 'happy' ? 9 : 6); }
+    const ex = side * 37;
+    if (e === 'angry') o += shreyasEye(ex, side, lk, .4, -742) + `<path d="M${ex - side * 32},-762 L${ex + side * 30},-786" stroke="#0c0806" stroke-width="15" stroke-linecap="round"/>`;
+    else if (e === 'sad') o += shreyasEye(ex, side, 0, .35, -740) + `<path d="M${ex - side * 32},-772 L${ex + side * 28},-786" stroke="#0c0806" stroke-width="13" stroke-linecap="round"/>`;
+    else o += shreyasEye(ex, side, lk, e === 'happy' ? .3 : .1, -742) + shreyasBrow(ex, side, -770, -774);
   });
-  // hair: black pompadour swept up and back, short faded sides with stipple
-  o += `<path d="M-96,-812 Q-98,-768 -94,-742 L-88,-742 Q-88,-782 -84,-818 Z M96,-812 Q98,-768 94,-742 L88,-742 Q88,-782 84,-818 Z" fill="${hc}" opacity=".45"/>`;
+  // hair: high skin fade (stipple) on the sides, angular temple corners, short textured crop on top
   const rr = rng(52);
-  for (let i = 0; i < 40; i++) { const sd = i % 2 ? 1 : -1, x = sd * (84 + rr() * 12), y = -820 + rr() * 74; o += `<circle cx="${f(x)}" cy="${f(y)}" r="1.6" fill="${hc}" opacity=".6"/>`; }
-  const top = 'M-94,-800 Q-108,-858 -86,-896 Q-64,-944 -8,-950 Q54,-952 84,-912 Q104,-870 94,-800 Q84,-834 58,-848 Q18,-862 -24,-860 Q-66,-854 -94,-800 Z';
+  for (let i = 0; i < 70; i++) { const sd = i % 2 ? 1 : -1, x = sd * (78 + rr() * 10), y = -846 + rr() * 90; o += `<circle cx="${f(x)}" cy="${f(y)}" r="1.6" fill="${hc}" opacity="${f(.25 + .5 * (1 - (y + 846) / 90))}"/>`; }
+  o += `<path d="M-88,-830 Q-90,-800 -86,-776 L-80,-776 Q-80,-806 -78,-836 Z M88,-830 Q90,-800 86,-776 L80,-776 Q80,-806 78,-836 Z" fill="${hc}" opacity=".35"/>`;
+  const top = 'M-84,-842 Q-94,-874 -78,-896 Q-68,-914 -48,-914 Q-36,-926 -16,-922 Q-2,-930 16,-924 Q34,-928 48,-916 Q70,-914 80,-896 Q92,-874 86,-842 L78,-852 L70,-834 Q52,-842 34,-844 Q14,-850 -6,-846 Q-28,-852 -48,-844 Q-62,-842 -70,-834 L-78,-852 Z';
   o += `<path d="${top}" fill="url(#kHair) ${hc}" ${OL}/><clipPath id="shHair"><path d="${top}"/></clipPath><g clip-path="url(#shHair)">`;
-  o += `<path d="M-66,-860 Q-74,-906 -48,-934 M-40,-862 Q-44,-914 -14,-942 M-12,-862 Q-8,-914 24,-942 M16,-860 Q26,-906 58,-928 M44,-852 Q62,-890 82,-902 M-86,-830 Q-94,-878 -72,-910" fill="none" stroke="#4a3a30" stroke-width="5" stroke-linecap="round"/>`;
-  o += `<path d="M-50,-924 Q-8,-948 40,-936" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".22"/>`;
-  o += `</g><path d="${top}" fill="none" ${OL}/>`;
-  return o + headGlow(s, 38, -743);
+  const r2 = rng(61);
+  for (let i = 0; i < 34; i++) { const x = -70 + r2() * 140, y = -852 - r2() * 62; o += `<path d="M${f(x)},${f(y)} q4,-8 10,-10" fill="none" stroke="#3a2e28" stroke-width="3.2" stroke-linecap="round" opacity=".85"/>`; }
+  o += `<path d="M-44,-906 Q0,-924 44,-910" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".16"/></g><path d="${top}" fill="none" ${OL}/>`;
+  return o + headGlow(s, 37, -743);
 }
 
 /* ---------- Dhoni-specific caricature head ----------
@@ -1376,7 +1381,7 @@ const ROHIT_IND = { ...ROHIT, jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '
 const DOCTOR = { ...AUCTIONEER, jersey: '#f4f6f8', jersey2: '#7fc8e8', trousers: '#3a4a6a', stetho: true };
 const GAYLE = { lefty: true, locs: true, gayle: true, chain: true, skin: '#6b4226', hairStyle: 'none', hairColor: '#1a1210', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 333, headW: 1.0, chin: 10, noStripes: true, helmet: '#1c1c1c' };
 const ABD = { abd: true, skin: '#efc49c', hairStyle: 'none', hairColor: '#8a6038', jersey: '#d1121b', jersey2: '#ffcc33', trousers: '#1c1c1c', num: 17, headW: 1.0, chin: 6, noStripes: true, helmet: '#1c1c1c' };
-const SHREYAS = { kohli: true, shreyas: true, name: 'IYER', skin: '#d4a07a', hairStyle: 'none', hairColor: '#15100c', jersey: '#d71920', jersey2: '#d9d9de', trousers: '#9e1016', num: '', headW: 1.0, chin: 6, beard: true, moustache: true, noStripes: true };
+const SHREYAS = { kohli: true, shreyas: true, name: 'IYER', skin: '#b8774e', hairStyle: 'none', hairColor: '#15100c', jersey: '#d71920', jersey2: '#d9d9de', trousers: '#9e1016', num: '', headW: 1.0, chin: 6, beard: true, moustache: true, noStripes: true };
 const SIRAJ = { kohli: true, siraj: true, name: 'SIRAJ', skin: '#8e5a38', hairStyle: 'none', hairColor: '#120d0b', jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: 73, headW: 1.0, chin: 8, beard: true, moustache: true };
 const BUMRAH = { bumrah: true, name: 'BUMRAH', skin: '#b07a52', hairStyle: 'none', hairColor: '#141010', jersey: '#004ba0', jersey2: '#d1ab3e', trousers: '#0b2e63', num: 93, headW: .96, chin: 4, noStripes: true };
 const BUNTY = { name: 'BUNTY', skin: '#e8b48a', hairStyle: 'shaggy', hairColor: '#2a1a10', jersey: '#6a3ab8', jersey2: '#3ee0b0', trousers: '#3a1f6e', num: 99, headW: .9, chin: 0, noStripes: true };
