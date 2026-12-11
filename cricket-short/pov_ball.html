@@ -535,7 +535,7 @@ function sFall(t) {
   if (ll > c) { const a = backOut(prog(ll, c, c + .25));
     o += `<g transform="translate(540,560) rotate(-6) scale(${f(a * 100) / 100})"><rect x="-210" y="-80" width="420" height="150" rx="16" fill="#ffcc33" stroke="#000" stroke-width="8"/><text y="40" font-family="${F}" font-weight="900" font-size="120" text-anchor="middle" fill="#111">SIX!</text></g>`;
     o += sfx(840, 900, 'CAUGHT!', 64, '#5dff8a', ll, c + .1, 8); }
-  return o + tvBug(t, ll) + thought(ll < c ? 'a KID?!' : '', ll, .15, '#fff', 430);
+  return o + thought(ll < c ? 'a KID?!' : '', ll, .15, '#fff', 430);
 }
 /* ---------------- 7: the kid — deep in the stands, Kohli far away ---------------- */
 function sKid(t) {
@@ -564,7 +564,7 @@ function sKid(t) {
     o += `<g transform="translate(${KX},${KY - 120}) scale(${f(a * 100) / 100})"><rect x="-110" y="-44" width="220" height="70" rx="35" fill="#ffcc33" stroke="#000" stroke-width="5"/><text y="6" font-family="${F}" font-weight="900" font-size="38" text-anchor="middle" fill="#111">KOHLI</text><path d="M-14,26 L14,26 L0,52 Z" fill="#ffcc33" stroke="#000" stroke-width="4"/></g>`; }
   o += sfx(300, 640, 'YESSS!', 70, '#ffcc33', lt, .25, 10);
   
-  o += tvBug(t, lt);
+
   return o + thought(lt < 1.5 ? '' : '...worth it. 🥹', lt, 1.5, '#fff', 880);
 }
 /* ---------------- 8: end ---------------- */
