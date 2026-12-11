@@ -4,7 +4,7 @@ on the catch, a soft sting on "...worth it".  Usage: python3 audio_pov_ball.py o
 import sys, wave
 import numpy as np
 
-SR, DUR = 44100, 35.0
+SR, DUR = 44100, 30.0
 N = int(SR * DUR)
 rng = np.random.default_rng(1919)
 BUS = {k: np.zeros((N, 2)) for k in ('drums', 'music', 'pads', 'fx')}
@@ -336,7 +336,7 @@ def peel():
 
 D_, G_, A7, Bm = [50, 54, 57], [43, 47, 50], [45, 49, 52, 55], [47, 50, 54]
 ROOTS.update({id(D_): 38, id(G_): 31, id(A7): 33, id(Bm): 35})
-Op, Rw, Y22, Y24, WC, Ca, Sw, Ar, Sh, Bu, Au, Ti, En = 0, 2, 3, 6, 8.5, 10, 13, 16, 19, 21, 25.5, 30.5, 32.5
+Op, Rw, Y22, Y24, WC, Ca, Sw, Ar, Sh, Bu, Au, Ti, En = 0, 2, 2.8, 5, 7, 8.5, 10.8, 13.2, 15.2, 17.2, 21.7, 26.7, 28
 CRACK = Au + 2.0 + .9 + .08          # bat on ball after the hit-stop
 def tape_rewind(d=1.0):   # tape whizzing backwards: chirpy high sweep + hiss
     t = tv(d); f = 900 + 1800 * (t / d) + 300 * np.sin(2 * np.pi * 23 * t)
@@ -367,13 +367,13 @@ def flap(n=6):
     out = np.zeros(int(n * .09 * SR) + 4000)
     for k in range(n): x = lp(noise(.06), 900) * env(.06, .005, .03); i = int(k * .09 * SR); out[i:i + len(x)] += x
     return out
-IK = [(0, 1.0), (Rw, .3), (Y22, .85), (Y24, .35), (WC, .8), (Ca, .15), (Sw, .5), (Ar, .3), (Sh, .45), (Sh + 1.1, .75), (Bu, .55), (Au - .1, .8), (Au, 1.0), (Ti, 1.0), (En, .9), (35, .8)]
+IK = [(0, 1.0), (Rw, .3), (Y22, .85), (Y24, .35), (WC, .8), (Ca, .15), (Sw, .5), (Ar, .3), (Sh, .45), (Sh + 1.1, .75), (Bu, .55), (Au - .1, .8), (Au, 1.0), (Ti, 1.0), (En, .9), (30, .8)]
 def I(t): return float(np.interp(t, [p for p, _ in IK], [v for _, v in IK]))
 CH = [(0, Dm), (1, Bb), (Rw, A_), (Y22, D_), (Y22 + 1.5, G_), (Y24, Dm), (Y24 + 1.25, Gm), (WC, D_), (WC + .75, G_),
       (Ca, Dm), (Ca + 1.5, Bb), (Sw, Gm), (Sw + 1.5, A_), (Ar, Dm), (Ar + 1.5, Bb), (Sh, F_), (Sh + 1.1, D_), (Bu, Gm), (Bu + 2.3, A_),
-      (Au, Dm), (Au + 1.0, Bb), (Au + 2.0, C_), (Au + 3.0, Dm), (Au + 4.0, A_), (Ti, D_), (Ti + 1.0, G_), (En, D_), (En + 1.2, G_), (En + 2.0, D_)]
+      (Au, Dm), (Au + 1.0, Bb), (Au + 2.0, C_), (Au + 3.0, Dm), (Au + 4.0, A_), (Ti, D_), (Ti + .7, G_), (En, D_), (En + 1.0, G_), (En + 1.6, D_)]
 for k, (at, ch) in enumerate(CH):
-    nxt = CH[k + 1][0] if k + 1 < len(CH) else 35.4
+    nxt = CH[k + 1][0] if k + 1 < len(CH) else 30.4
     d = nxt - at
     pad(ch[:3], at, d + .8, .3 + .6 * I(at), 1200 + 3600 * I(at))
     if not (Ca <= at < Sw): lowend(ch, at, d + .04, .3 + .6 * I(at))
@@ -402,27 +402,27 @@ add(sting([62, 65, 69]), 1.0, .6, 0, 'music', .4); add(crowd(2.0, .4), 0, .4, 0,
 add(tape_rewind(1.0), Rw, 1.0, 0, 'fx'); add(reverse_swell(.9), Rw + .1, .6, 0, 'fx')
 # 3 2022 — champions
 add(whoosh(.4), Y22 - .1, .6, 0, 'fx'); add(crowd(3.0, .05) * 1.6, Y22, .8, 0, 'fx', .5)
-theme(Y22 + .05, 'brass', 0, 0, 8, .8, beat=.28); theme(Y22 + .05, 'strings', 12, 0, 8, .45, beat=.28); epic_drums(Y22, Y24, .55, 1)
+theme(Y22 + .05, 'brass', 0, 0, 6, .8, beat=.28); theme(Y22 + .05, 'strings', 12, 0, 6, .45, beat=.28); epic_drums(Y22, Y24, .55, 1)
 for k, (dt, p) in enumerate(((.1, -.5), (.5, .5), (1.0, 0), (1.6, -.3), (2.1, .4))): add(firework(1 - k * .1), Y22 + dt, .45, p, 'fx')
 for k, m in enumerate((86, 90, 93)): add(celesta(m, 1.4), Y22 + .9 + k * .15, .35, .2, 'music')
 # 4 2024 — the boos, rain, sad piano
-add(boo_crowd(2.6), Y24, .9, 0, 'fx', .6); add(rain(2.6), Y24, .5, 0, 'fx', .6); add(thunder(2.0), Y24 + .3, .45, 0, 'fx')
-theme(Y24 + .1, 'piano', -12, 0, 6, .6, beat=.34)
+add(boo_crowd(2.0), Y24, .9, 0, 'fx', .6); add(rain(2.0), Y24, .5, 0, 'fx', .6); add(thunder(2.0), Y24 + .3, .45, 0, 'fx')
+theme(Y24 + .1, 'piano', -12, 0, 5, .6, beat=.34)
 # 5 JUNE 2024 — won them back
 add(whoosh(.4), WC - .1, .6, 0, 'fx'); add(crowd(1.8, .05) * 1.9, WC, 1.0, 0, 'fx', .5); add(impact(1.4), WC, .7, 0, 'fx'); add(taiko_ens(1.1), WC, .8, 0, 'drums'); HITS.append(WC)
 theme(WC + .05, 'strings', 12, 0, 4, .6, beat=.3); add(choir([62, 66, 69, 74], 1.6, .2, .7), WC, .5, 0, 'music', .5)
 # 6 THE CALL — silence, buzzing phone, heartbeat
-for at in (Ca + .7, Ca + 1.6, Ca + 2.5): add(buzz(.5), at, .9, .2, 'fx')
-add(heartbeat(.8), Ca + 1.2, .6, 0, 'drums'); add(heartbeat(.8), Ca + 2.2, .7, 0, 'drums'); add(riser(1.0, .8), Ca + 2.0, .4, 0, 'fx')
-t_ = tv(3.0); add(np.sin(2 * np.pi * mtof(38) * t_) * env(3.0, .3, .4) * .2, Ca, 1.0, 0, 'music')
+for at in (Ca + .7, Ca + 1.6): add(buzz(.5), at, .9, .2, 'fx')
+add(heartbeat(.8), Ca + 1.2, .6, 0, 'drums'); add(heartbeat(.8), Ca + 1.9, .7, 0, 'drums'); add(riser(.8, .8), Ca + 1.5, .4, 0, 'fx')
+t_ = tv(2.3); add(np.sin(2 * np.pi * mtof(38) * t_) * env(2.3, .3, .4) * .2, Ca, 1.0, 0, 'music')
 # 7 THE SWAP — crossover
 add(whoosh(.5), Sw - .1, .8, 0, 'fx'); spiccs(Sw, Ar, .35); epic_drums(Sw + .5, Ar, .5, 1)
-add(whoosh(.7), Sw + 1.0, .9, -.5, 'fx'); add(whoosh(.7), Sw + 1.1, .9, .5, 'fx'); add(impact(1.2), Sw + 1.3, .6, 0, 'fx'); HITS.append(Sw + 1.3)
-add(ui_bell(88), Sw + 2.4, .45, .3, 'fx'); add(ui_bell(93), Sw + 2.5, .4, -.3, 'fx')
+add(whoosh(.7), Sw + .85, .9, -.5, 'fx'); add(whoosh(.7), Sw + .95, .9, .5, 'fx'); add(impact(1.2), Sw + 1.1, .6, 0, 'fx'); HITS.append(Sw + 1.1)
+add(ui_bell(88), Sw + 2.1, .45, .3, 'fx'); add(ui_bell(93), Sw + 2.2, .4, -.3, 'fx')
 # 8 ARRIVAL — echoing footsteps in an empty stadium
-add(whoosh(.5), Ar - .1, .6, 0, 'fx'); add(footsteps(3.0, 2.4), Ar + .1, .7, 0, 'fx', .4); add(wind(3.0, .5), Ar, .4, 0, 'fx')
-for k in range(3): add(heartbeat(.8), Ar + .5 + k * 1.0, .55, 0, 'drums')
-theme(Ar + .2, 'cello', -12, 0, 6, .5, beat=.36)
+add(whoosh(.5), Ar - .1, .6, 0, 'fx'); add(footsteps(2.0, 2.8), Ar + .1, .7, 0, 'fx', .4); add(wind(2.0, .5), Ar, .4, 0, 'fx')
+for k in range(3): add(heartbeat(.8), Ar + .4 + k * .7, .55, 0, 'drums')
+theme(Ar + .2, 'cello', -12, 0, 4, .5, beat=.36)
 # 8b HANDSHAKE — footsteps in, the clasp lands like a hit, warm choir
 add(whoosh(.5), Sh - .1, .6, 0, 'fx'); add(footsteps(.9, 3.5), Sh, .6, -.3, 'fx'); add(riser(1.1, .8), Sh, .45, 0, 'fx')
 add(slap(), Sh + 1.1, 1.2, 0, 'fx'); add(impact(1.6), Sh + 1.1, .8, 0, 'fx'); add(taiko_ens(1.2), Sh + 1.1, .9, 0, 'drums'); HITS.append(Sh + 1.1)
@@ -448,7 +448,7 @@ for k, (dt, p) in enumerate(((.1, -.5), (.4, .5), (.7, 0), (1.1, -.3), (1.5, .4)
 for at, ch in ((Ti, [62, 66, 69]), (Ti + .3, [59, 62, 66]), (Ti + .6, [62, 66, 69, 74])): add(brass(ch, .5, .04), at, .85, 0, 'music', .4); add(taiko_ens(1.0), at, .85, 0, 'drums'); HITS.append(at)
 add(whoosh(.4), Ti - .1, .7, 0, 'fx'); epic_drums(Ti + .9, En, .7, 1)
 add(impact(1.6), En, .7, 0, 'fx'); add(taiko_ens(1.1), En, .9, 0, 'drums'); HITS.append(En); theme(En + .1, 'brass', 0, 12, 16, .7, beat=.3)
-add(pop(), En + .8, .5, 0, 'fx'); add(ding(), En + .85, .35, 0, 'fx'); add(sting([62, 66, 69, 74]), En + 2.0, .7, 0, 'music', .4)
+add(pop(), En + .8, .5, 0, 'fx'); add(ding(), En + .85, .35, 0, 'fx'); add(sting([62, 66, 69, 74]), En + 1.4, .7, 0, 'music', .4)
 
 # ============================ MIX ============================
 t_all = np.arange(N) / SR

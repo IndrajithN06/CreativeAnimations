@@ -435,13 +435,13 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
 - Whip-pan cuts (`WHIPS`, horizontal blur filter `#whip`) at drive, flight, catch and end card.
 - No "CAUGHT!" text anywhere, so the catch can't read as a dismissal. A small "Fan Animation" label sits on every frame.
 
-## "HARDIK × PUNJAB" (IPL 2027 trade, 35 s)
+## "HARDIK × PUNJAB" (IPL 2027 trade, 30 s)
 
 - `hardik_pbks.html` scenes, `audio_hardik_pbks.py` score, `build_hardik_pbks.sh` build → `out/hardik_punjab_short.mp4`
 - Kit design sheet: `hardik_pbks_look.html` (2022 navy, 2024 blue & gold, India blue, 2027 red). `HARDIK` in lib.js now supports `glow`.
 - Story: cold open in red smoke (flash-forward) → tape rewind → 2022 title as captain → 2024 boos in the rain → June 2024
   World Cup tears → Nov 2026 phone call ("TRADE") → jersey swap #33 ⇄ #2 over a Mumbai → Punjab map → empty red stadium
-  → handshake with captain Shreyas Iyer under one spotlight (19–21 s) → build-up (back view "PANDYA 33", gloves, eyes snap open, floodlights clank on) → walk-out + side-on six → title → end card.
+  → handshake with captain Shreyas Iyer under one spotlight (15.2–17.2 s) → build-up (back view "PANDYA 33", gloves, eyes snap open, floodlights clank on) → walk-out + side-on six → title → end card.
 - Retention fix after the POV Short's 20% stayed-to-watch: no static cover frame; frame 1 is moving and bright, with a hit on the soundtrack at 0.0 s.
 - `SHREYAS` in lib.js (Kohli-rig head with a dark swept-back pompadour, faded sides, light stubble, gold "C" badge in-scene); design sheet `shreyas_look.html`.
 - Hardik never speaks (captions are narration). Teams are plain jersey colours, no logos; Arshdeep appears only as a #2 jersey.

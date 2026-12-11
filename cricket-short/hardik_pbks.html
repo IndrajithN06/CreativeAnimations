@@ -18,16 +18,16 @@
 <script src="batchar.js"></script>
 <script>
 /* =====================================================================
-   "HARDIK × PUNJAB" — the 2027 trade as an anime (fan animation, 35 s)
+   "HARDIK × PUNJAB" — the 2027 trade as an anime (fan animation, 30 s)
    Real arc: 2022 title as captain → 2024 boos → June 2024 World Cup → Nov 2026 swap with Arshdeep → Punjab red → handshake with captain Shreyas Iyer.
    Hardik never speaks (captions are narration); teams are plain jersey colours, no logos; Arshdeep only as a jersey.
    Frame 1 is already moving and bright (no static cover).
    ===================================================================== */
 FX.shade = FX.rim = FX.blink = true;
-const DURATION = 35.0;
+const DURATION = 30.0;
 const F = 'Inter', HAND = 'Caveat';
 const SAFE_TOP = 200;
-const T = { open: 0, rew: 2, y22: 3, y24: 6, wc: 8.5, call: 10, swap: 13, arrive: 16, shake: 19, build: 21, aura: 25.5, title: 30.5, end: 32.5 };
+const T = { open: 0, rew: 2, y22: 2.8, y24: 5, wc: 7, call: 8.5, swap: 10.8, arrive: 13.2, shake: 15.2, build: 17.2, aura: 21.7, title: 26.7, end: 28 };
 const VK = { ...KOHLI }, VK_BAT = { ...VK, pads: true };
 const KIDF = { skin: '#c68642', hairStyle: 'shaggy', hairColor: '#1b1b1b', jersey: '#ffd21f', jersey2: '#ff5a3a', trousers: '#3a6ad0', num: '', noStripes: true, headW: 1.05, chin: 0 };   // a kid in a plain kids' tee
 const easeIn = u => u * u * u;
@@ -563,18 +563,18 @@ function sSwap(t) {
   o += `<path d="M${M} Q${C1} ${P}" fill="none" stroke="#4da3ff" stroke-width="6" stroke-dasharray="18 14" opacity=".7"/><path d="M${P} Q${C2} ${M}" fill="none" stroke="#ff5a4a" stroke-width="6" stroke-dasharray="18 14" opacity=".7"/>`;
   const pin = (x, y, lab, col) => `<g transform="translate(${x},${y})"><circle r="${f(26 + 6 * Math.sin(t * 6))}" fill="${col}" opacity=".35"/><circle r="16" fill="${col}" stroke="#000" stroke-width="5"/><text y="70" font-family="${F}" font-weight="900" font-size="46" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="8" paint-order="stroke">${lab}</text></g>`;
   o += pin(...M, 'MUMBAI', '#4da3ff') + pin(...P, 'PUNJAB', '#ff3b2f');
-  const k = easeInOut(prog(lt, .2, 2.4)), q = (a, c, b, u) => [(1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * c[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * c[1] + u * u * b[1]];
+  const k = easeInOut(prog(lt, .15, 2.1)), q = (a, c, b, u) => [(1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * c[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * c[1] + u * u * b[1]];
   const [hx, hy] = q(M, C1, P, k), [ax, ay] = q(P, C2, M, k), flip = k > .55;
   o += jersey(hx, hy - 120, .55, Math.sin(t * 4) * 12, flip ? '#d71920' : '#004ba0', flip ? '#e8e8ee' : '#d1ab3e', 'PANDYA', 33);
   o += jersey(ax, ay - 120, .55, -Math.sin(t * 4) * 12, flip ? '#004ba0' : '#d71920', flip ? '#d1ab3e' : '#e8e8ee', 'ARSHDEEP', 2);
-  const cross = prog(lt, 1.15, 1.45);
+  const cross = prog(lt, 1.0, 1.3);
   if (cross > 0 && cross < 1) o += burst(540, 960, 200 * cross + 40, 14, '#fff7b0');
   o += `<g transform="translate(540,330) scale(${f(backOut(prog(lt, .1, .35)) * 100) / 100})">${cap(0, 0, 'HARDIK ⇄ ARSHDEEP', 74, '#fff')}</g>`;
   return o + narr('One swap. Two cities.', lt, .8, 1440, 56, GOLD);
 }
 /* ---------------- 8: ARRIVAL — the empty red stadium ---------------- */
 function sArrive(t) {
-  const lt = t - T.arrive, w = easeOut(prog(lt, 0, 3));
+  const lt = t - T.arrive, w = easeOut(prog(lt, 0, 2));
   let o = nightBg(t, 0) + `<rect y="700" width="1080" height="560" fill="#1a0508"/>`;
   for (let r = 0; r < 9; r++) for (let c = 0; c < 22; c++) o += `<rect x="${c * 50 + (r % 2) * 25}" y="${720 + r * 56}" width="38" height="30" rx="6" fill="#6a0e16" opacity=".9"/>`;
   o += towers(t, 0) + `<rect y="1240" width="1080" height="680" fill="url(#grass)"/><rect width="1080" height="1920" fill="#000" opacity=".35"/>`;
@@ -584,7 +584,7 @@ function sArrive(t) {
   const sc = lerp(1.15, .55, w), y = lerp(2250, 1640, w), bob = Math.abs(Math.sin(lt * 4.2)) * 10 * sc;
   o += player(PB, { x: 540, y: y - bob, scale: sc, pose: 'rest', bat: true, back: true, t });
   o += `<ellipse cx="540" cy="${f(y + 10)}" rx="${f(160 * sc)}" ry="${f(26 * sc)}" fill="#000" opacity=".4"/>`;
-  return o + narr('New city.', lt, .4, 330, 70) + narr('New colours.', lt, 1.1, 440, 70, '#ff6a5a');
+  return o + narr('New city.', lt, .3, 330, 70) + narr('New colours.', lt, .9, 440, 70, '#ff6a5a');
 }
 /* ---------------- 8b: THE CAPTAIN WAS WAITING — handshake with Shreyas ---------------- */
 function sShake(t) {

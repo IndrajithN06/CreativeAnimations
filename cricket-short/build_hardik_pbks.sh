@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# "HARDIK × PUNJAB" — the 2027 trade (35 s). No static cover: frame 1 is already moving and doubles as the thumbnail.
+# "HARDIK × PUNJAB" — the 2027 trade (30 s). No static cover: frame 1 is already moving and doubles as the thumbnail.
 set -e
 cd "$(dirname "$0")"
 SCENE=hardik_pbks.html node render.js out/hardik_pbks_silent.mp4 30
