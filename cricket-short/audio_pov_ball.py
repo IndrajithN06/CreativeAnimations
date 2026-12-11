@@ -4,7 +4,7 @@ on the catch, a soft sting on "...worth it".  Usage: python3 audio_pov_ball.py o
 import sys, wave
 import numpy as np
 
-SR, DUR = 44100, 18.0
+SR, DUR = 44100, 19.0
 N = int(SR * DUR)
 rng = np.random.default_rng(1919)
 BUS = {k: np.zeros((N, 2)) for k in ('drums', 'music', 'pads', 'fx')}
@@ -336,7 +336,12 @@ def peel():
 
 D_, G_, A7, Bm = [50, 54, 57], [43, 47, 50], [45, 49, 52, 55], [47, 50, 54]
 ROOTS.update({id(D_): 38, id(G_): 31, id(A7): 33, id(Bm): 35})
-Gr, Ru, Re, Sl, Sm, Fl, Fa, Ki, En = 0, 2.0, 4.0, 6.0, 7.5, 8.0, 11.0, 13.5, 16.0
+Ho, Ru, Rc, Fe, Dr, Im, Fl, De, Ca, Tw, En = 0, 1.2, 3.2, 4.5, 6.5, 8.0, 8.5, 11.0, 12.5, 14.5, 16.5
+HS, CT = Im + .1, Ca + .85          # contact sound lands after the 0.1s hit-stop; catch moment
+def rec_scratch(d=.45):   # DJ record scratch: noise swept fast up then down
+    t = tv(d); f = 300 + 2600 * np.abs(np.sin(np.pi * t / d * 2)) ** 1.5
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * .4
+    return (hp(noise(d), 900) * .5 + tone) * (np.abs(np.sin(np.pi * t / d * 2)) ** .5) * env(d, .005, .04)
 def powerup(d=.9):
     t = tv(d); sw = np.sin(2 * np.pi * np.cumsum(200 + 1400 * (t / d) ** 2) / SR) * .35 * (t / d)
     return sw + lp(noise(d), 1500) * (t / d) ** 3 * 1.2
@@ -351,15 +356,15 @@ def flap(n=6):
     out = np.zeros(int(n * .09 * SR) + 4000)
     for k in range(n): x = lp(noise(.06), 900) * env(.06, .005, .03); i = int(k * .09 * SR); out[i:i + len(x)] += x
     return out
-IK = [(0, .3), (Ru, .45), (Re, .6), (Re + 1.8, .85), (Sl, .2), (Sm, 1.0), (Fl, .9), (Fa, .8), (Ki, 1.0), (Ki + 1.1, .6), (En, .9), (18, .8)]
+IK = [(0, .4), (Ru, .35), (Rc, .55), (Fe, .8), (Dr, .2), (Im, 1.0), (Fl, .9), (De, .8), (Ca, 1.0), (Tw, .35), (En, .9), (19, .8)]
 def I(t): return float(np.interp(t, [p for p, _ in IK], [v for _, v in IK]))
-CH = [(0, Dm), (Ru, Dm), (Ru + 1.0, Bb), (Re, Gm), (Re + 1.0, A_), (Sl, Dm), (Sm, Dm), (Fl, Bb), (Fl + 1.5, C_), (Fa, Dm), (Fa + 1.2, A_),
-      (Ki, D_), (Ki + 1.2, G_), (Ki + 1.8, D_), (En, D_), (En + .6, G_), (En + 1.0, D_)]
+CH = [(0, Dm), (Ru, Dm), (Ru + 1.0, Bb), (Rc, Gm), (Fe, A_), (Fe + 1.0, Bb), (Dr, Dm), (HS, Dm), (Fl, Bb), (Fl + 1.3, C_), (De, Dm), (De + .8, A_),
+      (Ca, D_), (Ca + 1.0, G_), (Tw, D_), (Tw + .5, Bm), (Tw + 1.0, G_), (Tw + 1.5, A7), (En, D_), (En + .6, G_), (En + 1.2, D_)]
 for k, (at, ch) in enumerate(CH):
-    nxt = CH[k + 1][0] if k + 1 < len(CH) else 18.4
+    nxt = CH[k + 1][0] if k + 1 < len(CH) else 19.4
     d = nxt - at
     pad(ch[:3], at, d + .8, .3 + .6 * I(at), 1200 + 3600 * I(at))
-    if not (Sl <= at < Sm): lowend(ch, at, d + .04, .3 + .6 * I(at))
+    if not (Dr <= at < HS): lowend(ch, at, d + .04, .3 + .6 * I(at))
     if I(at) > .85: add(choir([n + 12 for n in ch[:3]], d + .5, .3, .5), at, .15 + .5 * (I(at) - .6), 0, 'music', .5)
 def chord_at(t):
     c = CH[0][1]
@@ -372,50 +377,57 @@ def hype_bass(a, b, vol=.5):
         m = ROOTS[id(chord_at(rt))] + (12 if k % 2 else 0); tt = tv(.22)
         x = np.tanh(2.5 * (saw(mtof(m), tt) * .6 + np.sin(2 * np.pi * mtof(m) * tt))) * env(.22, .005, .08) * .35
         add(lp(x, 1400), rt, vol, 0, 'music'); rt += BEAT / 2; k += 1
-# tense pulse on the run-up (accelerating), drums from the smash
+# 1 HOOK: heartbeat + low drone
+for k in range(3): add(heartbeat(1.0), .05 + k * .42, .9, 0, 'drums')
+t_ = tv(1.3); add(np.sin(2 * np.pi * mtof(38) * t_) * env(1.3, .1, .3) * .3, 0, 1.0, 0, 'music'); add(sting([62, 65, 68]), .35, .5, 0, 'music', .4)
+add(crowd(3.5, .4), 0, .3, 0, 'fx', .5)
+# 2 RUN-UP: footsteps + accelerating taiko pulse
+add(creak(.5), Ru + .05, .5, 0, 'fx'); add(footsteps(2.0, 4.5), Ru, .75, 0, 'fx'); add(riser(2.0, .6), Ru, .3, 0, 'fx')
 rt, gap = Ru, .5
-while rt < Sl:
+while rt < Rc + .5:
     add(taiko(.5, 48), rt, .55, 0, 'drums'); rt += gap; gap = max(.12, gap * .9)
-epic_drums(Fl, Fa + 1.5, .9, 2); epic_drums(En, 18, .7, 1)
-hype_bass(Fl, Fa + 1.2, .55)
+# 3 RECOGNITION: zoom whoosh, record scratch on "NUMBER 18?!", braam
+add(whoosh(.5), Rc, .9, 0, 'fx'); add(rec_scratch(.45), Rc + .52, 1.0, 0, 'fx')
+add(braam(38, 1.2), Rc + .55, .8, 0, 'music', .5); add(taiko_ens(1.1), Rc + .55, .8, 0, 'drums'); HITS.append(Rc + .55)
+# 4 FEAR: release whoosh, power-up building to the drive
+add(whoosh(.6), Fe, .9, 0, 'fx'); add(wind(2.0, .7), Fe, .45, 0, 'fx'); add(powerup(1.9), Fe + .1, .8, 0, 'fx')
+add(fire_whoosh(1.2), Fe + .3, .7, 0, 'fx'); add(riser(1.9, 1.0), Fe + .1, .55, 0, 'fx'); add(boing(.35), Fe + .9, .35, .4, 'fx')
+epic_drums(Fe, Dr, .6, 1)
+# 5 COVER DRIVE: near silence, slow heartbeat, swell into contact
+add(whoosh(.5), Dr - .05, .7, 0, 'fx')
+add(heartbeat(1.0), Dr + .15, .9, 0, 'drums'); add(heartbeat(1.0), Dr + .85, .9, 0, 'drums'); add(reverse_swell(.7), Im - .6, .9, 0, 'fx')
+t_ = tv(1.5); add(np.sin(2 * np.pi * mtof(38) * t_) * env(1.5, .2, .3) * .25, Dr, 1.0, 0, 'music')
+# 6 IMPACT (after the hit-stop): bat crack + roar + drop
+add(bat_crack(), HS, 1.5, 0, 'fx'); add(impact(2.4), HS, 1.1, 0, 'fx'); add(crash(2.4), HS, .7, 0, 'drums'); add(taiko_ens(1.3), HS, 1.0, 0, 'drums'); HITS.append(HS)
+add(braam(50, 1.6), HS, .9, 0, 'music', .5); add(crowd(2.5, .05) * 1.7, HS + .05, .95, 0, 'fx', .5)
+# 7 FLIGHT: wind + whooshes + fireworks + hype
+epic_drums(Fl, De, .85, 2); hype_bass(Fl, De, .55)
 rt = Fl
-while rt < Fa + 1.2:
+while rt < De:
     ch, k = chord_at(rt), int(round(rt / (BEAT / 2))); m = (ch[:3] + [ch[0] + 12])[[0, 2, 1, 3, 2, 1, 3, 2][k % 8]] + 12
     add(spicc([m], .2), rt, .15 + .45 * I(rt), (-1) ** k * .25, 'music'); rt += BEAT / 2
-theme(Sm + .1, 'brass', 0, 8, 16, .85, beat=.22); theme(Sm + .1, 'strings', 12, 8, 16, .5, beat=.22)
-theme(Ki + .1, 'strings', 12, 0, 8, .55, beat=.26); theme(Ki + 1.2, 'piano', 0, 0, 4, .5, beat=.3)
-theme(En, 'brass', 0, 12, 16, .9, beat=.3)
-# grip
-add(creak(.6), .1, .6, 0, 'fx'); add(crowd(4.0, .4), 0, .35, 0, 'fx', .5); add(punch(), .65, .5, 0, 'fx')
-# run-up
-add(footsteps(2.0, 4.0), Ru, .7, 0, 'fx'); add(riser(2.0, .7), Ru, .35, 0, 'fx')
-# release
-add(whoosh(.6), Re, .9, 0, 'fx'); add(riser(1.8, 1.0), Re + .1, .6, 0, 'fx'); add(wind(2.0, .8), Re, .5, 0, 'fx')
-add(powerup(.5), Re + .4, .7, 0, 'fx'); add(fire_whoosh(1.2), Re + .85, .8, 0, 'fx'); add(braam(38, 1.2), Re + .85, .7, 0, 'music', .5); add(taiko_ens(1.1), Re + .85, .8, 0, 'drums'); HITS.append(Re + .85)
-add(boing(.35), Re + 1.2, .4, .4, 'fx'); add(sting([62, 65, 68]), Re + 1.0, .6, 0, 'music', .4)
-# slow motion: near silence
-add(heartbeat(.9), Sl + .1, .8, 0, 'drums'); add(heartbeat(.9), Sl + .8, .8, 0, 'drums'); add(reverse_swell(.6), Sm - .6, .8, 0, 'fx')
-t_ = tv(1.5); add(np.sin(2 * np.pi * mtof(38) * t_) * env(1.5, .2, .3) * .25, Sl, 1.0, 0, 'music')
-# SMASH
-add(bat_crack(), Sm, 1.4, 0, 'fx'); add(impact(2.4), Sm, 1.1, 0, 'fx'); add(crash(2.4), Sm, .7, 0, 'drums'); add(taiko_ens(1.3), Sm, 1.0, 0, 'drums'); HITS.append(Sm)
-add(braam(50, 1.6), Sm, .9, 0, 'music', .5); add(crowd(2.0, .05) * 1.6, Sm + .05, .9, 0, 'fx', .5)
-# flight
-add(wind(3.0, 1.0), Fl, .7, 0, 'fx')
-for k in range(5): add(whoosh(.4), Fl + .1 + k * .45, .5, (-1) ** k * .6, 'fx')
-for k, (dt, p) in enumerate(((.2, -.5), (.6, .5), (1.1, 0), (1.7, -.3))): add(firework(1 - k * .1), Fl + dt, .5, p, 'fx')
-add(flap(14), Fl + 1.0, .6, -.3, 'fx'); add(boing(.4), Fl + 1.6, .35, .3, 'fx')
-add(sting([65, 69, 72, 77]), Fl + 1.2, .8, 0, 'music', .4)
-# falling into the crowd
-add(whistle_down(1.3), Fl + 1.8, .6, 0, 'fx'); add(riser(1.2, .9), Fl + 1.8, .4, 0, 'fx'); add(whoosh(.6), Fa - .2, .8, 0, 'fx')
-add(whistle_down(1.9), Fa, .5, 0, 'fx'); add(crowd(2.5, .9) * 1.3, Fa, .6, 0, 'fx', .5)
-add(slap(), Fa + 1.85, 1.0, 0, 'fx'); add(thud(), Fa + 1.85, .6, 0, 'fx'); add(crowd(2.0, .05) * 1.7, Fa + 1.9, .9, 0, 'fx', .5); add(sting([62, 66, 69, 74]), Fa + 1.9, .8, 0, 'music', .4)
-# the kid
-add(crowd(2.5, .05) * 1.8, Ki, 1.0, 0, 'fx', .5); add(impact(1.6), Ki, .8, 0, 'fx'); add(taiko_ens(1.2), Ki, .9, 0, 'drums'); HITS.append(Ki)
-add(choir([62, 66, 69, 74], 1.2, .1, .6), Ki + .05, .6, 0, 'music', .5)
-add(celesta(86, 1.6), Ki + 1.2, .5, .2, 'music'); add(celesta(90, 1.6), Ki + 1.35, .45, .2, 'music'); add(celesta(93, 1.6), Ki + 1.5, .4, .2, 'music')
-# end card
-for at, ch in ((En, [62, 66, 69]), (En + .2, [59, 62, 66]), (En + .45, [62, 66, 69, 74])): add(brass(ch, .5, .04), at, .8, 0, 'music', .4); add(taiko_ens(1.0), at, .85, 0, 'drums'); HITS.append(at)
-add(pop(), En + .7, .5, 0, 'fx'); add(pop(), En + .9, .5, 0, 'fx'); add(ding(), En + .95, .35, 0, 'fx')
+theme(Fl + .1, 'brass', 0, 8, 16, .8, beat=.22); theme(Fl + .1, 'strings', 12, 8, 16, .45, beat=.22)
+add(whoosh(.5), Fl - .05, .8, 0, 'fx'); add(wind(2.6, 1.0), Fl, .7, 0, 'fx')
+for k in range(5): add(whoosh(.4), Fl + .1 + k * .45, .45, (-1) ** k * .6, 'fx')
+for k, (dt, p) in enumerate(((.2, -.5), (.5, .5), (.9, 0), (1.5, -.3))): add(firework(1 - k * .1), Fl + dt, .5, p, 'fx')
+add(flap(14), Fl + .9, .6, -.3, 'fx'); add(boing(.4), Fl + 1.5, .3, .3, 'fx')
+# 8 DESCENT: falling whistle + crowd anticipation
+add(whistle_down(1.5), De, .65, 0, 'fx'); add(riser(1.4, .9), De, .4, 0, 'fx'); add(crowd(2.0, .9) * 1.3, De + .4, .6, 0, 'fx', .5)
+epic_drums(De, Ca, .5, 1)
+# 9 CATCH: whoosh in, slap + thud, crowd roar, SIX sting
+add(whoosh(.5), Ca - .05, .8, 0, 'fx'); add(whistle_down(.8), Ca, .4, 0, 'fx')
+add(slap(), CT, 1.1, 0, 'fx'); add(thud(), CT, .6, 0, 'fx'); add(impact(1.6), CT, .8, 0, 'fx'); add(taiko_ens(1.2), CT, .9, 0, 'drums'); HITS.append(CT)
+add(crowd(2.5, .05) * 1.9, CT + .03, 1.0, 0, 'fx', .5); add(sting([62, 66, 69, 74]), CT + .05, .8, 0, 'music', .4)
+add(choir([62, 66, 69, 74], 1.0, .1, .6), CT + .05, .55, 0, 'music', .5)
+# 10 TWIST: soft emotional piano + strings, crowd faded down
+add(crowd(2.0, .3), Tw, .35, 0, 'fx', .5)
+theme(Tw + .05, 'piano', 0, 0, 8, .6, beat=.3); theme(Tw + .05, 'strings', 12, 0, 8, .4, beat=.3)
+for k, m in enumerate((86, 90, 93, 98)): add(celesta(m, 1.6), Tw + 1.0 + k * .15, .4, .2, 'music')
+# 11 END CARD: comedy stings + pops
+add(whoosh(.5), En - .05, .7, 0, 'fx')
+for at, ch in ((En, [62, 66, 69]), (En + .3, [59, 62, 66]), (En + .6, [62, 66, 69, 74])): add(brass(ch, .5, .04), at, .8, 0, 'music', .4); add(taiko_ens(1.0), at, .85, 0, 'drums'); HITS.append(at)
+add(boing(.6), En + .9, .5, .2, 'fx'); add(pop(), En + 1.0, .5, 0, 'fx'); add(pop(), En + 1.2, .5, 0, 'fx'); add(ding(), En + 1.25, .4, 0, 'fx')
+add(wahwah(), En + 1.6, .35, 0, 'music'); theme(En + .9, 'brass', 0, 12, 16, .6, beat=.3)
 
 # ============================ MIX ============================
 t_all = np.arange(N) / SR

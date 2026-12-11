@@ -424,9 +424,13 @@ Score (`audio_rohit.py`): one continuous piece. Pizzicato + bassoon for the gags
   comet along the grass, diving fielder, bowler's waterfall tears → montage (RUN!, NEED 30→0, winning hit) → roar → ring kiss + look up → "THE CHASE MASTER."
 - Reuses the anime FX from episode 18 (`glowEyes`, `aura`, `sfx`, `mangaBox`, `comet`, `waterfall`, `sweat`). Shorts safe zone.
 
-## "POV: You're the Ball" (Kohli, 18 s + 0.4 s cover)
+## "POV: You're the Ball" (Kohli, 19 s + 0.4 s cover)
 
 - `pov_ball.html` scenes, `audio_pov_ball.py` score, `build_pov_ball.sh` build → `out/pov_ball_kohli_short.mp4`
-- First-person from the ball: red stitched "eyelids" (`lids`, `lidK` blinks) frame every shot; the ball's thoughts are the subtitles (`thought`).
-- Beats: bowler's grip → bouncing run-up → rocketing at Kohli (glowing eyes, aura) → slow-mo bat → KRAK! → spinning flight
-  over the stadium (top-down, pigeon) → falling into the crowd → a kid in an 18 shirt catches it → "...worth it" → end card.
+- 11 scenes (`T` table): hook (scared ball close-up, Kohli silhouette) → run-up in the grip → recognition zoom ("NUMBER 18?!",
+  record scratch) → fear (aura, power-up) → side-on slow-mo cover drive, full stroke from the stance → impact (0.1 s hit-stop,
+  flash, shockwave, KRAK!) → spinning flight → descent into raised hands → TV-style catch by a kid in a plain yellow tee (SIX! banner)
+  → twist (kid celebrates, pull back to Kohli pointing, soft piano) → purple/gold end card with a comment question.
+- Red stitched eyelids (`lids`) only on the ball's POV shots (`POV()`); external shots have none. The ball's thoughts are the subtitles.
+- Whip-pan cuts (`WHIPS`, horizontal blur filter `#whip`) at drive, flight, catch and end card.
+- No "CAUGHT!" text anywhere, so the catch can't read as a dismissal. A small "Fan Animation" label sits on every frame.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# "POV: You're the Ball" — Kohli (18 s)
+# "POV: You're the Ball" — Kohli (19 s, 11-scene spec)
 set -e
 cd "$(dirname "$0")"
 SCENE=pov_ball.html node render.js out/pov_ball_silent.mp4 30
