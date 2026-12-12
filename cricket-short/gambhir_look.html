@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Gambhir Look</title><style>html,body{margin:0;background:#f2efe6}</style></head><body>
+<svg id="s" width="1400" height="620" viewBox="0 440 1400 620"></svg>
+<script src="lib.js"></script><script src="batrig.js"></script>
+<script>
+FX.shade = FX.rim = true;
+// matched to the reference photo: jet-black side-part quiff, thick dark brows, deep-set eyes, long straight nose, slim jaw, light stubble
+const GG_POLO = { ...GAMBHIR, jersey: '#15151a', jersey2: '#2a2a33', trousers: '#2a2a33' };
+let o = '<rect y="400" width="1400" height="700" fill="#f2efe6"/>';
+[['smile', 'normal'], ['flat', 'normal'], ['roar', 'angry']].forEach(([m, e], i) => o += player(GG_POLO, { x: 230 + i * 470, y: 1650, scale: 1.2, pose: 'rest', expr: e, mouth: m, t: 0 }));
+document.getElementById('s').innerHTML = '<defs>' + fxDefs() + GOLD_DEFS + '</defs>' + o;
+</script></body></html>
