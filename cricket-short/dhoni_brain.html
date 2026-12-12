@@ -870,7 +870,7 @@ function raceSide(t, l) {   // slow-mo side-on: the runner dives, Dhoni breaks t
   else {
     const ang = lerp(0, 80, easeOut(prog(d, RUN, .95))), fx = lerp(-30, -20, dv) + 14 * prog(d, LAND, LAND + .3), fy = GY - 70 * Math.sin(Math.PI * Math.min(1, dv)) - 20 * prog(d, RUN, LAND);
     o += `<g transform="translate(${f(fx)},${f(fy)}) rotate(${f(ang)})">` + player({ ...BAN, hairColor: '#7a4e30' }, { x: 0, y: 0, scale: SC, pose: 'celebrate', helmetOn: true, expr: 'scared', mouth: 'o', t }) + `</g>`;
-    if (d > LAND && d < LAND + .25) o += `<g opacity="${f(1 - (d - LAND) / .25)}">${smoke(t, fx + 330, GY, 300, '#e8d2a0', 8, 3)}</g>`;
+    if (d > LAND && d < LAND + .25) { const k = (d - LAND) / .25; for (let i = 0; i < 6; i++) o += `<circle cx="${f(fx + 200 + i * 45)}" cy="${f(GY - 10 - k * 30 - (i % 2) * 12)}" r="${f(10 + k * 22)}" fill="#f0deb4" opacity="${f((1 - k) * .8)}"/>`; }
   }
   if (hit && d < HITD + .2) o += burst(SX, GY - 230, 280, 14, '#fff6c0');
   // the gap
