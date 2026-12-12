@@ -472,3 +472,11 @@ The story is told through the #17 shirt:
 - "Once RCB. Always RCB."
 
 Kits are generic with no logos, and real players never speak.
+
+## INSIDE THALA'S BRAIN — Dhoni's last ball (30 s, SFX only)
+
+`./build_dhoni_brain.sh` → `out/dhoni_brain_short.mp4`. India v Bangladesh, World T20, Bengaluru, 23 Mar 2016:
+11 needed off Pandya's last over, 2 off 3 after two fours, two catches in the deep, Dhoni takes his glove off and
+runs out the last-ball runner, India win by 1 run. Heart-monitor hook (crowd 180, Pandya 200, Dhoni 60), a chibi
+brain-cell control room sipping chai, the glove-off plan, the race to the stumps. No music: add a song in the
+Shorts editor. Bangladesh players are generic green-kit figures; real players never speak.
