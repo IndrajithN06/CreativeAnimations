@@ -868,21 +868,21 @@ function raceSide(t, l) {   // slow-mo side-on: the runner dives, Dhoni breaks t
   const RUN = .55, LAND = 1.25, dv = prog(d, RUN, LAND);
   if (d < RUN) o += player({ ...BAN, hairColor: '#7a4e30' }, { x: lerp(-110, -30, d / RUN), y: GY, scale: SC, pose: 'rest', bat: true, helmetOn: true, stride: d * 22, expr: 'scared', mouth: 'o', t });
   else {
-    const ang = lerp(0, 80, easeOut(prog(d, RUN, .95))), fx = lerp(-30, -20, dv) + 14 * prog(d, LAND, LAND + .3), fy = GY - 70 * Math.sin(Math.PI * Math.min(1, dv)) - 20 * prog(d, RUN, LAND);
+    const ang = lerp(0, 80, easeOut(prog(d, RUN, .95))), fx = lerp(-30, -20, dv) + 150 * easeOut(prog(d, HITD, 1.7)), fy = GY - 70 * Math.sin(Math.PI * Math.min(1, dv)) - 20 * prog(d, RUN, LAND);   // momentum carries him over the line AFTER the bails are off
     o += `<g transform="translate(${f(fx)},${f(fy)}) rotate(${f(ang)})">` + player({ ...BAN, hairColor: '#7a4e30' }, { x: 0, y: 0, scale: SC, pose: 'celebrate', helmetOn: true, expr: 'scared', mouth: 'o', t }) + `</g>`;
     if (d > LAND && d < LAND + .25) { const k = (d - LAND) / .25; for (let i = 0; i < 6; i++) o += `<circle cx="${f(fx + 200 + i * 45)}" cy="${f(GY - 10 - k * 30 - (i % 2) * 12)}" r="${f(10 + k * 22)}" fill="#f0deb4" opacity="${f((1 - k) * .8)}"/>`; }
   }
   if (hit && d < HITD + .2) o += burst(SX, GY - 230, 280, 14, '#fff6c0');
   // the gap
-  if (d > LAND + .1) { const bx = CX - 46;
-    o += `<path d="M${bx},1470 L${CX},1470" stroke="#ffd21f" stroke-width="7" marker-start="url(#arr)" marker-end="url(#arr)"/>` + `<line x1="${CX + 6}" y1="1440" x2="${CX + 12}" y2="1590" stroke="#ff2a2a" stroke-width="10" filter="url(#glowFx)"/>`;
+  if (d > HITD + .1) { const bx = lerp(-30, -20, (HITD - RUN) / (LAND - RUN)) + 1134 * SC;   // where the bat tip was when the bails came off
+    o += `<line x1="${f(bx)}" y1="1420" x2="${f(bx)}" y2="1600" stroke="#ffd21f" stroke-width="5" stroke-dasharray="12 8"/><path d="M${f(bx)},1470 L${CX},1470" stroke="#ffd21f" stroke-width="7" marker-start="url(#arr)" marker-end="url(#arr)"/>` + `<line x1="${CX + 6}" y1="1440" x2="${CX + 12}" y2="1590" stroke="#ff2a2a" stroke-width="10" filter="url(#glowFx)"/>`;
   }
   o = cam2(o, lerp(480, 520, prog(d, .4, 1.2)), 1240, lerp(1.08, 1.18, prog(d, .3, 1.2)));
   o = impactFrame(o, d, HITD, .08);
   o = `<g transform="${shake(t, hit && d < HITD + .4 ? 16 : 0)}">${o}</g>`;
   o += `<g transform="translate(90,1460)"><rect width="240" height="60" rx="12" fill="#000" opacity=".6"/><text x="120" y="42" font-family="${F}" font-weight="900" font-size="34" text-anchor="middle" fill="#fff">⏸ SLOW-MO</text></g>`;
   o += hit ? slam(540, 300, 'RUN OUT!! 💥', 110, '#ff3b2f', d, HITD + .03, -5) : narr('He DIVES… 😱', d, .5, 300, 70, '#fff');
-  o += slam(540, 430, 'Inches short! 🤏', 70, '#ffd21f', d, LAND + .15, 3);
+  o += slam(540, 430, 'Inches short! 🤏', 70, '#ffd21f', d, HITD + .2, 3);
   return o;
 }
 function sRace(t) {

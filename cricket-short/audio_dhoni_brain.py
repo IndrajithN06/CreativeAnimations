@@ -452,7 +452,7 @@ add(zip_rip(.5), PLN + 2.0, .9, .2, 'fx'); add(whoosh(.8), PLN + 2.1, .5, .3, 'f
 add(whoosh(.5), RCE + .1, .7, -.4, 'fx'); add(whoosh(.35), RCE + .5, .7, .2, 'fx'); add(boing(.3), RCE + .6, .35, 0, 'fx')
 add(footsteps(2.0, 9), RCE + 1.0, .9, -.3, 'fx'); add(footsteps(2.0, 11), RCE + 1.0, .9, .3, 'fx'); add(riser(1.3), RCE + 1.0, .6, 0, 'fx')
 add(reverse_swell(.6), RCE + 1.75, .6, 0, 'fx'); add(boom(2.0), RCE + 2.3, .8, 0, 'fx'); add(heartbeat(1.0), RCE + 2.45, .9, 0, 'fx'); add(heartbeat(1.0), RCE + 3.05, .9, 0, 'fx')
-add(fire_whoosh(1.0), RCE + 2.95, .6, -.3, 'fx'); add(thud(), RCE + 3.86, 1.0, -.2, 'fx'); add(lp(noise(.6), 1500) * env(.6, .01, .3) * .5, RCE + 3.86, .8, -.2, 'fx')
+add(fire_whoosh(1.0), RCE + 2.95, .6, -.3, 'fx'); add(thud(), RCE + 3.86, 1.0, -.2, 'fx'); add(lp(noise(1.0), 1500) * env(1.0, .01, .5) * .55, RCE + 3.86, .9, .1, 'fx')   # the slide over the line
 add(stump_hit(), RCE + 3.49, 1.4, 0, 'fx'); add(impact(2.2), RCE + 3.49, 1.0, 0, 'fx'); add(crash(1.5), RCE + 3.49, .6, 0, 'fx'); add(roar_swell(1.4), RCE + 3.6, 1.3, 0, 'fx', .9)
 add(whistle(.6), RCE + 3.9, 1.0, -.4, 'fx'); add(whistle(.5), RCE + 4.1, .9, .4, 'fx')
 # 8 WIN — fireworks, the brain-room high five
