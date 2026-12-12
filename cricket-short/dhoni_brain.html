@@ -828,6 +828,21 @@ function sPlan(t) {
   o += `<g transform="translate(90,1460)"><rect width="230" height="60" rx="12" fill="#000" opacity=".6"/><text x="115" y="42" font-family="${F}" font-weight="900" font-size="34" text-anchor="middle" fill="#fff">⏸ SLOW-MO</text></g>`;
   return o + narr('He took his glove off', l, .1, 300, 66, '#fff') + narr('BEFORE the ball 👀', l, .6, 400, 80, '#ffd21f') + sfx(820, 860, 'shhk', 64, ICE, l, .7, 8);
 }
+/* ---- superspeed: afterimages, lightning crackle, streaks (generic speed FX, no costume/logo) ---- */
+function speedGhost(svg, op) { return `<g opacity="${f(op)}" style="filter:sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.3)">${svg}</g>`; }
+function crackle(t, cx, cy, r, n = 5, seed = 1) {
+  const R = rng(seed + Math.floor(t * 24)); let o = '';
+  for (let i = 0; i < n; i++) { const a = R() * Math.PI * 2, x0 = cx + Math.cos(a) * r * .5, y0 = cy + Math.sin(a) * r * .9;
+    let d = `M${f(x0)},${f(y0)}`, x = x0, y = y0; for (let k = 0; k < 4; k++) { x += Math.cos(a) * r * .18 + (R() - .5) * r * .25; y += Math.sin(a) * r * .18 + (R() - .5) * r * .25; d += ` L${f(x)},${f(y)}`; }
+    o += `<path d="${d}" fill="none" stroke="#ffd21f" stroke-width="${f(r * .07)}" opacity=".6" filter="url(#glowFx)"/><path d="${d}" fill="none" stroke="#fffbe0" stroke-width="${f(r * .025)}"/>`; }
+  return o;
+}
+function streaks(t, x, y, dirx, diry, len, h, n = 9, seed = 3) {   // speed streaks trailing behind (dirx,diry = direction of travel)
+  const R = rng(seed + Math.floor(t * 30)); let o = '';
+  for (let i = 0; i < n; i++) { const off = (R() - .5) * h, px = -diry, py = dirx, sx = x + px * off, sy = y + py * off, l = len * (.5 + R() * .7);
+    o += `<line x1="${f(sx)}" y1="${f(sy)}" x2="${f(sx - dirx * l)}" y2="${f(sy - diry * l)}" stroke="${i % 3 ? '#ffd21f' : '#ffffff'}" stroke-width="${f(3 + R() * 6)}" stroke-linecap="round" opacity="${f(.4 + R() * .5)}"/>`; }
+  return o;
+}
 /* ---------------- 7: THE RACE — high broadcast angle behind the bowler ---------------- */
 function cupHands(x, y, sc, skin) {   // a ball held in two cupped hands, fingers wrapped over it
   const sh = mixHex(skin, '#3a1a0a', .35);
@@ -857,9 +872,16 @@ function raceSide(t, l) {   // slow-mo side-on: the runner dives, Dhoni breaks t
   let o = stadium(t, hit ? 1 : 0) + `<rect y="1430" width="1080" height="170" fill="#d9b779"/><rect y="1600" width="1080" height="320" fill="#2f8c45"/>`;
   o += `<path d="M${CX - 6},1430 L${CX + 6},1430 L${CX + 14},1600 L${CX + 2},1600 Z" fill="#fff"/>`;
   // Dhoni sprints in from the right and breaks the stumps
-  const dx = hit ? SX + 230 * SC : lerp(1080, SX + 230 * SC, easeOut(prog(d, 0, .85)));
-  o += player({ ...DH, pads: true }, hit || d > .85 ? { x: SX + 230 * SC, y: GY, scale: SC, pose: 'stump', expr: 'focus', mouth: 'tight', t }
-    : { x: dx, y: GY, scale: SC, pose: 'reach', dir: -1, ext: .8, hand: 'fist', stride: d * 20, expr: 'focus', mouth: 'tight', look: -1, t });
+  const dx = hit ? SX + 230 * SC : lerp(1300, SX + 230 * SC, prog(d, 0, .85));
+  const dxAt = dd => lerp(1300, SX + 230 * SC, prog(dd, 0, .85));
+  const runD = (x, dd) => `<g transform="rotate(-12 ${f(x)} ${GY})">` + player({ ...DH, pads: true }, { x, y: GY, scale: SC, pose: 'reach', dir: -1, ext: .8, hand: 'fist', stride: dd * 20, expr: 'focus', mouth: 'tight', look: -1, t }) + `</g>`;
+  if (!hit && d < .85) {
+    o += `<ellipse cx="${f(dx + 40)}" cy="${f(GY - 260)}" rx="260" ry="300" fill="#ffd21f" opacity=".18" filter="url(#dof)"/>` + streaks(t, dx + 60, GY - 260, -1, 0, 520, 480, 12, 5);
+    for (let i = 4; i >= 1; i--) { const dd = d - i * .045; if (dd > 0) o += speedGhost(runD(dxAt(dd), dd), .5 - i * .1); }
+  }
+  o += hit || d > .85 ? player({ ...DH, pads: true }, { x: SX + 230 * SC, y: GY, scale: SC, pose: 'stump', expr: 'focus', mouth: 'tight', t }) : runD(dx, d);
+  if (!hit && d < .85) o += crackle(t, dx, GY - 260, 300, 6, 7);
+  if (hit && d < HITD + .35) o += crackle(t, SX, GY - 150, 260, 7, 11);
   if (!hit) o += ball(d > .85 ? SX + 10 : dx - 230 * SC, d > .85 ? GY - 340 * SC : GY - 425 * SC, 12, 0);
   // the stumps
   const sH = 220;
@@ -877,7 +899,7 @@ function raceSide(t, l) {   // slow-mo side-on: the runner dives, Dhoni breaks t
   if (d > HITD + .1) { const bx = lerp(-30, -20, (HITD - RUN) / (LAND - RUN)) + 1134 * SC;   // where the bat tip was when the bails came off
     o += `<line x1="${f(bx)}" y1="1420" x2="${f(bx)}" y2="1600" stroke="#ffd21f" stroke-width="5" stroke-dasharray="12 8"/><path d="M${f(bx)},1470 L${CX},1470" stroke="#ffd21f" stroke-width="7" marker-start="url(#arr)" marker-end="url(#arr)"/>` + `<line x1="${CX + 6}" y1="1440" x2="${CX + 12}" y2="1590" stroke="#ff2a2a" stroke-width="10" filter="url(#glowFx)"/>`;
   }
-  o = cam2(o, lerp(480, 520, prog(d, .4, 1.2)), 1240, lerp(1.08, 1.18, prog(d, .3, 1.2)));
+  o = cam2(o, lerp(560, 520, prog(d, .3, 1.0)), 1240, lerp(1.0, 1.18, prog(d, .7, 1.2)));
   o = impactFrame(o, d, HITD, .08);
   o = `<g transform="${shake(t, hit && d < HITD + .4 ? 16 : 0)}">${o}</g>`;
   o += `<g transform="translate(90,1460)"><rect width="240" height="60" rx="12" fill="#000" opacity=".6"/><text x="120" y="42" font-family="${F}" font-weight="900" font-size="34" text-anchor="middle" fill="#fff">⏸ SLOW-MO</text></g>`;
@@ -894,7 +916,14 @@ function sRace(t) {
   const ud = lerp(1.34, 1.03, easeIn(prog(lt, 1.0, HIT))), sd = PS(ud), stX = PX(1.0, 0);
   const dhoniX = after ? stX + 225 * PS(1.0) : PX(ud, lerp(0, 30, prog(lt, 1, HIT)));
   const dPose = lt < 1.0 ? { pose: 'keeper', expr: 'focus', mouth: 'flat' } : after ? { pose: 'stump', expr: 'focus', mouth: 'tight' } : { pose: 'reach', dir: -1, ext: .8, hand: 'fist', stride: lt * 18, expr: 'focus', mouth: 'tight' };
-  items.push([after ? 1.02 : ud, player({ ...DH, pads: true, keeper: lt < 1.0 }, { x: dhoniX, y: PY(after ? 1.02 : ud), scale: after ? PS(1.02) : sd, look: -1, t, ...dPose })
+  const sprint = lt > 1.0 && !after;
+  let fxd = '';
+  if (sprint) {
+    const udAt = l2 => lerp(1.34, 1.03, easeIn(prog(l2, 1.0, HIT)));
+    fxd += `<ellipse cx="${f(dhoniX)}" cy="${f(PY(ud) - 450 * sd)}" rx="${f(300 * sd)}" ry="${f(560 * sd)}" fill="#ffd21f" opacity=".2" filter="url(#dof)"/>` + streaks(t, dhoniX, PY(ud) - 450 * sd, 0, 1, 900 * sd, 520 * sd, 10, 9);
+    for (let i = 4; i >= 1; i--) { const l2 = lt - i * .06; if (l2 > 1.0) { const u2 = udAt(l2); fxd += speedGhost(player({ ...DH, pads: true }, { x: PX(u2, lerp(0, 30, prog(l2, 1, HIT))), y: PY(u2), scale: PS(u2), look: -1, t, pose: 'reach', dir: -1, ext: .8, hand: 'fist', stride: l2 * 18, expr: 'focus', mouth: 'tight' }), .5 - i * .1); } }
+  }
+  items.push([after ? 1.02 : ud, fxd + player({ ...DH, pads: true, keeper: lt < 1.0 }, { x: dhoniX, y: PY(after ? 1.02 : ud), scale: after ? PS(1.02) : sd, look: -1, t, ...dPose }) + (sprint ? crackle(t, dhoniX, PY(ud) - 450 * sd, 560 * sd, 6, 3) : '')
     + (lt > .85 && !after ? ball(dhoniX - (lt < 1 ? 0 : 250) * sd, PY(ud) - (lt < 1 ? 400 : 470) * sd, 16 * sd / .44, 0) : '')]);
   // striker: misses, then runs to the bowler's end (towards us)
   const us = lt < .75 ? .95 : lerp(.95, .45, prog(lt, .75, 3.2)), ss = PS(us);
