@@ -1413,7 +1413,21 @@ function player(p, s) {
   if (s.shades) o += `<g transform="translate(${f(s.headX || 0)},0)"><path d="M-96,-760 L96,-760" stroke="${INK}" stroke-width="9"/>
     ${[-1, 1].map(sd => `<path d="M${sd * 6},-762 L${sd * 86},-762 Q${sd * 86},-714 ${sd * 50},-712 Q${sd * 10},-712 ${sd * 6},-762 Z" fill="#101018" stroke="${INK}" stroke-width="6"/><path d="M${sd * 22},-752 L${sd * 40},-734" stroke="#ff9ad8" stroke-width="6" stroke-linecap="round" opacity=".75"/><path d="M${sd * 50},-752 L${sd * 58},-744" stroke="#7fe0ff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`).join('')}</g>`;
   if (p.bindi) o += `<circle cx="${f(s.headX || 0)}" cy="-782" r="9" fill="#d0102e" ${OL}/>`;
-  if (s.helmetOn) o += `<g transform="translate(${f(s.headX || 0)},0)">
+  if (s.helmetOn && p.proHelmet) {         // modern batting helmet: rounded shell, peak, ear guards, steel grille (no badges)
+    const hc = p.helmet || '#14244a', hl = mixHex(hc, '#ffffff', .25), hd = mixHex(hc, '#000000', .35);
+    let hm = `<g transform="translate(${f(s.headX || 0)},0)">`;
+    if (s.back) hm += `<path d="M-126,-770 Q-140,-872 -96,-918 Q-56,-950 0,-950 Q56,-950 96,-918 Q140,-872 126,-770 L122,-680 Q0,-636 -122,-680 Z" fill="${hc}" ${OL}/><path d="M-100,-672 Q0,-640 100,-672 L96,-650 Q0,-620 -96,-650 Z" fill="#1a1a1e" ${OL}/>`;
+    else hm += `<path d="M-126,-770 Q-140,-872 -96,-918 Q-56,-950 0,-950 Q56,-950 96,-918 Q140,-872 126,-770 L124,-700 Q122,-660 104,-648 L96,-712 Q60,-776 0,-780 Q-60,-776 -96,-712 L-104,-648 Q-122,-660 -124,-700 Z" fill="${hc}" ${OL}/>`;
+    hm += `<path d="M-70,-930 Q0,-952 70,-930" fill="none" stroke="${hl}" stroke-width="12" stroke-linecap="round" opacity=".8"/><path d="M-100,-880 Q-108,-820 -110,-790" fill="none" stroke="${hl}" stroke-width="8" stroke-linecap="round" opacity=".5"/>`;
+    if (!s.back) {
+      hm += `<path d="M-140,-786 Q0,-838 140,-786 L146,-760 Q0,-812 -146,-760 Z" fill="${hc}" ${OL}/><path d="M-138,-764 Q0,-812 138,-764 Q0,-792 -138,-764 Z" fill="${hd}"/>`;
+      [-1, 1].forEach(sd => hm += `<path d="M${sd * 98},-744 Q${sd * 132},-740 ${sd * 128},-690 Q${sd * 124},-650 ${sd * 100},-640 Q${sd * 88},-690 ${sd * 98},-744 Z" fill="#1a1a1e" ${OL}/><circle cx="${sd * 113}" cy="-700" r="7" fill="#55585e"/>`);
+      const bar = d => `<path d="${d}" fill="none" stroke="#2a2e34" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d4dae2" stroke-width="5.5" stroke-linecap="round"/>`;
+      hm += bar('M-112,-706 Q0,-736 112,-706') + bar('M-104,-664 Q0,-690 104,-664') + bar('M-84,-620 Q0,-640 84,-620');
+      hm += bar('M-46,-718 L-40,-606') + bar('M46,-718 L40,-606') + bar('M-112,-706 Q-104,-640 -84,-620') + bar('M112,-706 Q104,-640 84,-620') + bar('M-40,-606 Q0,-590 40,-606');
+    }
+    o += hm + `</g>`;
+  } else if (s.helmetOn) o += `<g transform="translate(${f(s.headX || 0)},0)">
     <path d="M-118,-724 Q-126,-940 0,-950 Q126,-940 118,-724 Q60,-760 0,-760 Q-60,-760 -118,-724 Z" fill="${p.helmet || '#1c1c1c'}" ${OL}/>
     <path d="M-126,-728 Q0,-770 126,-728 L120,-706 Q0,-744 -120,-706 Z" fill="${mixHex(p.helmet || '#1c1c1c', '#ffffff', .2)}" ${OL}/>
     <path d="M-96,-700 Q0,-728 96,-700 M-92,-660 Q0,-686 92,-660 M-80,-620 Q0,-640 80,-620 M-40,-712 L-36,-600 M0,-720 L0,-596 M40,-712 L36,-600" fill="none" stroke="#9aa3ad" stroke-width="8" stroke-linecap="round"/>

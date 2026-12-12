@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#223}</style></head><body>
+<svg id="stage" width="1200" height="700" viewBox="0 0 1200 700" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="lib.js"></script><script>
+FX.shade = FX.rim = false;
+const BAN = { skin: '#a8714a', hairStyle: 'none', hairColor: '#1a1210', helmet: '#0b5a38', proHelmet: true, jersey: '#00704a', jersey2: '#e4202f', trousers: '#00704a', num: '', headW: 1.0, chin: 6, pads: true, noStripes: true };
+const NAVY = { ...KOHLI, hairStyle: 'none', helmet: '#14244a', proHelmet: true };
+let o = `<defs>${fxDefs()}</defs>`;
+o += player(NAVY, { x: 300, y: 1330, scale: 1.2, pose: 'rest', helmetOn: true, expr: 'focus', mouth: 'flat', t: 0 });
+o += player(BAN, { x: 900, y: 1330, scale: 1.2, pose: 'rest', helmetOn: true, expr: 'scared', mouth: 'o', t: 0 });
+document.getElementById('stage').innerHTML = o;
+</script></body></html>

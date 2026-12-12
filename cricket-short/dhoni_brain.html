@@ -521,7 +521,7 @@ function ground(t, flash = 0, cheer = .6) { return nightBg(t, flash) + `<rect y=
 const DH = { ...DHONI, look: 'short', hairColor: '#1e1612', beardColor: '#1e1612' };   // 2016: short hair, stubble
 const DHK = { ...DH, keeper: true, pads: true };
 const HPI = { ...HARDIK, name: 'PANDYA' };
-const BAN = { skin: '#a8714a', hairStyle: 'undercut', hairColor: '#1a1210', helmet: '#0b4a30', jersey: '#00704a', jersey2: '#e4202f', trousers: '#00704a', num: '', headW: 1.0, chin: 6, pads: true, noStripes: true };
+const BAN = { skin: '#a8714a', hairStyle: 'none', hairColor: '#1a1210', helmet: '#0b5a38', proHelmet: true, jersey: '#00704a', jersey2: '#e4202f', trousers: '#00704a', num: '', headW: 1.0, chin: 6, pads: true, noStripes: true };
 const TM = { ...FIELDER, jersey: '#1a56c4', jersey2: '#ff8c1a', trousers: '#163f8f', num: '' };
 const ICE = '#7fe0ff', HOT = '#ff3b2f', CHAI = '#b8743a';
 let PID = 0;
@@ -765,8 +765,10 @@ function sWk(t) {
     } else {        // catch in the deep
       const v = u - .8, by = lerp(-80, 1080, easeIn(prog(v, 0, .45))), caught = v > .45;
       o = stadium(t, caught ? 1 : 0) + rope(1560, 1);
-      o += player(TM, { x: 540 + (n ? -20 : 20), y: 1800, scale: 1.0, pose: caught ? 'celebrate' : 'open', noBat: true, expr: caught ? 'happy' : 'focus', mouth: caught ? 'grin' : 'o', t });
-      o += ball(540 + (n ? -20 : 20), caught ? 1800 - 860 : by, 26, v * 1600);
+      const fx_ = 540 + (n ? -20 : 20), cy_ = 1800 - 470;
+      const bY = lerp(-80, cy_, easeIn(prog(v, 0, .45)));
+      o += player(TM, { x: fx_, y: 1800, scale: 1.0, pose: v > .38 ? 'clap' : 'open', noBat: true, expr: caught ? 'happy' : 'focus', mouth: caught ? 'grin' : 'o', t: v > .38 ? 0 : t });
+      o += caught ? cupHands(fx_, cy_, 1.0, TM.skin) : ball(fx_, bY, 26, v * 1600);
       o = `<g transform="${shake(t, caught && v < .7 ? 12 : 0)}">${cam2(o, 540, 1250, 1.05)}</g>`;
       o += sfx(540, 560, n ? 'WICKET!!' : 'WICKET!', n ? 108 : 96, '#e4202f', v, .45, n ? 6 : -6);
       o += ballChips(320, 330, ['1', '4', '4', 'W', 'W'].slice(0, caught ? 4 + n : 3 + n), 9, [0, 0, 0, 0, 0]);
@@ -817,38 +819,78 @@ function sPlan(t) {
   o += `<g transform="translate(90,1460)"><rect width="230" height="60" rx="12" fill="#000" opacity=".6"/><text x="115" y="42" font-family="${F}" font-weight="900" font-size="34" text-anchor="middle" fill="#fff">⏸ SLOW-MO</text></g>`;
   return o + narr('He took his glove off', l, .1, 300, 66, '#fff') + narr('BEFORE the ball 👀', l, .6, 400, 80, '#ffd21f') + sfx(820, 860, 'shhk', 64, ICE, l, .7, 8);
 }
-/* ---------------- 7: THE RACE ---------------- */
+/* ---------------- 7: THE RACE — high broadcast angle behind the bowler ---------------- */
+function cupHands(x, y, sc, skin) {   // a ball held in two cupped hands, fingers wrapped over it
+  const sh = mixHex(skin, '#3a1a0a', .35);
+  let o = `<g transform="translate(${f(x)},${f(y)}) scale(${sc})">` + ball(0, 0, 30, 20);
+  [-1, 1].forEach(sd => {
+    o += `<path d="M${sd * 62},34 Q${sd * 66},-10 ${sd * 36},-34 Q${sd * 18},-20 ${sd * 14},6 Q${sd * 16},34 ${sd * 30},44 Z" fill="${skin}" stroke="#000" stroke-width="5" stroke-linejoin="round"/>`;
+    [[-24, 10], [-8, 12], [8, 11], [22, 9]].forEach(([dy, w]) => o += `<path d="M${sd * 40},${dy} Q${sd * 14},${dy - 4} ${sd * 6},${dy + 4}" fill="none" stroke="#000" stroke-width="${w + 5}" stroke-linecap="round"/><path d="M${sd * 40},${dy} Q${sd * 14},${dy - 4} ${sd * 6},${dy + 4}" fill="none" stroke="${skin}" stroke-width="${w}" stroke-linecap="round"/>`);
+    o += `<path d="M${sd * 44},-30 Q${sd * 30},-44 ${sd * 12},-36" fill="none" stroke="#000" stroke-width="15" stroke-linecap="round"/><path d="M${sd * 44},-30 Q${sd * 30},-44 ${sd * 12},-36" fill="none" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>`;
+    o += `<path d="M${sd * 52},30 Q${sd * 40},20 ${sd * 30},36" fill="none" stroke="${sh}" stroke-width="3"/>`;
+  });
+  return o + `</g>`;
+}
+const PY = u => 1640 - 820 * u, PS = u => .36 - .06 * u, PX = (u, v) => 540 + v * PS(u);
+function topField(t, flash = 0) {
+  let o = stadium(t, flash) + `<rect y="330" width="1080" height="1590" fill="#2f8c45"/>`;
+  for (let k = 0; k < 16; k++) { const u0 = -.4 + k * .14, y0 = PY(u0 + .14), y1 = PY(u0); if (k % 2) o += `<rect y="${f(y0)}" width="1080" height="${f(y1 - y0)}" fill="#358f4a"/>`; }
+  o += `<rect y="330" width="1080" height="40" fill="#000" opacity=".15"/>`;
+  const q = (u, v) => `${f(PX(u, v))},${f(PY(u))}`;
+  o += `<path d="M${q(-.18, -170)} L${q(1.18, -170)} L${q(1.18, 170)} L${q(-.18, 170)} Z" fill="#d9b779"/><path d="M${q(.1, -130)} L${q(.9, -130)} L${q(.9, 130)} L${q(.1, 130)} Z" fill="#cfa868" opacity=".5"/>`;
+  [[.06, 1], [.94, 1], [0, .6], [1, .6]].forEach(([u, w]) => o += `<line x1="${f(PX(u, -260))}" y1="${f(PY(u))}" x2="${f(PX(u, 260))}" y2="${f(PY(u))}" stroke="#fff" stroke-width="${f(9 * PS(u) * w)}"/>`);
+  [-1, 1].forEach(sd => [[0, .06], [.94, 1]].forEach(([a, b]) => o += `<line x1="${f(PX(a - .03, sd * 150))}" y1="${f(PY(a - .03))}" x2="${f(PX(b + .03, sd * 150))}" y2="${f(PY(b + .03))}" stroke="#fff" stroke-width="${f(6 * PS(b))}"/>`));
+  return o;
+}
+function tag(x, y, s, col) { return `<text x="${f(x)}" y="${f(y)}" font-family="${F}" font-weight="900" font-size="30" text-anchor="middle" fill="${col}" stroke="#000" stroke-width="6" paint-order="stroke">${s}</text>`; }
 function sRace(t) {
-  const lt = t - T.race;
-  if (lt < 1.0) {   // short ball, missed
-    let o = pitchSide(t, 0) + player(BAN, { x: 470, y: 1690, scale: 1.05, pose: 'bat', helmetOn: true, lift: 1, swing: prog(lt, .35, .6), stance: true, t });
-    const k = prog(lt, .1, .8), bx = lerp(-60, 1150, k), by = lerp(1330, 1420, k) - Math.sin(Math.PI * k) * 40;
-    o += comet(bx, by, 600, 60, 22) + ball(bx, by, 22, lt * 2000);
-    o = cam2(o, 540, 1300, 1.1);
-    return o + sfx(800, 1020, 'MISSED!', 90, '#ffd21f', lt, .55, 6) + narr('Short ball. Missed. They RUN!', lt, .6, 1380, 54, '#fff');
+  const lt = t - T.race, HIT = 2.75, after = lt > HIT;
+  let o = topField(t, after ? 1 : 0);
+  const items = [];   // [u, svg] drawn far to near
+  // Dhoni: keeping (standing back), catches, sprints in, breaks the stumps
+  const ud = lerp(1.34, 1.03, easeIn(prog(lt, 1.0, HIT))), sd = PS(ud), stX = PX(1.0, 0);
+  const dhoniX = after ? stX + 225 * PS(1.0) : PX(ud, lerp(0, 30, prog(lt, 1, HIT)));
+  const dPose = lt < 1.0 ? { pose: 'keeper', expr: 'focus', mouth: 'flat' } : after ? { pose: 'stump', expr: 'focus', mouth: 'tight' } : { pose: 'reach', dir: -1, ext: .8, hand: 'fist', stride: lt * 18, expr: 'focus', mouth: 'tight' };
+  items.push([after ? 1.02 : ud, player({ ...DH, pads: true, keeper: lt < 1.0 }, { x: dhoniX, y: PY(after ? 1.02 : ud), scale: after ? PS(1.02) : sd, look: -1, t, ...dPose })
+    + (lt > .85 && !after ? ball(dhoniX - (lt < 1 ? 0 : 250) * sd, PY(ud) - (lt < 1 ? 400 : 470) * sd, 16 * sd / .44, 0) : '')]);
+  // striker: misses, then runs to the bowler's end (towards us)
+  const us = lt < .75 ? .95 : lerp(.95, .45, prog(lt, .75, 3.2)), ss = PS(us);
+  items.push([us, lt < .75 ? player(BAN, { x: PX(.95, -230), y: PY(.95), scale: PS(.95), pose: 'bat', helmetOn: true, lift: 1, swing: prog(lt, .5, .72), stance: true, t })
+    : player(BAN, { x: PX(us, 260), y: PY(us), scale: ss, pose: 'rest', bat: true, helmetOn: true, stride: lt * 16, expr: 'scared', mouth: 'o', t })]);
+  // non-striker: backing up, then runs to the keeper's end (away from us) — short of the crease when the stumps go
+  const ur = lerp(.02, .84, prog(lt, .7, HIT)) + (after ? .04 * prog(lt, HIT, HIT + 1.2) : 0), sr = PS(ur);
+  items.push([ur, player({ ...BAN, hairColor: '#7a4e30' }, { x: PX(ur, -260), y: PY(ur), scale: sr, pose: 'rest', bat: true, helmetOn: true, back: true, stride: lt < .7 ? null : lt * 16, t })]);
+  // Pandya: delivers, follows through off the pitch
+  const pv = lerp(90, 420, prog(lt, .3, 1.4)), pu = lerp(-.04, .1, prog(lt, .1, 1.4));
+  items.push([pu, player(HPI, { x: PX(pu, pv), y: PY(pu), scale: PS(pu), pose: 'bowl', bowl: prog(lt, 0, .3), back: true, t })]);
+  // stumps at the keeper's end (nearer than Dhoni)
+  const sH = 330 * PS(1.0);
+  items.push([1.0, after ? `<g transform="rotate(${f(-20 * easeOut(prog(lt, HIT, HIT + .6)))} ${f(stX)} ${f(PY(1.0))})">${stumpSet(stX, PY(1.0), sH).replace(/<rect x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" rx="[^"]*" fill="#e8c88a"[^>]*>/, '')}</g>` + bails(stX, PY(1.0), prog(lt, HIT, HIT + .8), sH) : stumpSet(stX, PY(1.0), sH)]);
+  items.push([0, stumpSet(PX(0, 0), PY(0), 330 * PS(0))]);
+  items.sort((a, b) => b[0] - a[0]).forEach(([, svg]) => o += svg);
+  // the ball: release, bounce, past the bat, into Dhoni's gloves
+  if (lt > .15 && lt < .85) {
+    const k = prog(lt, .15, .85), u = lerp(.02, 1.32, k), h = k < .43 ? lerp(230, 0, k / .43) : lerp(0, 150, (k - .43) / .57) - 0;
+    o += comet(PX(u, -10), PY(u) - h * PS(u), 0, -50, 10 * PS(u) / .44) + ball(PX(u, -10), PY(u) - h * PS(u), 16 * PS(u) / .44, lt * 2000);
   }
-  const l = lt - 1.0, hit = 1.75, k = Math.min(1, l / hit);
-  const SX = 560, GY = 1700;
-  let o = pitchSide(t, l > hit ? 1 : 0);
-  o += `<line x1="${SX - 120}" y1="1580" x2="${SX - 120}" y2="1700" stroke="#fff" stroke-width="8"/>`;   // popping crease
-  const dx = lerp(1000, SX + 120, easeIn(k)), rx = lerp(-40, SX - 210, k * (l > hit ? 1 : .98));
-  o += player(BAN, { x: Math.min(rx, SX - 215), y: GY, scale: .95, pose: 'rest', bat: true, helmetOn: true, stride: l * 16, expr: 'scared', mouth: 'o', look: 1, t });
-  o += speedLines(t, SX, 1300, '#ffffff', 20, 600);
-  o += player({ ...DH, pads: true }, { x: dx, y: GY, scale: .95, pose: l > hit ? 'stump' : 'reach', dir: -1, ext: .8, hand: 'fist', stride: l > hit ? null : l * 18, expr: 'focus', mouth: 'tight', look: -1, t });
-  if (l < hit) o += ball(dx - 250 * .95, GY - 470 * .95, 18, 0);
-  if (l < hit) o += stumpSet(SX, GY, 220);
-  else {
-    const u = prog(l, hit, hit + .8);
-    o += `<g transform="rotate(${f(-18 * easeOut(u))} ${SX} ${GY})">${stumpSet(SX, GY, 220).replace(/<rect x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" rx="[^"]*" fill="#e8c88a"[^>]*>/, '')}</g>` + bails(SX, GY, u, 220);
-    if (l < hit + .3) o += burst(SX, GY - 200, 260, 14, '#fff6c0');
+  // name tags before the hit
+  if (!after && lt > 1.0) o += tag(dhoniX, PY(ud) - 1010 * sd, 'DHONI 🧤', ICE) + tag(PX(ur, -260), PY(ur) - 1010 * sr, 'RUNNER', '#ff9a9a');
+  if (lt < 1.0) o += tag(PX(.95, -230), PY(.95) - 1010 * PS(.95), 'BATTER', '#fff') + tag(PX(1.34, 0), PY(1.34) - 760 * PS(1.34), 'DHONI 🧤', ICE);
+  // after the hit: the gap to the crease
+  if (after && lt > HIT + .35) {
+    const cy = PY(.94), fy = PY(ur), x0 = PX(ur, -380), w = PS(.94);
+    o += `<line x1="${f(PX(.94, -280))}" y1="${f(cy)}" x2="${f(PX(.94, 280))}" y2="${f(cy)}" stroke="#ff2a2a" stroke-width="${f(12 * w)}" filter="url(#glowFx)"/>`;
+    o += `<path d="M${f(x0)},${f(fy)} L${f(x0)},${f(cy)}" stroke="#ffd21f" stroke-width="6" marker-end="url(#arr)" marker-start="url(#arr)"/>` + tag(x0 - 40, (fy + cy) / 2 + 10, 'SHORT! ❌', '#ffd21f');
   }
-  if (false) o += `<text x="${f(dx)}" y="${f(GY - 860)}" font-family="${F}" font-weight="900" font-size="40" text-anchor="middle" fill="${ICE}" stroke="#000" stroke-width="7" paint-order="stroke">DHONI 🧤</text>`;
-  o = cam2(o, SX, 1350, lerp(1.05, 1.25, easeOut(prog(l, 0, hit))));
-  o = impactFrame(o, l, hit, .1);
-  o = `<g transform="${shake(t, l > hit && l < hit + .5 ? 18 : 3)}">${o}</g>`;
-  o += narr('Race to the stumps 🏃💨', l, 0, 300, 64, '#fff');
-  o += slam(540, 470, 'RUN OUT!! 💥', 110, '#ff3b2f', l, hit + .05, -5);
-  o += narr('Won by ONE run', l, hit + .6, 1380, 60, '#ffd21f');
+  const z = lt < 1.0 ? 1.0 : lerp(1.0, 1.75, easeInOut(prog(lt, 1.0, 2.5)));
+  o = cam2(o, 540, lerp(960, 770, easeInOut(prog(lt, 1.0, 2.5))), z);
+  if (after && lt > HIT + .35) o = `<g style="filter:saturate(.75)">${o}</g>`;
+  o = impactFrame(o, lt, HIT, .1);
+  o = `<g transform="${shake(t, after && lt < HIT + .5 ? 18 : 0)}">${o}</g>`;
+  o += lt < 1.0 ? narr('Last ball · 2 to win', lt, 0, 262, 56, '#fff') + sfx(800, 760, 'MISSED!', 80, '#ffd21f', lt, .66, 6)
+    : narr('Race to the stumps 🏃💨', lt, 1.0, 300, 64, '#fff');
+  o += slam(540, 1420, 'RUN OUT!! 💥', 110, '#ff3b2f', lt, HIT + .05, -5);
+  if (after && lt > HIT + .35) o += `<g transform="translate(90,1460)"><rect width="240" height="60" rx="12" fill="#000" opacity=".6"/><text x="120" y="42" font-family="${F}" font-weight="900" font-size="34" text-anchor="middle" fill="#fff">🔁 REPLAY</text></g>`;
   return o;
 }
 /* ---------------- 8: WIN + HIGH FIVE ---------------- */
@@ -895,6 +937,7 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
   <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1f"/><stop offset=".55" stop-color="#1a1240"/></linearGradient>
   <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8c45"/><stop offset="1" stop-color="#0f4d22"/></linearGradient>
   <linearGradient id="grassNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8c45"/><stop offset="1" stop-color="#0f4d22"/></linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#ffd21f"/></marker>
   <pattern id="scan" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="3" fill="#000" opacity=".35"/></pattern>
   <filter id="whip" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation="46 0"/></filter>
 </defs>`;
