@@ -406,7 +406,7 @@ def roar_swell(d=2.0):   # the "OHHH!" lift when a six goes up
     return x
 
 
-HK, SET, FRS, BRN, WK, PLN, RCE, WIN, END = 0, 2.5, 5, 9, 11.5, 15.5, 19.5, 24, 27
+HK, SET, FRS, BRN, WK, PLN, RCE, WIN, END = 0, 2.5, 5, 9, 12, 16, 19.5, 24, 27
 def beep(fq=1000, d=.08):
     t = tv(d); return np.sin(2 * np.pi * fq * t) * env(d, .003, .03) * .5
 def siren(d, g=1.0):
@@ -433,8 +433,10 @@ add(siren(1.4, 1.2), FRS + 2.6, .9, 0, 'fx'); add(gasp(.8), FRS + 2.6, .9, 0, 'f
 for k in range(4): add(heartbeat(.9), FRS + 2.7 + k * .35, .6, 0, 'fx')
 # 4 BRAIN — zoom in, then calm: muffled crowd, slurps, a 60 bpm beep
 add(riser(.7), BRN, .7, 0, 'fx'); add(whoosh(.5), BRN + .5, .6, 0, 'fx'); add(bell_soft(88), BRN + .72, .4, 0, 'fx')
-for i in range(2): add(beep(660, .22), BRN + 1.0 + i * 1.0, .45, .3, 'fx')
-add(slurp(.6), BRN + 1.15, .9, -.3, 'fx'); add(slurp(.5), BRN + 1.8, .7, .3, 'fx')
+for i in range(3): add(beep(660, .22), BRN + 1.0 + i * 1.0, .45, .3, 'fx')
+add(slurp(.6), BRN + .95, .9, -.3, 'fx')
+for i in range(5): add(whoosh(.25), BRN + 1.15 + i * .07, .25, (-1) ** i * .4, 'fx'); add(pop(), BRN + 1.65 + i * .07, .45, (-1) ** i * .4, 'fx')
+add(ding(), BRN + 2.0, .45, 0, 'fx'); add(bell_soft(91), BRN + 2.05, .3, 0, 'fx'); add(slurp(.5), BRN + 2.4, .6, .3, 'fx')
 # 5 WICKETS — two skied hits, two catches; then the last ball hush
 for n in (0, 1):
     b = WK + n * 1.8
@@ -444,13 +446,15 @@ add(impact(1.6), WK + 3.6, .8, 0, 'fx'); add(heartbeat(1.0), WK + 3.7, .8, 0, 'f
 # 6 PLAN — blueprint unrolls, bells; slow-mo glove off
 add(whoosh(.4), PLN - .05, .4, 0, 'fx'); add(page_flip(), PLN + .25, .8, 0, 'fx'); add(powerup(.7), PLN + .3, .4, 0, 'fx')
 for k in range(3): add(bell_soft(84 + k * 4), PLN + .9 + k * .12, .3, 0, 'fx')
-add(reverse_swell(1.0), PLN + 1.0, .5, 0, 'fx'); add(boom(2.0), PLN + 1.9, .7, 0, 'fx')
-add(zip_rip(.5), PLN + 2.5, .9, .2, 'fx'); add(whoosh(.8), PLN + 2.6, .5, .3, 'fx'); add(ding(), PLN + 3.3, .35, 0, 'fx')
+add(reverse_swell(.8), PLN + .7, .5, 0, 'fx'); add(boom(2.0), PLN + 1.5, .7, 0, 'fx')
+add(zip_rip(.5), PLN + 2.0, .9, .2, 'fx'); add(whoosh(.8), PLN + 2.1, .5, .3, 'fx'); add(ding(), PLN + 2.8, .35, 0, 'fx')
 # 7 RACE — the ball, the miss, feet, the stumps
 add(whoosh(.5), RCE + .1, .7, -.4, 'fx'); add(whoosh(.35), RCE + .5, .7, .2, 'fx'); add(boing(.3), RCE + .6, .35, 0, 'fx')
-add(footsteps(1.75, 9), RCE + 1.0, .9, -.3, 'fx'); add(footsteps(1.75, 11), RCE + 1.0, .9, .3, 'fx'); add(riser(1.7), RCE + 1.05, .7, 0, 'fx')
-add(stump_hit(), RCE + 2.75, 1.4, 0, 'fx'); add(impact(2.2), RCE + 2.75, 1.0, 0, 'fx'); add(crash(2.0), RCE + 2.75, .6, 0, 'fx'); add(roar_swell(2.5), RCE + 2.85, 1.4, 0, 'fx', .9)
-add(whistle(.8), RCE + 3.2, 1.0, -.4, 'fx'); add(whistle(.6), RCE + 3.5, .9, .4, 'fx')
+add(footsteps(2.0, 9), RCE + 1.0, .9, -.3, 'fx'); add(footsteps(2.0, 11), RCE + 1.0, .9, .3, 'fx'); add(riser(1.3), RCE + 1.0, .6, 0, 'fx')
+add(reverse_swell(.6), RCE + 1.75, .6, 0, 'fx'); add(boom(2.0), RCE + 2.3, .8, 0, 'fx'); add(heartbeat(1.0), RCE + 2.45, .9, 0, 'fx'); add(heartbeat(1.0), RCE + 3.05, .9, 0, 'fx')
+add(fire_whoosh(1.0), RCE + 2.95, .6, -.3, 'fx'); add(thud(), RCE + 3.86, 1.0, -.2, 'fx'); add(lp(noise(.6), 1500) * env(.6, .01, .3) * .5, RCE + 3.86, .8, -.2, 'fx')
+add(stump_hit(), RCE + 3.49, 1.4, 0, 'fx'); add(impact(2.2), RCE + 3.49, 1.0, 0, 'fx'); add(crash(1.5), RCE + 3.49, .6, 0, 'fx'); add(roar_swell(1.4), RCE + 3.6, 1.3, 0, 'fx', .9)
+add(whistle(.6), RCE + 3.9, 1.0, -.4, 'fx'); add(whistle(.5), RCE + 4.1, .9, .4, 'fx')
 # 8 WIN — fireworks, the brain-room high five
 add(impact(1.2), WIN, .6, 0, 'fx')
 for k, (dt, p) in enumerate(((.3, -.5), (.5, .5), (.8, 0), (1.2, -.3))): add(firework(1 - k * .1), WIN + dt, .5, p, 'fx')
@@ -460,8 +464,8 @@ add(whoosh(.4), END - .05, .4, 0, 'fx'); add(impact(1.2), END + .2, .5, 0, 'fx')
 for i in range(3): add(beep(660, .25), END + .3 + i * 1.0, .55, 0, 'fx')
 
 crowd_live(0, SET, .9, .6); crowd_live(SET, FRS, .5, .6); crowd_live(FRS, BRN, .9, .8); crowd_live(BRN + .7, WK, .6, .5, True)
-crowd_live(WK, WK + 3.6, .8, .7); crowd_live(WK + 3.6, PLN, .3, .5); crowd_live(PLN, PLN + 1.9, .4, .4, True)
-crowd_live(RCE, RCE + 2.75, .7, .6); crowd_live(RCE + 2.75, WIN + 1.7, 1.0, .9); crowd_live(WIN + 1.7, END, .5, .4, True)
+crowd_live(WK, WK + 3.6, .8, .7); crowd_live(WK + 3.6, PLN, .3, .5); crowd_live(PLN, PLN + 1.5, .4, .4, True)
+crowd_live(RCE, RCE + 2.3, .7, .6); crowd_live(RCE + 2.3, RCE + 3.49, .5, .5, True); crowd_live(RCE + 3.49, WIN + 1.7, 1.0, .9); crowd_live(WIN + 1.7, END, .5, .4, True)
 
 # ============================ MIX ============================
 t_all = np.arange(N) / SR
