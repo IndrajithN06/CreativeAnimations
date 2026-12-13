@@ -546,35 +546,49 @@ function slotRow(t, lt, spinning, kitAt, youngK) {
 }
 /* ---------------- 1: HOOK — the jersey slot machine ---------------- */
 function sHook(t) {
-  const lt = t - T.hook, spinning = lt < 1.55, settle = backOut(prog(lt, 1.55, 1.8));
+  // reels clunk to a stop one by one (left→right), then the locked red reel gets the punch
+  const lt = t - T.hook, STOP = [.85, 1.05, 1.25, 1.45], spinning = lt < 1.55;
+  const spinI = i => lt < STOP[i];
   let o = nightBg(t, 1) + redCrowd(t, 840, 320, .6);
-  const kitAt = i => spinning ? KITS[(Math.floor(lt * 14) + i * 2) % KITS.length] : KITS[[0, 1, 5, 4][i]];
+  const kitAt = i => spinI(i) ? KITS[(Math.floor(lt * 14) + i * 2) % KITS.length] : KITS[[0, 1, 5, 4][i]];
   o += slotRow(t, lt, spinning, kitAt, false);
-  ROW.forEach(([x], i) => o += `<g transform="translate(${x},0) scale(${f(spinning ? 1 : lerp(1.15, 1, settle))}) translate(${-x},0)">${reel(x, 820, lt, i, spinning, [...KITS[[0, 1, 5, 4][i]]])}</g>`);
-  // Kohli's reel: never spins. Red, 18, a padlock.
-  o += reel(540, 820, lt, 9, false, [RD, GD, '18']) + `<g transform="translate(540,690)">${cap(0, 0, '🔒', 54)}</g>`;
-  if (!spinning && lt < 2.0) o += burst(540, 820, 160, 14, '#fff6c0');
+  ROW.forEach(([x], i) => { const st = backOut(prog(lt, STOP[i], STOP[i] + .22));
+    o += `<g transform="translate(${x},820) scale(${f(spinI(i) ? 1 : lerp(1.2, 1, st))}) translate(${-x},-820)">${reel(x, 820, lt, i, spinI(i), [...KITS[[0, 1, 5, 4][i]]])}</g>`;
+    if (!spinI(i) && lt < STOP[i] + .15) o += burst(x, 820, 110, 10, '#fff'); });
+  // Kohli's reel: never spins. Red, 18, a padlock that slams shut at 1.55
+  const lk = backOut(prog(lt, 1.55, 1.8));
+  o += `<g transform="translate(540,820) scale(${f(spinning ? 1 + .03 * Math.sin(lt * 30) : lerp(1.3, 1.08, lk))}) translate(-540,-820)">${reel(540, 820, lt, 9, false, [RD, GD, '18'])}</g>` + `<g transform="translate(540,${f(spinning ? 640 : lerp(600, 690, lk))})">${cap(0, 0, '🔒', 54)}</g>`;
+  if (!spinning && lt < 2.0) o += burst(540, 820, 220, 16, '#fff6c0') + (lt < 1.75 ? shockwave(540, 820, prog(lt, 1.55, 1.75), '#fff6c0') : '');
   for (let k = 0; k < 14; k++) { const r = rng(k + Math.floor(lt * 20)); if (spinning) o += `<rect x="${f(r() * 1080)}" y="${f(980 + r() * 600)}" width="4" height="${f(60 + r() * 140)}" fill="#fff" opacity=".25"/>`; }
-  o = cam2(o, 540, 1180, lerp(1.08, 1.0, easeOut(prog(lt, 0, 1.0))), lerp(-3, 0, easeOut(prog(lt, 0, .8))));
-  return `<g transform="${shake(t, spinning ? 5 : 0)}">${o}</g>` + `<g transform="translate(540,330) scale(${f((1 + .12 * Math.exp(-lt * 9)) * 100) / 100})">${cap(0, 0, 'Everyone switched teams… 🔄', 56, '#fff')}</g>` + (lt > 1.7 ? narr('He never did. ❤️', lt, 1.7, 440, 72, GD) : '');
+  const punch = spinning ? 0 : .1 * Math.exp(-(lt - 1.55) * 7);
+  o = cam2(o, 540, lerp(1180, 1000, easeOut(prog(lt, 1.55, 2.5))), lerp(1.08, 1.0, easeOut(prog(lt, 0, 1.0))) + punch + .1 * easeOut(prog(lt, 1.55, 2.5)), lerp(-3, 0, easeOut(prog(lt, 0, .8))));
+  const shk = spinning ? 5 : (lt < 1.75 ? 14 : 0);
+  return `<g transform="${shake(t, shk)}">${o}</g>` + `<g transform="translate(540,330) scale(${f((1 + .12 * Math.exp(-lt * 9)) * 100) / 100})">${cap(0, 0, 'Everyone switched teams… 🔄', 56, '#fff')}</g>` + (lt > 1.7 ? narr('He never did. ❤️', lt, 1.7, 440, 72, GD) : '');
 }
-/* ---------------- 2: 2008 — a 19-year-old, a red shirt ---------------- */
+/* ---------------- 2: 2008 — a 19-year-old, a red shirt (kit-up in 0.7 s, then he celebrates) ---------------- */
 function sY08(t) {
-  const lt = t - T.y08, on = lt > 1.5;
-  let o = stadium(t, on ? 1 : 0) + (on ? redCrowd(t, 760, 440, 1) : '') + `<rect y="1200" width="1080" height="720" fill="url(#grass)"/>`;
+  const lt = t - T.y08, on = lt > .7;
+  let o = stadium(t, on ? 1 : 0) + (on ? redCrowd(t, 760, 440, 1.2) : '') + `<rect y="1200" width="1080" height="720" fill="url(#grass)"/>`;
   o += `<ellipse cx="540" cy="1720" rx="300" ry="50" fill="#000" opacity=".25"/>`;
   if (!on) {
-    o += player(YKT, { x: 540, y: 1720, scale: 1.0, pose: 'rest', expr: 'happy', mouth: 'smile', look: 1, t });
-    const k = easeOut(prog(lt, .1, 1.4)), spin = .55 + .45 * Math.cos(lt * 6), jx = lerp(1250, 600, k), jy = lerp(500, 1080, k);
-    o += `<g transform="translate(${f(jx)},${f(jy)}) scale(${f(spin)},1) translate(${f(-jx)},${f(-jy)})">${jersey(jx, jy, lerp(.6, 1.0, k), Math.sin(lt * 4) * 10, RD, GD, 'KOHLI', 18)}</g>`;
+    o += player(YKT, { x: 540, y: 1720, scale: 1.0, pose: 'open', expr: 'happy', mouth: 'o', t });
+    const k = easeIn(prog(lt, 0, .7)), jx = lerp(980, 560, k), jy = lerp(700, 1150, k);
+    o += `<g transform="translate(${f(jx)},${f(jy)}) scale(${f(.4 + .6 * Math.abs(Math.cos(lt * 14)))},1) translate(${f(-jx)},${f(-jy)})">${jersey(jx, jy, lerp(.7, 1.0, k), lt * 220, RD, GD, 'KOHLI', 18)}</g>`;
+    o += speedLines(t, 540, 1150, '#fff', 30, 360);
   } else {
-    o += aura(540, 1720, 1.0, t, RD, GD) + player(YK, { x: 540, y: 1720, scale: 1.0, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'grin', t });
-    if (lt < 1.7) o += burst(540, 1100, 380, 16, '#fff6c0');
-    o += confetti(t, 50, [RD, GD, '#fff'], 11);
+    const l = lt - .7;
+    // kit-up: a ring of light sweeps down his body, then the fist pump
+    if (l < .35) o += `<ellipse cx="540" cy="${f(lerp(860, 1720, l / .35))}" rx="230" ry="40" fill="none" stroke="#fff6c0" stroke-width="18" filter="url(#glowFx)"/>`;
+    o += aura(540, 1720, 1.0, t, RD, GD) + player(YK, { x: 540, y: 1720 - Math.abs(Math.sin(l * 7)) * 40 * clamp(l / .3), scale: 1.0, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'grin', t });
+    if (l < .25) o += burst(540, 1150, 420, 16, '#fff6c0');
+    o += confetti(t, 60, [RD, GD, '#fff'], 11);
+    // crowd camera flashes
+    for (let k = 0; k < 6; k++) { const r = rng(k + Math.floor(lt * 8) * 13); if (r() < .5) o += `<circle cx="${f(r() * 1080)}" cy="${f(780 + r() * 380)}" r="${f(14 + r() * 18)}" fill="#fff" opacity=".9" filter="url(#glowFx)"/>`; }
   }
-  o = cam2(o, 540, lerp(1150, 1200, lt / 3.5), lerp(1.15, 1.0, easeOut(prog(lt, 0, 1))) + (on ? .06 * prog(lt, 1.5, 3.5) : 0));
+  const orbit = on ? Math.sin((lt - .7) * 1.4) * 5 : -4;
+  o = cam2(o, 540, lerp(1150, 1220, lt / 3.5), on ? lerp(1.25, 1.02, easeOut(prog(lt, .7, 1.6))) : 1.12, orbit);
   o = memory(o);
-  return o + yearStamp('2008', lt) + narr('A 19-year-old joins Bengaluru', lt, .3, 1400, 56);
+  return `<g transform="${shake(t, on && lt < 1.0 ? 12 : 0)}">${o}</g>` + yearStamp('2008', lt) + narr('A 19-year-old joins Bengaluru', lt, .2, 1400, 56);
 }
 /* ---------------- 3: THE SEASONS — shirts keep changing; 3 finals lost ---------------- */
 const FINALS = [2009, 2011, 2016];
@@ -590,12 +604,22 @@ function sSeas(t) {
   const cracks = FINALS.filter(y => y <= yr).length;
   let o = nightBg(t, 0) + redCrowd(t, 840, 320, .4);
   const kitAt = i => KITS[(yr * 3 + i * 5) % KITS.length];
-  o += slotRow(t, lt, false, kitAt, yr < 2014);
-  if (tick < .1) ROW.forEach(([x]) => o += `<rect x="${x - 80}" y="1180" width="160" height="200" fill="#fff" opacity="${f((1 - tick / .1) * .5)}"/>`);   // shirt swap flash
-  o += heart(540, 900, 1.3, cracks, t);
-  if (FINALS.includes(yr) && tick < .3) o += `<g transform="translate(540,1000)">${cap(0, 0, 'FINAL LOST', 44, '#ff9a9a')}</g>` + crack(540, 860, 1 - tick / .3);
-  o = cam2(o, 540, 1150, lerp(1.0, 1.06, lt / 4));
-  o = bw(o, FINALS.includes(yr) && tick < .25 ? .5 : 0);
+  // each year: the other shirts flip round (a quick squash) into new colours
+  const flipK = tick < .14 ? Math.abs(Math.cos(tick / .14 * Math.PI)) : 1;
+  let row = '';
+  ROW.forEach(([x, mi], i) => row += `<g transform="translate(${x},1400) scale(${f(Math.max(.08, flipK))},1) translate(${-x},-1400)">${player(mate(mi, kitAt(i)), { x, y: 1560, scale: .42, pose: 'rest', expr: 'normal', mouth: 'smile', t: t + i })}</g>`);
+  o += row + `<circle cx="540" cy="1330" r="${f(230 + 14 * Math.sin(t * 4))}" fill="${RD}" opacity=".22" filter="url(#dof)"/>`;
+  o += aura(540, 1600, .5 + .25 * prog(lt, 0, 3.6), t, RD, GD) + player(yr < 2014 ? YK : VKR, { x: 540, y: 1600, scale: .5, pose: 'rest', expr: lt > 3 ? 'angry' : 'calm', mouth: lt > 3 ? 'tight' : 'smile', t });
+  // flying calendar pages
+  for (let k = 0; k < 3; k++) { const u = clamp((tick + k * .12) / .46); if (u < 1) o += `<g transform="translate(${f(540 + (k - 1) * 220 + u * 300 * (k - 1))},${f(560 - u * 380)}) rotate(${f(u * 160 * (k - 1 || 1))})" opacity="${f((1 - u) * 100) / 100}"><rect x="-70" y="-50" width="140" height="100" rx="8" fill="#f4f1ea" stroke="#000" stroke-width="5"/><rect x="-70" y="-50" width="140" height="28" fill="${RD}"/></g>`; }
+  // a slow tracking push that ends close on his face as he refuses to move
+  const z = lerp(1.0, 1.75, easeInOut(prog(lt, .4, 4))), cy = lerp(1150, 1330, easeInOut(prog(lt, .4, 4)));
+  o = cam2(o, lerp(420, 540, easeOut(prog(lt, 0, 2))), cy, z, Math.sin(lt * 2) * 1.5);
+  o = `<g transform="${shake(t, FINALS.includes(yr) && tick < .2 ? 16 : 0)}">${bw(o, FINALS.includes(yr) && tick < .25 ? .5 : 0)}</g>`;
+  // heart + FINAL LOST stay fixed on screen (outside the push-in) so they never hit the year stamp
+  const hy = lerp(780, 520, easeInOut(prog(lt, .4, 4)));
+  o += heart(540, hy, 1.1 + (FINALS.includes(yr) && tick < .2 ? .25 * (1 - tick / .2) : 0), cracks, t);
+  if (FINALS.includes(yr) && tick < .38) o += `<g transform="translate(540,${f(hy + 120)}) scale(${f(backOut(prog(tick, 0, .15)) * 100) / 100})">${cap(0, 0, 'FINAL LOST', 50, '#ff9a9a')}</g>` + crack(540, hy - 40, 1 - tick / .38);
   const k = 1 + .2 * Math.exp(-tick * 18);
   o += `<g transform="translate(540,330) scale(${f(k * 100) / 100}) rotate(-3)">${cap(0, 0, String(yr), 140, FINALS.includes(yr) ? '#ff8a8a' : GD)}</g>`;
   return o + narr('3 finals lost.', lt, 2.6, 1330, 64, '#fff') + narr('He stayed. 💔', lt, 3.0, 1420, 64, GD);
@@ -610,7 +634,7 @@ function sY16(t) {
   o += aura(ox + 30, oy, .9, t, RD, GD) + batRig(VKB, { view: 'point', x: ox, y: oy, scale: 1.0, keys, u, expr: 'angry', mouth: 'tight', t });
   if (l < .45) o += ball(lerp(1000, cx, prog(l, .1, .45)), lerp(oy - 380, cy, prog(l, .1, .45)), 22, l * 800);
   else { const k = easeOut(prog(l, .5, 1.0)), bx = lerp(cx, 1250, k), by = lerp(cy, 1900, k); o += comet(bx, by, cx - bx, cy - by, 22) + ball(bx, by, 24, l * 2000); if (l < .62) o += burst(cx, cy, 200, 14, '#fff6c0'); }
-  o = cam2(o, 560, 1300, lerp(1.12, 1.0, easeOut(l)), lerp(4, 0, l));
+  o = cam2(o, 560, 1300, lerp(1.12, 1.0, easeOut(l)) + .08 * prog(lt, 1.6, 4), lerp(4, 0, l) + Math.sin(lt * 1.5) * 1.5 * prog(lt, 1.6, 2.2));
   o = `<g transform="${shake(t, l > .45 && l < .6 ? 14 : 2)}">${o}</g>`;
   o = impactFrame(o, lt, .45 * 1.6 * 1.0 + .0, .08);
   // the counter: a slot spin that locks on the real figure (never shows invented in-between totals)
@@ -619,32 +643,50 @@ function sY16(t) {
   o += `<g transform="translate(540,640)"><rect x="-280" y="-120" width="560" height="210" rx="24" fill="#0a0a12" stroke="${GD}" stroke-width="6" opacity=".92"/><text y="-62" font-family="${F}" font-weight="800" font-size="34" text-anchor="middle" fill="#cfd6e0" letter-spacing="6">RUNS · ONE SEASON</text>
     <g transform="translate(0,58) scale(${f((done ? lerp(1.3, 1, kk) : 1) * 100) / 100})"><text y="0" font-family="${F}" font-weight="900" font-size="130" text-anchor="middle" fill="${done ? GD : '#8a8a96'}" ${done ? 'filter="url(#glowFx)"' : ''}>${done ? '973' : `${dg()}${dg()}${dg()}`}</text></g></g>`;
   if (done && lt < lock + .15) o += burst(540, 640, 340, 16, '#fff6c0');
+  [[170, 860, -12], [910, 880, 10], [150, 1080, 8], [930, 1100, -9]].forEach(([x, y, r], k) => { const a = 1.0 + k * .26; if (lt > a) o += `<g transform="translate(${x},${y}) rotate(${r}) scale(${f(backOut(prog(lt, a, a + .2)) * 100) / 100})">${burst(0, 0, 110, 12, '#fff6c0')}${cap(0, 22, '💯', 96)}</g>`; });
+  if (lt > 1.0) o += narr('4 hundreds that season', lt, 1.05, 1240, 46, '#fff');
   return o + yearStamp('2016', lt) + narr('973 runs in ONE season.', lt, lock + .1, 1330, 58, '#fff') + narr('Still the record. 👑', lt, lock + .5, 1420, 60, GD);
 }
-/* ---------------- 5: 3 JUNE 2025 — 18 years later ---------------- */
+/* ---------------- 5: 3 JUNE 2025 — 18 years later (two shots) ---------------- */
 function sY25(t) {
-  const lt = t - T.y25;
-  let o = rays(540, 1000, t * .3, '#6a0a10', '#c8102e', 22) + `<circle cx="540" cy="900" r="520" fill="${GD}" opacity=".2" filter="url(#dof)"/>`;
-  o += fireworks(lt, [[180, 420, .2, GD], [900, 360, .5, '#fff'], [540, 250, .9, RD], [320, 620, 1.6, GD], [780, 560, 2.2, '#fff'], [200, 300, 3.0, RD], [880, 480, 3.6, GD]]);
-  o += `<g transform="rotate(-6 860 1700)">${cup(860, 1700, 1.0)}</g><circle cx="830" cy="1380" r="${f(60 + 20 * Math.sin(lt * 9))}" fill="#fff" opacity=".45" filter="url(#glowFx)"/>`;
-  o += player(VKR, { x: 470, y: 1840, scale: 1.05, kneel: true, pose: 'face', expr: 'cry', mouth: 'roar', open: .5 + .15 * Math.sin(t * 9), t });
-  o += confetti(t * 1.3, 110, [RD, GD, '#fff'], 13);
-  o = cam2(o, 520, 1250, lerp(1.2, 1.0, easeOut(prog(lt, 0, 2.5))));
-  o = `<g style="filter:saturate(${f(lerp(.6, 1.15, prog(lt, 0, 1.2)))})">${o}</g>`;
-  return o + narr('3 June 2025', lt, .2, 320, 64, '#fff') + narr('18 years later…', lt, .6, 420, 76, GD) + narr('finally. 🏆', lt, 2.0, 1400, 84, '#fff');
+  const lt = t - T.y25, close = lt > 2.4;
+  let o = rays(540, 1000, t * .5, '#6a0a10', '#c8102e', 22) + `<circle cx="540" cy="900" r="520" fill="${GD}" opacity=".2" filter="url(#dof)"/>`;
+  o += fireworks(lt, [[180, 420, .1, GD], [900, 360, .4, '#fff'], [540, 250, .8, RD], [320, 620, 1.4, GD], [780, 560, 2.0, '#fff'], [200, 300, 2.6, RD], [880, 480, 3.2, GD], [540, 300, 3.9, '#fff']]);
+  o += `<g transform="rotate(${f(-6 + 3 * Math.sin(lt * 2))} 860 1700)">${cup(860, 1700, 1.0)}</g><circle cx="830" cy="1380" r="${f(60 + 20 * Math.sin(lt * 9))}" fill="#fff" opacity=".45" filter="url(#glowFx)"/>`;
+  const drop = clamp(lt / .35);   // he drops to his knees
+  o += player(VKR, { x: 470, y: 1840, scale: 1.05, kneel: drop >= 1, pose: drop >= 1 ? 'face' : 'celebrate', noBat: true, expr: drop >= 1 ? 'cry' : 'happy', mouth: 'roar', open: .5 + .15 * Math.sin(t * 9), t });
+  if (lt > .35 && lt < .6) o += shockwave(470, 1820, prog(lt, .35, .6), '#fff6c0');
+  o += confetti(t * 1.3, 120, [RD, GD, '#fff'], 13);
+  if (close) o += tears(470, 1840, 1.05, t);
+  o = close ? cam2(o, 480, 1180, lerp(2.0, 2.25, prog(lt, 2.4, 5)), lerp(-4, 4, prog(lt, 2.4, 5)))
+            : cam2(o, 520, 1250, lerp(1.35, 1.0, easeOut(prog(lt, 0, 2.4))), lerp(3, 0, prog(lt, 0, 2.4)));
+  o = `<g style="filter:saturate(${f(lerp(.6, 1.15, prog(lt, 0, 1.0)))})">${o}</g>` + (lt > .35 && lt < .45 ? `<rect width="1080" height="1920" fill="#fff" opacity=".7"/>` : '');
+  return o + narr('3 June 2025', lt, .1, 320, 64, '#fff') + narr('18 years later…', lt, .4, 420, 76, GD) + narr('finally. 🏆', lt, 2.5, 1400, 84, '#fff');
 }
-/* ---------------- 6: THE QUOTE (his real words, attributed) ---------------- */
+/* ---------------- 6: THE QUOTE (his real words, attributed) — each phrase over a flash of that era ---------------- */
+function eraPanel(kind, t) {   // a tilted memory card behind the face
+  let inner = `<rect width="1080" height="1920" fill="#1a0a10"/>`;
+  if (kind === 0) inner += stadium(t, 1) + redCrowd(t, 760, 440, 1) + `<rect y="1200" width="1080" height="720" fill="url(#grass)"/>` + player(YK, { x: 540, y: 1720, scale: 1.0, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'grin', t });
+  if (kind === 1) inner += nightBg(t, 1) + redCrowd(t, 840, 320, 1) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/>` + aura(540, 1760, 1, t, RD, GD) + player(VKR, { x: 540, y: 1760, scale: 1.0, pose: 'celebrate', expr: 'angry', mouth: 'roar', t });
+  if (kind === 2) inner += rays(540, 1000, t * .5, '#6a0a10', '#c8102e', 22) + player(VKR, { x: 540, y: 1760, scale: 1.0, pose: 'trophy', expr: 'happy', mouth: 'grin', t }) + cup(540, 1060, .9) + confetti(t, 60, [RD, GD, '#fff'], 5);
+  return inner;
+}
 function sQuote(t) {
-  const lt = t - T.quote;
-  let o = `<rect width="1080" height="1920" fill="#14060a"/>` + phoneLights(t, 300, 1200, 120);
-  o += `<circle cx="540" cy="1250" r="620" fill="#ff9a5a" opacity=".16" filter="url(#dof)"/>`;
-  o += player(VKR, { x: 540, y: 3000, scale: 2.4, pose: 'rest', expr: 'calm', mouth: 'smile', t: t * .4 }) + tears(540, 3000, 2.4, t * .6);
-  o = cam2(o, 540, 1100, lerp(1.0, 1.08, lt / 4));
+  const lt = t - T.quote, seg = Math.min(2, Math.floor(lt / 1.15)), sl = lt - seg * 1.15;
+  let o = `<rect width="1080" height="1920" fill="#14060a"/>`;
+  // the era flash behind: slides in, holds, the next one replaces it
+  const k = easeOut(clamp(sl / .25));
+  o += `<g transform="translate(${f(540 + (1 - k) * 700)},980) rotate(${f([-5, 4, -3][seg])}) scale(.82)"><svg x="-560" y="-760" width="1120" height="1520" viewBox="0 400 1080 1460" preserveAspectRatio="xMidYMid slice"><g style="filter:sepia(.35) brightness(.75)">${eraPanel(seg, t)}</g></svg><rect x="-560" y="-760" width="1120" height="1520" fill="none" stroke="#fbf8f0" stroke-width="18"/></g>`;
+  o += phoneLights(t, 300, 1200, 70);
   o += `<rect width="1080" height="1920" fill="url(#quoteFade)"/>`;
-  const Q = [['“I’ve given this team', .2], ['my youth, my prime,', .9], ['my experience.”', 1.6]];
-  Q.forEach(([s, a], i) => { const k = prog(lt, a, a + .4); if (k > 0) o += `<g opacity="${f(k * 100) / 100}" transform="translate(0,${f((1 - k) * 16)})"><text x="540" y="${300 + i * 92}" font-family="Georgia, 'DejaVu Serif', serif" font-style="italic" font-weight="700" font-size="66" text-anchor="middle" fill="#fff6e6" stroke="#000" stroke-width="7" paint-order="stroke">${s}</text></g>`; });
-  const ka = prog(lt, 2.4, 2.8);
-  if (ka > 0) o += `<g opacity="${f(ka * 100) / 100}"><text x="540" y="600" font-family="${F}" font-weight="700" font-size="34" text-anchor="middle" fill="${GD}" stroke="#000" stroke-width="5" paint-order="stroke">— Virat Kohli, after the 2025 final</text></g>`;
+  o = cam2(o, 540, 1000, lerp(1.04, 1.12, lt / 4), Math.sin(lt * 1.2) * 2);
+  // kinetic quote: each phrase punches in, the key words in gold
+  const Q = [['“I’ve given this team', 0, '#fff6e6'], ['my youth,', .15, GD], ['my prime,', 1.15, GD], ['my experience.”', 2.3, GD]];
+  const ys = [290, 390, 480, 570];
+  Q.forEach(([w, a, c], i) => { const kk = prog(lt, a, a + .22); if (kk > 0) { const sc = lerp(1.35, 1, backOut(kk));
+    o += `<g opacity="${f(Math.min(1, kk * 2) * 100) / 100}" transform="translate(540,${ys[i]}) scale(${f(sc * 100) / 100})"><text font-family="Georgia, 'DejaVu Serif', serif" font-style="italic" font-weight="700" font-size="${i ? 78 : 64}" text-anchor="middle" fill="${c}" stroke="#000" stroke-width="8" paint-order="stroke">${w}</text></g>`; } });
+  const ka = prog(lt, 3.0, 3.3);
+  if (ka > 0) o += `<g opacity="${f(ka * 100) / 100}"><text x="540" y="1380" font-family="${F}" font-weight="700" font-size="36" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="5" paint-order="stroke">— Virat Kohli, after the 2025 final</text></g>`;
   return o;
 }
 /* ---------------- 7: 2026 — back-to-back, the winning six ---------------- */
@@ -666,16 +708,19 @@ function sY26(t) {
   if (lt > 1.7) o += `<g transform="translate(540,540) scale(${f(kb * 100) / 100})"><rect x="-190" y="-70" width="380" height="130" rx="22" fill="#0a0a12" stroke="${GD}" stroke-width="6" opacity=".92"/><text y="30" font-family="${F}" font-weight="900" font-size="84" text-anchor="middle" fill="#fff">75* <tspan font-size="56" fill="${GD}">(42)</tspan></text></g>`;
   return o + yearStamp('2026', lt) + narr('Back-to-back. 🏆🏆', lt, .3, 1330, 64, '#fff') + narr('He hit the winning six. 👑', lt, 1.9, 1420, 58, GD);
 }
-/* ---------------- 8: END — one jersey ---------------- */
+/* ---------------- 8: END — one jersey, a pull-back to a sea of phone lights ---------------- */
 function sEnd(t) {
   const lt = t - T.end;
   let o = nightBg(t, 0) + `<rect width="1080" height="1920" fill="#2a0508" opacity=".35"/>`;
-  o += `<text x="540" y="1090" font-family="${F}" font-weight="900" font-size="620" text-anchor="middle" fill="${GD}" opacity=".08">19</text>`;
+  o += phoneLights(t, 820, 900, 260);
+  o += `<text x="540" y="1090" font-family="${F}" font-weight="900" font-size="620" text-anchor="middle" fill="${GD}" opacity="${f(.06 + .06 * prog(lt, 0, 1.5))}">19</text>`;
   o += `<circle cx="540" cy="820" r="${f(380 + 20 * Math.sin(t * 2))}" fill="${RD}" opacity=".25" filter="url(#dof)"/>`;
-  o += jersey(540, lerp(900, 820, easeOut(prog(lt, 0, 1.5))), 1.5, 0, RD, GD, 'KOHLI', 18);
-  o += phoneLights(t, 1150, 300, 90);
-  o = cam2(o, 540, 960, lerp(1.08, 1.0, lt / 3));
-  return o + narr('19 seasons.', lt, .2, 1300, 80, '#fff') + narr('One jersey. ❤️', lt, .7, 1410, 80, GD);
+  const jy = lerp(1250, 820, easeOut(prog(lt, 0, .7)));
+  o += `<g transform="translate(540,${f(jy)}) rotate(${f(lerp(-25, 0, easeOut(prog(lt, 0, .7))))}) translate(-540,${f(-jy)})">${jersey(540, jy, 1.5, 0, RD, GD, 'KOHLI', 18)}</g>`;
+  if (lt > .6 && lt < .85) o += burst(540, 820, 420, 16, '#fff6c0');
+  o += hearts(t, 540, 1500, 10);
+  o = cam2(o, 540, 960, lerp(1.3, .95, easeInOut(prog(lt, 0, 3))), Math.sin(lt * 1.3) * 2);
+  return o + narr('19 seasons.', lt, .5, 1300, 80, '#fff') + narr('One jersey. ❤️', lt, .9, 1410, 80, GD);
 }
 function renderThumb() { renderFrame(1.9); }
 
@@ -689,12 +734,11 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
   <filter id="whip" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation="46 0"/></filter>
 </defs>`;
 const PLAN = [[T.hook, sHook], [T.y08, sY08], [T.seas, sSeas], [T.y16, sY16], [T.y25, sY25], [T.quote, sQuote], [T.y26, sY26], [T.end, sEnd]];
-const WHIPS = [T.y08, T.seas, T.y16, T.y26];
+const WHIPS = [T.y08, T.seas, T.y16, T.y25, T.quote, T.y26, T.end];
 function overlay(t) {
   let o = '';
-  [T.y08, T.y16, T.y25, T.y26].forEach(c => o += flash(t, c, .08));
-  [T.quote, T.end].forEach(c => { if (t >= c - .25 && t < c + .25) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(1 - Math.abs(t - c) / .25)}"/>`; });
-  if (t > DURATION - .5) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .5, DURATION) * 100) / 100}"/>`;
+  [T.y08, T.y16, T.y25, T.quote, T.y26, T.end].forEach(c => o += flash(t, c, .08));
+  if (t > DURATION - .25) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .25, DURATION) * 60) / 100}"/>`;
   o += `<text x="40" y="1470" font-family="Inter" font-weight="700" font-size="26" text-anchor="start" fill="#fff" opacity=".75" stroke="#000" stroke-width="4" paint-order="stroke">Fan Animation</text>`;
   return o;
 }

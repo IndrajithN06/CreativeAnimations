@@ -437,29 +437,36 @@ def glass_crack():
 # 1 HOOK: a hit on frame 1, the reels spin, Kohli's locks, the others stop
 add(impact(1.6), 0, .9, 0, 'fx'); add(whoosh(.5), 0, .7, 0, 'fx'); add(crash(1.5), 0.02, .35, 0, 'fx')
 add(reel_rattle(1.5), 0.02, .7, -.2, 'fx'); add(reel_rattle(1.5), 0.05, .5, .3, 'fx')
-add(lock_clunk(), 1.55, .9, 0, 'fx'); add(ding(), 1.6, .45, 0, 'fx')
+for k, at in enumerate((.85, 1.05, 1.25, 1.45)): add(clack(), at, .55, (-.6, -.3, .3, .6)[k], 'fx')   # reels stop one by one
+add(lock_clunk(), 1.55, 1.0, 0, 'fx'); add(impact(1.2), 1.55, .55, 0, 'fx'); add(ding(), 1.6, .45, 0, 'fx')
 crowd_live(0, 2.5, .55, .5)
 # 2 2008: whip, polaroid, the jersey flutters on, a cheer
 add(whoosh(.4), Y08 - .12, .5, 0, 'fx'); add(shutter(), Y08 + .05, .7, 0, 'fx')
-add(flap(8), Y08 + .3, .4, .3, 'fx'); add(powerup(.8), Y08 + .7, .3, 0, 'fx'); add(pop(), Y08 + 1.5, .4, 0, 'fx')
-crowd_live(Y08 + 1.5, SEA, .7, .6)
+add(flap(5), Y08, .45, .3, 'fx'); add(whoosh(.6), Y08 + .1, .45, .4, 'fx'); add(impact(1.2), Y08 + .7, .6, 0, 'fx'); add(powerup(.5), Y08 + .7, .35, 0, 'fx')
+add(roar_swell(1.6), Y08 + .72, .8, 0, 'fx', .9)
+for k in range(6): add(shutter(), Y08 + 1.0 + k * .33, .35, (-1) ** k * .5, 'fx')   # crowd camera flashes
+crowd_live(Y08 + .7, SEA, .75, .6)
 # 3 THE SEASONS: a tick per year, glass cracks at the three lost finals
 add(whoosh(.4), SEA - .12, .4, 0, 'fx'); crowd_live(SEA, Y16, .35, .45)
 for k in range(8):
     yr = 2009 + k; at = SEA + k * .46
     add(page_flip(), at, .5, (-1) ** k * .3, 'fx'); add(tick(), at, .6, 0, 'fx')
-    if yr in (2009, 2011, 2016): add(glass_crack(), at + .02, .9, 0, 'fx'); add(thud(), at + .02, .5, 0, 'fx')
+    if yr in (2009, 2011, 2016): add(glass_crack(), at + .02, .9, 0, 'fx'); add(thud(), at + .02, .5, 0, 'fx'); add(boom(.8), at + .02, .4, 0, 'fx')
+add(riser(3.2), SEA + .4, .25, 0, 'fx')   # tension under the push-in
 add(heartbeat(.9), SEA + 3.0, .6, 0, 'fx'); add(heartbeat(.8), SEA + 3.6, .5, 0, 'fx')
 # 4 2016: the cover drive, the counter spins and locks on 973
 add(whoosh(.4), Y16 - .12, .45, 0, 'fx'); crowd_live(Y16, Y25, .8, .7)
 add(bat_crack(), Y16 + .72, 1.1, 0, 'fx'); add(roar_swell(2.0), Y16 + .78, 1.0, 0, 'fx', .9); add(whoosh(.6), Y16 + .75, .4, .4, 'fx')
 add(reel_rattle(1.3), Y16 + .8, .45, 0, 'fx'); add(lock_clunk(), Y16 + 2.1, .9, 0, 'fx'); add(impact(1.2), Y16 + 2.1, .5, 0, 'fx'); add(ding(), Y16 + 2.15, .4, 0, 'fx')
+for k in range(4): add(pop(), Y16 + 1.0 + k * .26, .45, (-.5, .5, -.4, .4)[k], 'fx')   # four 100 stamps
 # 5 2025: fireworks, the roar, then it settles so the song can carry the tears
 add(impact(1.8), Y25, .6, 0, 'fx'); crowd_live(Y25, QT, .9, .8)
 for k, at in enumerate((.2, .5, .9, 1.6, 2.2, 3.0, 3.6)): add(firework(1.0 - k * .05), Y25 + at, .45, (-1) ** k * .5, 'fx')
-add(roar_swell(3.0), Y25 + .1, 1.1, 0, 'fx', .9)
+add(roar_swell(3.0), Y25 + .1, 1.1, 0, 'fx', .9); add(thud(), Y25 + .35, .6, 0, 'fx')   # drops to his knees
+add(whoosh(.4), Y25 + 2.3, .35, 0, 'fx')   # cut to the close-up
 # 6 THE QUOTE: near silence, a soft heartbeat, distant crowd
 x = stadium_bed(4.0, .3); add(lp(x, 600) * .5, QT, .5, 0, 'fx', .9)
+for k in range(3): add(whoosh(.4), QT + k * 1.15, .35, .4, 'fx'); add(shutter(), QT + k * 1.15 + .2, .35, 0, 'fx')   # each era card slides in
 add(heartbeat(.6), QT + .4, .4, 0, 'fx'); add(heartbeat(.55), QT + 1.4, .35, 0, 'fx'); add(heartbeat(.5), QT + 2.4, .3, 0, 'fx')
 # 7 2026: the six, the roar, fireworks
 add(whoosh(.4), Y26 - .12, .45, 0, 'fx'); crowd_live(Y26, END, 1.0, .8)
@@ -467,7 +474,7 @@ add(bat_crack(), Y26 + .68, 1.2, 0, 'fx'); add(impact(1.5), Y26 + .68, .55, 0, '
 for k, at in enumerate((.8, 1.1, 1.5, 2.0, 2.4)): add(firework(1.0), Y26 + at, .45, (-1) ** k * .5, 'fx')
 add(pop(), Y26 + 1.0, .4, 0, 'fx'); add(pop(), Y26 + 1.7, .35, 0, 'fx')
 # 8 END: a shimmer, phone lights, a soft crowd
-add(chime3(), END + .2, .4, 0, 'fx'); crowd_live(END, DUR - .1, .4, .45)
+add(whoosh(.6), END, .45, 0, 'fx'); add(impact(1.2), END + .65, .45, 0, 'fx'); add(chime3(), END + .7, .4, 0, 'fx'); crowd_live(END, DUR - .1, .4, .45)
 # ============================ MIX ============================
 t_all = np.arange(N) / SR
 pump = np.ones(N)
