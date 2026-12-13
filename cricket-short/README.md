@@ -481,3 +481,26 @@ runs out the last-ball runner, India win by 1 run. Heart-monitor hook (crowd 180
 brain-cell control room that pushes the best fielders to the fence (then the two deep catches), the glove-off plan,
 a high-angle last ball, and a slow-mo side replay of the runner diving inches short. No music: add a song in the
 Shorts editor. Bangladesh players are generic green-kit figures; real players never speak.
+
+## ONE JERSEY. 19 SEASONS. — Kohli × Bengaluru (30 s, SFX only)
+
+Loyalty story told through a slot machine of team shirts: everyone's jersey spins through team colours, only his
+stays red. SFX only; an emotional song is added in the YouTube Shorts editor.
+
+| Time | Beat |
+|---|---|
+| 0–2.5 | **Hook:** reels and shirts spin on frame 1; his reel is padlocked on red #18 · "Everyone switched teams… 🔄 / He never did. ❤️" |
+| 2.5–6 | 2008: a 19-year-old (clean-shaven `young` look) gets the red #18 shirt |
+| 6–10 | 2009→2016: the shirts around him change every year; a heart cracks at the lost finals (2009, 2011, 2016) |
+| 10–14 | 2016: cover drive (`KF.kohliDrive`); a counter spins and locks on **973** (still the single-season record) |
+| 14–19 | 3 June 2025: on his knees in tears, trophy, fireworks · "18 years later… finally. 🏆" |
+| 19–23 | His real quote, attributed: "I've given this team my youth, my prime, my experience." (ESPNcricinfo) |
+| 23–27 | 2026 final: the winning six, 75* (42), back-to-back |
+| 27–30 | The KOHLI 18 shirt · "19 seasons. One jersey. ❤️" |
+
+Facts: Guinness (19th season with RCB in 2026; 973 in 2016), ESPNcricinfo (quote), cricket.com.au / IPLT20 (2026 final).
+Counters never show invented in-between figures (slot spin, then the real number).
+
+```bash
+./build_kohli_loyal.sh   # -> out/kohli_loyal_short.mp4
+```
