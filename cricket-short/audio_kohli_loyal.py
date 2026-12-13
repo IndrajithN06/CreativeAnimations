@@ -1,10 +1,10 @@
-"""SFX bed for "ONE JERSEY. 19 SEASONS." (Kohli x Bengaluru, 30 s). No music: an emotional song is added in the
+"""SFX bed for "ONE JERSEY. 19 SEASONS." (Kohli x Bengaluru, 38 s). No music: an emotional song is added in the
 Shorts editor, so the SFX stay light and punctuate the cuts: the slot-machine reels and the lock, a polaroid,
 heart cracks at the lost finals, bat cracks, crowd roars, fireworks, a quiet room for the quote.  Usage: python3 audio_kohli_loyal.py out.wav"""
 import os, sys, wave
 import numpy as np
 
-SR, DUR = 44100, 30.0
+SR, DUR = 44100, 38.0
 N = int(SR * DUR)
 rng = np.random.default_rng(1818)
 BUS = {k: np.zeros((N, 2)) for k in ('drums', 'music', 'pads', 'fx')}
@@ -422,7 +422,7 @@ def zap(d):   # electric crackle: buzzy bursts at random
     return (hp(noise(d), 2500) * .6 + buzz) * smooth(gate, 80)[:len(t)] * env(d, .02, .1) * .5
 
 # ============================ cues ============================
-HK, Y08, SEA, Y16, Y25, QT, Y26, END = 0, 2.5, 6, 10, 14, 19, 23, 27
+HK, Y08, SEA, AB, R973, REC, Y25, FANS, QT, Y26, END, LOOP = 0, 2.5, 5, 8.5, 10.5, 12.5, 15, 20, 24, 28, 32, 37.3
 def reel_rattle(d):   # slot-machine reels: fast clicks that slow down
     out = np.zeros(int(d * SR)); t = 0.0; step = .035
     while t < d - .05:
@@ -434,47 +434,80 @@ def shutter():
     t = tv(.25); return hp(noise(.25), 2000) * (np.exp(-t * 80) + np.exp(-np.maximum(t - .09, 0) * 80) * (t > .09)) * .7
 def glass_crack():
     t = tv(.7); return (hp(noise(.7), 3000) * np.exp(-t * 18) * .9 + sum(np.sin(2 * np.pi * f0 * t) * np.exp(-t * 12) for f0 in (2900, 4100, 5300)) * .12)
-# 1 HOOK: a hit on frame 1, the reels spin, Kohli's locks, the others stop
+# 1 HOOK: a hit on frame 1, the reels spin, they stop one by one, Kohli's locks
 add(impact(1.6), 0, .9, 0, 'fx'); add(whoosh(.5), 0, .7, 0, 'fx'); add(crash(1.5), 0.02, .35, 0, 'fx')
 add(reel_rattle(1.5), 0.02, .7, -.2, 'fx'); add(reel_rattle(1.5), 0.05, .5, .3, 'fx')
-for k, at in enumerate((.85, 1.05, 1.25, 1.45)): add(clack(), at, .55, (-.6, -.3, .3, .6)[k], 'fx')   # reels stop one by one
+for k, at in enumerate((.85, 1.05, 1.25, 1.45)): add(clack(), at, .55, (-.6, -.3, .3, .6)[k], 'fx')
 add(lock_clunk(), 1.55, 1.0, 0, 'fx'); add(impact(1.2), 1.55, .55, 0, 'fx'); add(ding(), 1.6, .45, 0, 'fx')
 crowd_live(0, 2.5, .55, .5)
-# 2 2008: whip, polaroid, the jersey flutters on, a cheer
-add(whoosh(.4), Y08 - .12, .5, 0, 'fx'); add(shutter(), Y08 + .05, .7, 0, 'fx')
-add(flap(5), Y08, .45, .3, 'fx'); add(whoosh(.6), Y08 + .1, .45, .4, 'fx'); add(impact(1.2), Y08 + .7, .6, 0, 'fx'); add(powerup(.5), Y08 + .7, .35, 0, 'fx')
+# T1 dive into the 8: a rising whoosh, a gold boom as the iris opens
+add(riser(.45), Y08 - .42, .5, 0, 'fx'); add(whoosh(.5), Y08 - .3, .6, 0, 'fx'); add(boom(1.2), Y08, .55, 0, 'fx')
+# 2 2008: the shirt flies in, kit-up hit, a cheer, camera flashes
+add(flap(4), Y08 + .05, .45, .3, 'fx'); add(impact(1.2), Y08 + .7, .6, 0, 'fx'); add(powerup(.5), Y08 + .7, .35, 0, 'fx')
 add(roar_swell(1.6), Y08 + .72, .8, 0, 'fx', .9)
-for k in range(6): add(shutter(), Y08 + 1.0 + k * .33, .35, (-1) ** k * .5, 'fx')   # crowd camera flashes
+for k in range(4): add(shutter(), Y08 + 1.0 + k * .33, .35, (-1) ** k * .5, 'fx')
 crowd_live(Y08 + .7, SEA, .75, .6)
+# T2 the bat sweep
+add(whoosh(.6), SEA - .3, .8, -.5, 'fx'); add(bat_crack(), SEA - .02, .6, 0, 'fx')
 # 3 THE SEASONS: a tick per year, glass cracks at the three lost finals
-add(whoosh(.4), SEA - .12, .4, 0, 'fx'); crowd_live(SEA, Y16, .35, .45)
+crowd_live(SEA, AB, .35, .45)
 for k in range(8):
-    yr = 2009 + k; at = SEA + k * .46
+    yr = 2009 + k; at = SEA + k * .42
     add(page_flip(), at, .5, (-1) ** k * .3, 'fx'); add(tick(), at, .6, 0, 'fx')
     if yr in (2009, 2011, 2016): add(glass_crack(), at + .02, .9, 0, 'fx'); add(thud(), at + .02, .5, 0, 'fx'); add(boom(.8), at + .02, .4, 0, 'fx')
-add(riser(3.2), SEA + .4, .25, 0, 'fx')   # tension under the push-in
-add(heartbeat(.9), SEA + 3.0, .6, 0, 'fx'); add(heartbeat(.8), SEA + 3.6, .5, 0, 'fx')
-# 4 2016: the cover drive, the counter spins and locks on 973
-add(whoosh(.4), Y16 - .12, .45, 0, 'fx'); crowd_live(Y16, Y25, .8, .7)
-add(bat_crack(), Y16 + .72, 1.1, 0, 'fx'); add(roar_swell(2.0), Y16 + .78, 1.0, 0, 'fx', .9); add(whoosh(.6), Y16 + .75, .4, .4, 'fx')
-add(reel_rattle(1.3), Y16 + .8, .45, 0, 'fx'); add(lock_clunk(), Y16 + 2.1, .9, 0, 'fx'); add(impact(1.2), Y16 + 2.1, .5, 0, 'fx'); add(ding(), Y16 + 2.15, .4, 0, 'fx')
-for k in range(4): add(pop(), Y16 + 1.0 + k * .26, .45, (-.5, .5, -.4, .4)[k], 'fx')   # four 100 stamps
-# 5 2025: fireworks, the roar, then it settles so the song can carry the tears
-add(impact(1.8), Y25, .6, 0, 'fx'); crowd_live(Y25, QT, .9, .8)
-for k, at in enumerate((.2, .5, .9, 1.6, 2.2, 3.0, 3.6)): add(firework(1.0 - k * .05), Y25 + at, .45, (-1) ** k * .5, 'fx')
-add(roar_swell(3.0), Y25 + .1, 1.1, 0, 'fx', .9); add(thud(), Y25 + .35, .6, 0, 'fx')   # drops to his knees
-add(whoosh(.4), Y25 + 2.3, .35, 0, 'fx')   # cut to the close-up
+add(riser(3.0), SEA + .4, .25, 0, 'fx'); add(heartbeat(.8), SEA + 2.7, .55, 0, 'fx')
+# T3 the frame shatters
+add(glass_crack(), AB - .14, 1.1, 0, 'fx'); add(glass_crack(), AB + .02, .8, .4, 'fx'); add(crash(1.0), AB, .5, 0, 'fx'); add(impact(1.2), AB, .5, 0, 'fx')
+# 4a 2016 with AB: running in, the fist bump, the 100s, the 229 lock
+crowd_live(AB, REC, .85, .7)
+add(whoosh(.5), AB + .1, .5, 0, 'fx'); add(punch(), AB + .55, 1.0, 0, 'fx'); add(impact(1.2), AB + .55, .6, 0, 'fx'); add(roar_swell(1.5), AB + .58, .9, 0, 'fx', .9)
+add(pop(), AB + .7, .45, -.5, 'fx'); add(pop(), AB + .85, .45, .5, 'fx')
+add(reel_rattle(.5), AB + .5, .4, 0, 'fx'); add(lock_clunk(), AB + 1.0, .9, 0, 'fx'); add(ding(), AB + 1.05, .4, 0, 'fx')
+# T4 card flip
+add(whoosh(.4), R973 - .2, .5, .3, 'fx'); add(flick(), R973, .5, 0, 'fx')
+# 4b 973: the drive, four 100s, the lock
+add(bat_crack(), R973 + .45, 1.1, 0, 'fx'); add(roar_swell(1.5), R973 + .5, .9, 0, 'fx', .9)
+for k in range(4): add(pop(), R973 + .5 + k * .14, .45, (-.5, .5, -.4, .4)[k], 'fx')
+add(reel_rattle(.5), R973 + .45, .4, 0, 'fx'); add(lock_clunk(), R973 + .95, .9, 0, 'fx'); add(ding(), R973 + 1.0, .4, 0, 'fx')
+# T5 the ball into the lens
+add(whoosh(.6), REC - .3, .8, 0, 'fx'); add(impact(1.6), REC - .02, .8, 0, 'fx'); add(crash(1.2), REC, .4, 0, 'fx')
+# 4c records: 8,000 locks, the cap drops, 741
+add(reel_rattle(.5), REC, .4, 0, 'fx'); add(lock_clunk(), REC + .5, 1.0, 0, 'fx'); add(ding(), REC + .55, .45, 0, 'fx')
+add(whistle_down(.3), REC + 1.0, .3, 0, 'fx'); add(pop(), REC + 1.4, .5, 0, 'fx'); add(whoosh(.4), REC + 1.2, .45, .5, 'fx'); add(thud(), REC + 1.45, .5, 0, 'fx')
+# T6 flip
+add(whoosh(.4), Y25 - .25, .5, -.3, 'fx'); add(flick(), Y25, .5, 0, 'fx')
+# 5 2025: knees, the run to AB, the chant
+add(impact(1.8), Y25, .6, 0, 'fx'); crowd_live(Y25, FANS, .95, .8)
+for k, at in enumerate((.1, .3, .6, 1.0, 1.6, 1.9, 2.3, 3.0, 3.25, 3.5, 3.9, 4.3, 4.7)): add(firework(1.0 - (k % 5) * .05), Y25 + at, .4, (-1) ** k * .5, 'fx')
+add(roar_swell(3.0), Y25 + .1, 1.1, 0, 'fx', .9); add(thud(), Y25 + .3, .6, 0, 'fx')
+add(whoosh(.5), Y25 + 1.5, .45, 0, 'fx'); add(footsteps(.6), Y25 + 1.55, .4, -.3, 'fx'); add(punch(), Y25 + 2.15, .6, 0, 'fx')
+for k in range(4): add(stump_hit() if k == 3 else clack(), Y25 + 3.0 + k * .22, .7, (-.4, -.1, .2, .5)[k], 'fx')   # one hit per chanted word
+add(roar_swell(2.0), Y25 + 3.0, 1.1, 0, 'fx', .9)
+# T7 into the phone
+add(whoosh(.4), FANS - .25, .4, 0, 'fx')
+# 5b fans: pull back out of the phone into a roaring stadium
+add(riser(1.0), FANS, .3, 0, 'fx'); add(roar_swell(2.5), FANS + .4, 1.0, 0, 'fx', .9); crowd_live(FANS, QT, 1.0, .9)
+add(heartbeat(.7), FANS + 1.3, .45, 0, 'fx')
+# T8 polaroid flip
+add(shutter(), QT - .3, .7, 0, 'fx'); add(flick(), QT, .5, 0, 'fx'); add(whoosh(.4), QT - .1, .35, .4, 'fx')
 # 6 THE QUOTE: near silence, a soft heartbeat, distant crowd
 x = stadium_bed(4.0, .3); add(lp(x, 600) * .5, QT, .5, 0, 'fx', .9)
-for k in range(3): add(whoosh(.4), QT + k * 1.15, .35, .4, 'fx'); add(shutter(), QT + k * 1.15 + .2, .35, 0, 'fx')   # each era card slides in
+for k in range(3): add(whoosh(.4), QT + k * 1.15, .3, .4, 'fx'); add(shutter(), QT + k * 1.15 + .2, .3, 0, 'fx')
 add(heartbeat(.6), QT + .4, .4, 0, 'fx'); add(heartbeat(.55), QT + 1.4, .35, 0, 'fx'); add(heartbeat(.5), QT + 2.4, .3, 0, 'fx')
+# T9 light-speed
+add(riser(.6), Y26 - .35, .6, 0, 'fx'); add(zap(.6), Y26 - .3, .3, 0, 'fx'); add(boom(1.4), Y26, .6, 0, 'fx')
 # 7 2026: the six, the roar, fireworks
-add(whoosh(.4), Y26 - .12, .45, 0, 'fx'); crowd_live(Y26, END, 1.0, .8)
+crowd_live(Y26, END, 1.0, .8)
 add(bat_crack(), Y26 + .68, 1.2, 0, 'fx'); add(impact(1.5), Y26 + .68, .55, 0, 'fx'); add(roar_swell(3.0), Y26 + .72, 1.3, 0, 'fx', .9)
-for k, at in enumerate((.8, 1.1, 1.5, 2.0, 2.4)): add(firework(1.0), Y26 + at, .45, (-1) ** k * .5, 'fx')
+for k, at in enumerate((.8, 1.1, 1.5, 2.0, 2.4, 3.0)): add(firework(1.0), Y26 + at, .45, (-1) ** k * .5, 'fx')
 add(pop(), Y26 + 1.0, .4, 0, 'fx'); add(pop(), Y26 + 1.7, .35, 0, 'fx')
-# 8 END: a shimmer, phone lights, a soft crowd
-add(whoosh(.6), END, .45, 0, 'fx'); add(impact(1.2), END + .65, .45, 0, 'fx'); add(chime3(), END + .7, .4, 0, 'fx'); crowd_live(END, DUR - .1, .4, .45)
+# T10 the jersey sweep
+add(flap(3), END - .25, .7, .5, 'fx'); add(whoosh(.6), END - .2, .7, -.4, 'fx')
+# 8 END: the jersey rises, phone lights, a soft crowd
+add(impact(1.2), END + .65, .45, 0, 'fx'); add(chime3(), END + .7, .4, 0, 'fx'); crowd_live(END, LOOP, .45, .5)
+add(heartbeat(.7), END + 2.5, .4, 0, 'fx'); add(heartbeat(.6), END + 3.5, .35, 0, 'fx')
+# T11 dive back into the 8 -> the reels spin again (loops to the start)
+add(riser(.5), LOOP - .45, .5, 0, 'fx'); add(whoosh(.5), LOOP - .3, .6, 0, 'fx'); add(reel_rattle(.7), LOOP, .6, 0, 'fx')
 # ============================ MIX ============================
 t_all = np.arange(N) / SR
 pump = np.ones(N)
@@ -511,7 +544,7 @@ gain = np.where(lvl > thr, (lvl / thr) ** (1 / 3 - 1), 1.0)
 gain = smooth(gain, .012 * SR)[:N]
 mix *= gain[:, None]
 mix = mix + .14 * np.stack([hp(mix[:, 0], 7500), hp(mix[:, 1], 7500)], 1)        # air
-fi, fo = int(.02 * SR), int(.5 * SR)
+fi, fo = int(.02 * SR), int(.08 * SR)
 mix[:fi] *= np.linspace(0, 1, fi)[:, None]; mix[-fo:] *= np.linspace(1, 0, fo)[:, None]
 pk = np.percentile(np.abs(mix), 99.95)
 mix = np.tanh(mix / pk * 1.3) / np.tanh(1.3)

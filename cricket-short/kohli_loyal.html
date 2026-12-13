@@ -23,13 +23,17 @@
    finals lost 2009, 2011, 2016; 973 runs in 2016 (still the single-season record); 3 Jun 2025 first title
    after 18 years, on his knees in tears; real quote (ESPNcricinfo, 3 Jun 2025): "I've given this team my
    youth, my prime, my experience"; 2026 final v GT: won by 5 wickets, Kohli 75* (42), winning six.
-   Real players never speak (the one line is his real, attributed quote); no team / league logos.
+   v2 (38 s) adds, verified: 14 May 2016 v Gujarat Lions, Kohli 109 + de Villiers 129*, a 229 stand (IPL record,
+   ESPNcricinfo); first player to 8,000 IPL runs, all for RCB (22 May 2024); Orange Cap 2024, 741 runs; after the
+   2025 final he ran to hug de Villiers, then led him and Gayle in the "Ee Sala Cup Namdu" chant on air (CricTracker);
+   on the fans: "I've never seen loyalty like that" (Reuters via Flashscore, 3 Jun 2025).
+   Real players never speak (the lines are his real, attributed quotes); no team / league logos.
    ===================================================================== */
 FX.shade = FX.rim = FX.blink = true;
-const DURATION = 30.0;
+const DURATION = 38.0;
 const F = 'Inter', HAND = 'Caveat';
 const SAFE_TOP = 200;
-const T = { hook: 0, y08: 2.5, seas: 6, y16: 10, y25: 14, quote: 19, y26: 23, end: 27 };
+const T = { hook: 0, y08: 2.5, seas: 5, ab: 8.5, r973: 10.5, rec: 12.5, y25: 15, fans: 20, quote: 24, y26: 28, end: 32, loop: 37.3 };
 const VK = { ...KOHLI }, VK_BAT = { ...VK, pads: true };
 const KIDF = { skin: '#c68642', hairStyle: 'shaggy', hairColor: '#1b1b1b', jersey: '#ffd21f', jersey2: '#ff5a3a', trousers: '#3a6ad0', num: '', noStripes: true, headW: 1.05, chin: 0 };   // a kid in a plain kids' tee
 const easeIn = u => u * u * u;
@@ -600,7 +604,7 @@ function heart(x, y, s, cracks, t) {
   return o + `</g>`;
 }
 function sSeas(t) {
-  const lt = t - T.seas, yr = Math.min(2016, 2009 + Math.floor(lt / .46)), tick = (lt % .46);
+  const lt = t - T.seas, yr = Math.min(2016, 2009 + Math.floor(lt / .42)), tick = (lt % .42);
   const cracks = FINALS.filter(y => y <= yr).length;
   let o = nightBg(t, 0) + redCrowd(t, 840, 320, .4);
   const kitAt = i => KITS[(yr * 3 + i * 5) % KITS.length];
@@ -609,59 +613,168 @@ function sSeas(t) {
   let row = '';
   ROW.forEach(([x, mi], i) => row += `<g transform="translate(${x},1400) scale(${f(Math.max(.08, flipK))},1) translate(${-x},-1400)">${player(mate(mi, kitAt(i)), { x, y: 1560, scale: .42, pose: 'rest', expr: 'normal', mouth: 'smile', t: t + i })}</g>`);
   o += row + `<circle cx="540" cy="1330" r="${f(230 + 14 * Math.sin(t * 4))}" fill="${RD}" opacity=".22" filter="url(#dof)"/>`;
-  o += aura(540, 1600, .5 + .25 * prog(lt, 0, 3.6), t, RD, GD) + player(yr < 2014 ? YK : VKR, { x: 540, y: 1600, scale: .5, pose: 'rest', expr: lt > 3 ? 'angry' : 'calm', mouth: lt > 3 ? 'tight' : 'smile', t });
+  o += aura(540, 1600, .5 + .25 * prog(lt, 0, 3.2), t, RD, GD) + player(yr < 2014 ? YK : VKR, { x: 540, y: 1600, scale: .5, pose: 'rest', expr: lt > 2.6 ? 'angry' : 'calm', mouth: lt > 2.6 ? 'tight' : 'smile', t });
   // flying calendar pages
-  for (let k = 0; k < 3; k++) { const u = clamp((tick + k * .12) / .46); if (u < 1) o += `<g transform="translate(${f(540 + (k - 1) * 220 + u * 300 * (k - 1))},${f(560 - u * 380)}) rotate(${f(u * 160 * (k - 1 || 1))})" opacity="${f((1 - u) * 100) / 100}"><rect x="-70" y="-50" width="140" height="100" rx="8" fill="#f4f1ea" stroke="#000" stroke-width="5"/><rect x="-70" y="-50" width="140" height="28" fill="${RD}"/></g>`; }
+  for (let k = 0; k < 3; k++) { const u = clamp((tick + k * .12) / .42); if (u < 1) o += `<g transform="translate(${f(540 + (k - 1) * 220 + u * 300 * (k - 1))},${f(560 - u * 380)}) rotate(${f(u * 160 * (k - 1 || 1))})" opacity="${f((1 - u) * 100) / 100}"><rect x="-70" y="-50" width="140" height="100" rx="8" fill="#f4f1ea" stroke="#000" stroke-width="5"/><rect x="-70" y="-50" width="140" height="28" fill="${RD}"/></g>`; }
   // a slow tracking push that ends close on his face as he refuses to move
-  const z = lerp(1.0, 1.75, easeInOut(prog(lt, .4, 4))), cy = lerp(1150, 1330, easeInOut(prog(lt, .4, 4)));
+  const z = lerp(1.0, 1.75, easeInOut(prog(lt, .4, 3.4))), cy = lerp(1150, 1330, easeInOut(prog(lt, .4, 3.4)));
   o = cam2(o, lerp(420, 540, easeOut(prog(lt, 0, 2))), cy, z, Math.sin(lt * 2) * 1.5);
   o = `<g transform="${shake(t, FINALS.includes(yr) && tick < .2 ? 16 : 0)}">${bw(o, FINALS.includes(yr) && tick < .25 ? .5 : 0)}</g>`;
   // heart + FINAL LOST stay fixed on screen (outside the push-in) so they never hit the year stamp
-  const hy = lerp(780, 520, easeInOut(prog(lt, .4, 4)));
+  const hy = lerp(780, 520, easeInOut(prog(lt, .4, 3.4)));
   o += heart(540, hy, 1.1 + (FINALS.includes(yr) && tick < .2 ? .25 * (1 - tick / .2) : 0), cracks, t);
   if (FINALS.includes(yr) && tick < .38) o += `<g transform="translate(540,${f(hy + 120)}) scale(${f(backOut(prog(tick, 0, .15)) * 100) / 100})">${cap(0, 0, 'FINAL LOST', 50, '#ff9a9a')}</g>` + crack(540, hy - 40, 1 - tick / .38);
   const k = 1 + .2 * Math.exp(-tick * 18);
   o += `<g transform="translate(540,330) scale(${f(k * 100) / 100}) rotate(-3)">${cap(0, 0, String(yr), 140, FINALS.includes(yr) ? '#ff8a8a' : GD)}</g>`;
-  return o + narr('3 finals lost.', lt, 2.6, 1330, 64, '#fff') + narr('He stayed. 💔', lt, 3.0, 1420, 64, GD);
+  return o + narr('3 finals lost.', lt, 2.3, 1330, 64, '#fff') + narr('He stayed. 💔', lt, 2.65, 1420, 64, GD);
 }
-/* ---------------- 4: 2016 — 973 runs ---------------- */
-function sY16(t) {
-  const lt = t - T.y16, keys = KF.kohliDrive, C = KF.kohliDriveContact, ox = 430, oy = 1560;
-  const l = clamp(lt / 1.6);
+/* ---------------- 4a: 2016 — with AB: 229 together (2 s) ---------------- */
+function sAB(t) {
+  const lt = t - T.ab, k = easeOut(prog(lt, 0, .55)), touch = lt > .55;
+  let o = nightBg(t, 1) + redCrowd(t, 840, 320, 1.3) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/>`;
+  o += aura(540, 1800, .8 + .2 * prog(lt, .55, 1), t, RD, GD);
+  o += player(VKB, { x: lerp(160, 380, k), y: 1800, scale: .95, pose: 'reach', dir: 1, ext: touch ? .55 : .3, hand: 'fist', expr: 'happy', mouth: 'grin', t });
+  o += player(ABB, { x: lerp(920, 700, k), y: 1800, scale: .95, pose: 'reach', dir: -1, ext: touch ? .55 : .3, hand: 'fist', expr: 'happy', mouth: 'grin', t });
+  if (!touch) o += speedLines(t, 540, 1340, '#fff', 20, 300);
+  if (touch && lt < .9) o += burst(540, 1340, 300, 16, GD) + shockwave(540, 1340, prog(lt, .55, .95), '#fff6c0');
+  // a hundred each: 109 and 129*
+  o = cam2(o, 540, 1300, lerp(1.3, 1.0, k) + .05 * prog(lt, .55, 2), lerp(-5, 0, k));
+  o = `<g transform="${shake(t, touch && lt < .75 ? 14 : 0)}">${o}</g>`;
+  // partnership: slot spin that locks on 229 (no invented in-between totals)
+  const lock = 1.0, done = lt >= lock, rs = rng(Math.floor(lt * 20) + 3), dg = () => Math.floor(rs() * 10), kk = backOut(prog(lt, lock, lock + .3));
+  o += `<g transform="translate(540,600)"><rect x="-260" y="-110" width="520" height="190" rx="24" fill="#0a0a12" stroke="${GD}" stroke-width="6" opacity=".92"/><text y="-55" font-family="${F}" font-weight="800" font-size="34" text-anchor="middle" fill="#cfd6e0" letter-spacing="6">PARTNERSHIP</text>
+    <g transform="translate(0,55) scale(${f((done ? lerp(1.3, 1, kk) : 1) * 100) / 100})"><text font-family="${F}" font-weight="900" font-size="120" text-anchor="middle" fill="${done ? GD : '#8a8a96'}" ${done ? 'filter="url(#glowFx)"' : ''}>${done ? '229' : `${dg()}${dg()}${dg()}`}</text></g></g>`;
+  if (done && lt < lock + .15) o += burst(540, 600, 320, 16, '#fff6c0');
+  [[190, 800, 'KOHLI 109', -8, .7], [890, 800, 'AB 129*', 8, .85]].forEach(([x, y, s2, r, a]) => { if (lt > a) o += `<g transform="translate(${x},${y}) rotate(${r}) scale(${f(backOut(prog(lt, a, a + .2)) * 100) / 100})">${burst(0, -10, 150, 12, '#fff6c0')}${cap(0, -10, '💯', 92)}${cap(0, 70, s2, 40, '#fff')}</g>`; });
+  return o + yearStamp('2016', lt) + narr('Best friends. 🤝', lt, .6, 1330, 62, '#fff') + narr('229 together. A record.', lt, 1.1, 1420, 56, GD);
+}
+/* ---------------- 4b: 2016 — 973 runs (2 s) ---------------- */
+function s973(t) {
+  const lt = t - T.r973, keys = KF.kohliDrive, C = KF.kohliDriveContact, ox = 430, oy = 1560;
+  const l = clamp(lt / 1.0);
   const [cx, cy] = rigContact(VKB, keys, C, 'point', ox, oy, 1.0);
   const u = l < .45 ? lerp(.15, C, easeIn(prog(l, .05, .45))) : lerp(C, 1, easeOut(prog(l, .5, 1.0)));
   let o = nightBg(t, l > .45 ? 1 : 0) + redCrowd(t, 840, 320, 1) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/><path d="M-200,${oy - 40} L1300,${oy - 40} L1300,${oy + 60} L-200,${oy + 60} Z" fill="#d8c48a"/>`;
   o += aura(ox + 30, oy, .9, t, RD, GD) + batRig(VKB, { view: 'point', x: ox, y: oy, scale: 1.0, keys, u, expr: 'angry', mouth: 'tight', t });
   if (l < .45) o += ball(lerp(1000, cx, prog(l, .1, .45)), lerp(oy - 380, cy, prog(l, .1, .45)), 22, l * 800);
   else { const k = easeOut(prog(l, .5, 1.0)), bx = lerp(cx, 1250, k), by = lerp(cy, 1900, k); o += comet(bx, by, cx - bx, cy - by, 22) + ball(bx, by, 24, l * 2000); if (l < .62) o += burst(cx, cy, 200, 14, '#fff6c0'); }
-  o = cam2(o, 560, 1300, lerp(1.12, 1.0, easeOut(l)) + .08 * prog(lt, 1.6, 4), lerp(4, 0, l) + Math.sin(lt * 1.5) * 1.5 * prog(lt, 1.6, 2.2));
+  o = cam2(o, 560, 1300, lerp(1.12, 1.0, easeOut(l)) + .08 * prog(lt, 1.0, 2), lerp(4, 0, l) + Math.sin(lt * 1.5) * 1.5 * prog(lt, 1.0, 1.6));
   o = `<g transform="${shake(t, l > .45 && l < .6 ? 14 : 2)}">${o}</g>`;
-  o = impactFrame(o, lt, .45 * 1.6 * 1.0 + .0, .08);
+  o = impactFrame(o, lt, .45, .06);
   // the counter: a slot spin that locks on the real figure (never shows invented in-between totals)
-  const lock = 2.1, done = lt >= lock, rs = rng(Math.floor(lt * 20) + 7), dg = () => Math.floor(rs() * 10);
+  const lock = .95, done = lt >= lock, rs = rng(Math.floor(lt * 20) + 7), dg = () => Math.floor(rs() * 10);
   const kk = backOut(prog(lt, lock, lock + .3));
   o += `<g transform="translate(540,640)"><rect x="-280" y="-120" width="560" height="210" rx="24" fill="#0a0a12" stroke="${GD}" stroke-width="6" opacity=".92"/><text y="-62" font-family="${F}" font-weight="800" font-size="34" text-anchor="middle" fill="#cfd6e0" letter-spacing="6">RUNS · ONE SEASON</text>
     <g transform="translate(0,58) scale(${f((done ? lerp(1.3, 1, kk) : 1) * 100) / 100})"><text y="0" font-family="${F}" font-weight="900" font-size="130" text-anchor="middle" fill="${done ? GD : '#8a8a96'}" ${done ? 'filter="url(#glowFx)"' : ''}>${done ? '973' : `${dg()}${dg()}${dg()}`}</text></g></g>`;
   if (done && lt < lock + .15) o += burst(540, 640, 340, 16, '#fff6c0');
-  [[170, 860, -12], [910, 880, 10], [150, 1080, 8], [930, 1100, -9]].forEach(([x, y, r], k) => { const a = 1.0 + k * .26; if (lt > a) o += `<g transform="translate(${x},${y}) rotate(${r}) scale(${f(backOut(prog(lt, a, a + .2)) * 100) / 100})">${burst(0, 0, 110, 12, '#fff6c0')}${cap(0, 22, '💯', 96)}</g>`; });
-  if (lt > 1.0) o += narr('4 hundreds that season', lt, 1.05, 1240, 46, '#fff');
-  return o + yearStamp('2016', lt) + narr('973 runs in ONE season.', lt, lock + .1, 1330, 58, '#fff') + narr('Still the record. 👑', lt, lock + .5, 1420, 60, GD);
+  [[170, 860, -12], [910, 880, 10], [150, 1080, 8], [930, 1100, -9]].forEach(([x, y, r], k) => { const a = .5 + k * .14; if (lt > a) o += `<g transform="translate(${x},${y}) rotate(${r}) scale(${f(backOut(prog(lt, a, a + .2)) * 100) / 100})">${burst(0, 0, 110, 12, '#fff6c0')}${cap(0, 22, '💯', 96)}</g>`; });
+  if (lt > .5) o += narr('4 hundreds that season', lt, .55, 1240, 46, '#fff');
+  return o + yearStamp('2016', lt) + narr('973 runs in ONE season.', lt, lock + .05, 1330, 58, '#fff') + narr('Still the record. 👑', lt, lock + .3, 1420, 60, GD);
 }
-/* ---------------- 5: 3 JUNE 2025 — 18 years later (two shots) ---------------- */
+/* ---------------- 4c: RECORDS — first to 8,000 IPL runs (all for RCB), Orange Cap 2024 (2.5 s) ---------------- */
+function orangeCap(x, y, sc) {
+  return `<g transform="translate(${x},${y}) scale(${sc})"><path d="M-70,10 Q-70,-70 0,-72 Q70,-70 70,10 Z" fill="#ff8c1a" stroke="#000" stroke-width="6"/><path d="M-70,10 L110,10 Q120,28 96,30 L-70,30 Z" fill="#e06a00" stroke="#000" stroke-width="6"/><path d="M0,-72 L0,8 M-38,-60 Q-30,-20 -34,8 M38,-60 Q30,-20 34,8" stroke="#b04e00" stroke-width="4" fill="none"/><circle cx="0" cy="-72" r="8" fill="#e06a00" stroke="#000" stroke-width="4"/></g>`;
+}
+function statCard(x, y, w, big, small, col, k, from) {
+  const dx = (1 - easeOut(k)) * from;
+  return `<g transform="translate(${f(x + dx)},${y}) rotate(${f((1 - k) * (from > 0 ? 10 : -10) - 2)})" opacity="${f(Math.min(1, k * 3))}"><rect x="${-w / 2}" y="-95" width="${w}" height="190" rx="26" fill="#0a0a12" stroke="${col}" stroke-width="7" opacity=".94"/>${big}<text y="68" font-family="${F}" font-weight="800" font-size="34" text-anchor="middle" fill="#e8ecf2">${small}</text></g>`;
+}
+function sRec(t) {
+  const lt = t - T.rec;
+  let o = rays(540, 1100, t * .6, '#4a0a08', '#a8361a', 20) + redCrowd(t, 900, 300, 1.2) + `<rect y="1250" width="1080" height="700" fill="url(#grassNight)"/>`;
+  for (let k = 0; k < 18; k++) { const r = rng(k + 400), u = ((lt * .9 + r()) % 1);   // run numbers rising like sparks
+    o += `<text x="${f(80 + r() * 920)}" y="${f(1500 - u * 900)}" font-family="${F}" font-weight="900" font-size="${f(30 + r() * 30)}" fill="${GD}" opacity="${f((1 - u) * .5)}" text-anchor="middle">${[4, 6, 1, 2][k % 4]}</text>`; }
+  o += aura(300, 1820, 1.0, t, '#ff8c1a', GD) + player(VKB, { x: 300, y: 1820 - Math.abs(Math.sin(lt * 5)) * 16, scale: .95, pose: 'celebrate', expr: 'happy', mouth: 'roar', t });
+  if (lt > 1.15) { const kc = backOut(prog(lt, 1.15, 1.45)); o += `<g transform="translate(0,${f((1 - kc) * -500)})">${orangeCap(300, 1820 - .95 * 760 - Math.abs(Math.sin(lt * 5)) * 16, .8)}</g>`; if (lt < 1.5) o += burst(300, 1100, 220, 14, '#ffb35a'); }
+  o = cam2(o, 540, 1250, lerp(1.15, 1.0, easeOut(prog(lt, 0, 1))) + .05 * prog(lt, 1, 2.5), lerp(4, -2, prog(lt, 0, 2.5)));
+  // card 1: 8,000 — spins and locks
+  const k1 = prog(lt, 0, .3), lock = .5, rs = rng(Math.floor(lt * 20) + 9), dg = () => Math.floor(rs() * 10);
+  const n1 = lt >= lock ? '8,000' : `${dg()},${dg()}${dg()}${dg()}`;
+  o += statCard(540, 470, 640, `<text y="22" font-family="${F}" font-weight="900" font-size="104" text-anchor="middle" fill="${lt >= lock ? GD : '#8a8a96'}" ${lt >= lock ? 'filter="url(#glowFx)"' : ''}>${n1}</text>`, 'IPL RUNS · FIRST EVER', GD, k1, -900);
+  if (lt >= lock && lt < lock + .15) o += burst(540, 470, 360, 16, '#fff6c0');
+  const k2 = prog(lt, 1.2, 1.5);
+  if (k2 > 0) o += statCard(735, 1030, 400, `<text y="22" font-family="${F}" font-weight="900" font-size="92" text-anchor="middle" fill="#ff9a3a">741</text>`, 'ORANGE CAP · 2024', '#ff8c1a', k2, 900);
+  return o + narr('All of them for RCB. ❤️', lt, .7, 1330, 58, '#fff') + narr('Top scorer, 2024. 🧢', lt, 1.6, 1420, 56, '#ffb35a');
+}
+/* ---------------- 5: 3 JUNE 2025 — knees, the hug, the chant (5 s) ---------------- */
+const GYC = { ...GAYLE, jersey: '#1c1c22', jersey2: RD, trousers: '#2a3550', num: '', noStripes: true };   // 2025: off-field tee
 function sY25(t) {
-  const lt = t - T.y25, close = lt > 2.4;
-  let o = rays(540, 1000, t * .5, '#6a0a10', '#c8102e', 22) + `<circle cx="540" cy="900" r="520" fill="${GD}" opacity=".2" filter="url(#dof)"/>`;
-  o += fireworks(lt, [[180, 420, .1, GD], [900, 360, .4, '#fff'], [540, 250, .8, RD], [320, 620, 1.4, GD], [780, 560, 2.0, '#fff'], [200, 300, 2.6, RD], [880, 480, 3.2, GD], [540, 300, 3.9, '#fff']]);
-  o += `<g transform="rotate(${f(-6 + 3 * Math.sin(lt * 2))} 860 1700)">${cup(860, 1700, 1.0)}</g><circle cx="830" cy="1380" r="${f(60 + 20 * Math.sin(lt * 9))}" fill="#fff" opacity=".45" filter="url(#glowFx)"/>`;
-  const drop = clamp(lt / .35);   // he drops to his knees
-  o += player(VKR, { x: 470, y: 1840, scale: 1.05, kneel: drop >= 1, pose: drop >= 1 ? 'face' : 'celebrate', noBat: true, expr: drop >= 1 ? 'cry' : 'happy', mouth: 'roar', open: .5 + .15 * Math.sin(t * 9), t });
-  if (lt > .35 && lt < .6) o += shockwave(470, 1820, prog(lt, .35, .6), '#fff6c0');
-  o += confetti(t * 1.3, 120, [RD, GD, '#fff'], 13);
-  if (close) o += tears(470, 1840, 1.05, t);
-  o = close ? cam2(o, 480, 1180, lerp(2.0, 2.25, prog(lt, 2.4, 5)), lerp(-4, 4, prog(lt, 2.4, 5)))
-            : cam2(o, 520, 1250, lerp(1.35, 1.0, easeOut(prog(lt, 0, 2.4))), lerp(3, 0, prog(lt, 0, 2.4)));
-  o = `<g style="filter:saturate(${f(lerp(.6, 1.15, prog(lt, 0, 1.0)))})">${o}</g>` + (lt > .35 && lt < .45 ? `<rect width="1080" height="1920" fill="#fff" opacity=".7"/>` : '');
-  return o + narr('3 June 2025', lt, .1, 320, 64, '#fff') + narr('18 years later…', lt, .4, 420, 76, GD) + narr('finally. 🏆', lt, 2.5, 1400, 84, '#fff');
+  const lt = t - T.y25;
+  if (lt < 1.5) {   // he drops to his knees, in tears
+    let o = rays(540, 1000, t * .5, '#6a0a10', '#c8102e', 22) + `<circle cx="540" cy="900" r="520" fill="${GD}" opacity=".2" filter="url(#dof)"/>`;
+    o += fireworks(lt, [[180, 420, .1, GD], [900, 360, .3, '#fff'], [540, 250, .6, RD], [320, 620, 1.0, GD]]);
+    o += `<g transform="rotate(${f(-6 + 3 * Math.sin(lt * 2))} 860 1700)">${cup(860, 1700, 1.0)}</g>`;
+    const drop = clamp(lt / .3);
+    o += player(VKR, { x: 470, y: 1840, scale: 1.05, kneel: drop >= 1, pose: drop >= 1 ? 'face' : 'celebrate', noBat: true, expr: drop >= 1 ? 'cry' : 'happy', mouth: 'roar', open: .5 + .15 * Math.sin(t * 9), t });
+    if (lt > .3 && lt < .55) o += shockwave(470, 1820, prog(lt, .3, .55), '#fff6c0');
+    if (lt > .5) o += tears(470, 1840, 1.05, t);
+    o += confetti(t * 1.3, 120, [RD, GD, '#fff'], 13);
+    o = cam2(o, 490, 1300, lerp(1.0, 1.55, easeInOut(prog(lt, .2, 1.5))), lerp(3, -2, prog(lt, 0, 1.5)));
+    o = `<g style="filter:saturate(${f(lerp(.6, 1.15, prog(lt, 0, .8)))})">${o}</g>` + (lt > .3 && lt < .4 ? `<rect width="1080" height="1920" fill="#fff" opacity=".7"/>` : '');
+    return o + narr('3 June 2025', lt, .05, 320, 64, '#fff') + narr('18 years later…', lt, .3, 420, 76, GD) + narr('finally. 🏆', lt, .7, 1400, 84, '#fff');
+  }
+  if (lt < 3.0) {   // he runs straight to AB
+    const l = lt - 1.5, k = easeOut(prog(l, 0, .65)), hug = l > .65;
+    let o = nightBg(t, 1) + redCrowd(t, 840, 320, 1.5) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/>` + confetti(t, 80, [RD, GD, '#fff'], 9);
+    o += fireworks(l, [[200, 420, .1, GD], [860, 360, .3, RD], [540, 260, .7, '#fff']]);
+    const vx = lerp(-150, hug ? 455 : 420, k), bob = hug ? 0 : -Math.abs(Math.sin(l * 16)) * 26;
+    if (hug) {
+      o += player(ABC, { x: 640, y: 1800, scale: 1.0, pose: 'reach', dir: -1, ext: .08, hand: 'open', expr: 'happy', mouth: 'smile', t });
+      o += player(VKR, { x: vx, y: 1800, scale: 1.0, pose: 'reach', dir: 1, ext: .08, hand: 'open', expr: 'cry', mouth: 'grin', t });
+      o += tears(vx, 1800, 1.0, t) + hearts(t, 560, 1000, 8);
+    } else {
+      o += player(ABC, { x: 640, y: 1800, scale: 1.0, pose: 'open', expr: 'happy', mouth: 'grin', t });
+      o += `<g transform="rotate(${f(6 * (1 - k))} ${f(vx)} 1800)">` + player(VKR, { x: vx, y: 1800 + bob, scale: 1.0, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'roar', t }) + `</g>`;
+      o += speedLines(t, vx - 200, 1300, '#ffffff', 10, 300);
+    }
+    if (l > .65 && l < .95) o += burst(555, 1200, 300, 16, GD);
+    o = cam2(o, hug ? 550 : lerp(380, 480, k), 1300, hug ? lerp(1.05, 1.35, prog(l, .65, 1.5)) : 1.05, hug ? 0 : 3);
+    return o + narr('He ran straight to AB. 🤗', l, .1, 1400, 58, '#fff');
+  }
+  // the three of them: the fans' chant, finally true
+  const l = lt - 3.0, jump = i => -Math.abs(Math.sin(l * 7 + i * .3)) * 46;
+  let o = rays(540, 1000, t * .6, '#6a0a10', '#c8102e', 22) + `<circle cx="540" cy="900" r="520" fill="${GD}" opacity=".22" filter="url(#dof)"/>`;
+  o += fireworks(l, [[180, 380, 0, GD], [900, 330, .25, '#fff'], [540, 230, .5, RD], [300, 600, .9, GD], [800, 560, 1.3, '#fff'], [540, 300, 1.7, RD]]);
+  o += player(ABC, { x: 230, y: 1830 + jump(1), scale: .85, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'roar', t });
+  o += player(GYC, { x: 850, y: 1830 + jump(2), scale: .85, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'roar', t });
+  o += aura(540, 1840, 1.0, t, RD, GD) + player(VKR, { x: 540, y: 1840 + jump(0), scale: .95, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'roar', t });
+  o += confetti(t * 1.3, 140, [RD, GD, '#fff'], 21);
+  o = cam2(o, 540, 1250, lerp(1.25, 1.0, easeOut(prog(l, 0, .8))) + .04 * Math.sin(l * 7), Math.sin(l * 3.5) * 2);
+  o = `<g transform="${shake(t, 4)}">${o}</g>`;
+  // the chant: word by word, bouncing on the beat
+  const W = [['EE', 0], ['SALA', .22], ['CUP', .44], ['NAMDU!', .66]], X = [380, 635, 310, 675];
+  W.forEach(([w, a], i) => { const kw = prog(l, a, a + .18); if (kw > 0) { const by = -Math.abs(Math.sin((l - a) * 7)) * 18 * (l > 1 ? 1 : 0);
+    o += `<g transform="translate(${X[i]},${f((i < 2 ? 340 : 465) + by)}) scale(${f(lerp(2, 1, backOut(kw)) * 100) / 100}) rotate(${i % 2 ? 4 : -4})">${cap(0, 0, w, 110, i === 3 ? GD : '#fff')}</g>`; } });
+  return o + narr('Kohli, AB & Gayle,', l, .9, 1330, 56, '#fff') + narr('the fans’ chant, together. ❤️', l, 1.2, 1420, 54, GD);
+}
+/* ---------------- 5b: THE FANS — out of a phone screen, a sea of red (4 s) ---------------- */
+function sFans(t) {
+  const lt = t - T.fans;
+  let o = nightBg(t, 1) + redCrowd(t, 640, 600, 1.6) + phoneLights(t, 600, 700, 220);
+  // banners in the stands
+  [[300, 830, -5, 'EE SALA CUP NAMDU'], [820, 790, 4, '18 ❤️']].forEach(([x, y, r, s2], i) => {
+    const w = s2.length * 24 + 50, wv = Math.sin(t * 3 + i) * 3;
+    o += `<g transform="translate(${x},${y}) rotate(${f(r + wv)})"><rect x="${-w / 2}" y="-44" width="${w}" height="88" rx="8" fill="${i === 1 ? '#fff' : RD}" stroke="#000" stroke-width="5"/><text y="14" font-family="${F}" font-weight="900" font-size="40" text-anchor="middle" fill="${i === 1 ? RD : '#fff'}">${s2}</text></g>`; });
+  // waving flags
+  for (let k = 0; k < 8; k++) { const x = 70 + k * 135, sw = Math.sin(t * 5 + k) * 18;
+    o += `<path d="M${x},1240 L${x},1080" stroke="#222" stroke-width="6"/><path d="M${x},1080 Q${x + 50},${1080 + sw} ${x + 100},1090 L${x + 100},1150 Q${x + 50},${1140 + sw} ${x},1140 Z" fill="${k % 2 ? RD : GD}" stroke="#000" stroke-width="4"/>`; }
+  // front row of fans, cheering
+  const skins = ['#c68642', '#8d5524', '#e0ac69', '#b07a52', '#d9a072', '#a86b45'];
+  for (let k = 0; k < 6; k++) o += fanFace(60 + k * 192, 1700 + (k % 2) * 40, 92, skins[k], '#1a1210', t, k);
+  // the phone the camera comes out of: one fan's screen showing the three of them
+  const px = 540, py = 1180, pw = 300, ph = 533;
+  o += `<g transform="rotate(${f(-4 + Math.sin(t * 2) * 2)} ${px} ${py})"><rect x="${px - pw / 2 - 16}" y="${py - ph / 2 - 16}" width="${pw + 32}" height="${ph + 32}" rx="34" fill="#111" stroke="#000" stroke-width="6"/>
+    <svg x="${px - pw / 2}" y="${py - ph / 2}" width="${pw}" height="${ph}" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">${sY25(T.fans - .001)}</svg>
+    <path d="M${px - 60},${py + ph / 2 + 20} q-10,90 40,150 h120 q40,-60 10,-150 Z" fill="#c68642" stroke="#000" stroke-width="6"/><rect x="${px - pw / 2 - 30}" y="${py + 60}" width="54" height="34" rx="16" fill="#c68642" stroke="#000" stroke-width="5"/></g>`;
+  o += `<circle cx="${px}" cy="${py}" r="${f(320 + 30 * Math.sin(t * 4))}" fill="#fff6c0" opacity=".08" filter="url(#dof)"/>`;
+  // pull back out of that screen
+  const z = lerp(1920 / ph, 1.0, easeInOut(prog(lt, 0, 1.1)));
+  o = cam2(o, lerp(px, 540, easeInOut(prog(lt, 0, 1.1))), lerp(py, 1080, easeInOut(prog(lt, 0, 1.1))), z, Math.sin(lt * 1.4) * 1.5 * prog(lt, 1.1, 1.6));
+  // his words about them (real, attributed)
+  const kq = prog(lt, 1.2, 1.45);
+  if (kq > 0) o += `<g opacity="${f(Math.min(1, kq * 2))}" transform="translate(540,330) scale(${f(lerp(1.3, 1, backOut(kq)) * 100) / 100})"><text font-family="Georgia, 'DejaVu Serif', serif" font-style="italic" font-weight="700" font-size="66" text-anchor="middle" fill="#fff6e6" stroke="#000" stroke-width="8" paint-order="stroke">“I’ve never seen</text><text y="88" font-family="Georgia, 'DejaVu Serif', serif" font-style="italic" font-weight="700" font-size="76" text-anchor="middle" fill="${GD}" stroke="#000" stroke-width="8" paint-order="stroke">loyalty like that.”</text></g>`;
+  if (lt > 1.8) o += `<g opacity="${f(prog(lt, 1.8, 2.1))}"><text x="540" y="500" font-family="${F}" font-weight="700" font-size="34" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="5" paint-order="stroke">— Virat Kohli, on RCB fans (2025)</text></g>`;
+  return o + narr('They waited 18 years too. ❤️', lt, 2.3, 1400, 58, '#fff');
 }
 /* ---------------- 6: THE QUOTE (his real words, attributed) — each phrase over a flash of that era ---------------- */
 function eraPanel(kind, t) {   // a tilted memory card behind the face
@@ -719,9 +832,10 @@ function sEnd(t) {
   o += `<g transform="translate(540,${f(jy)}) rotate(${f(lerp(-25, 0, easeOut(prog(lt, 0, .7))))}) translate(-540,${f(-jy)})">${jersey(540, jy, 1.5, 0, RD, GD, 'KOHLI', 18)}</g>`;
   if (lt > .6 && lt < .85) o += burst(540, 820, 420, 16, '#fff6c0');
   o += hearts(t, 540, 1500, 10);
-  o = cam2(o, 540, 960, lerp(1.3, .95, easeInOut(prog(lt, 0, 3))), Math.sin(lt * 1.3) * 2);
+  o = cam2(o, 540, 960, lerp(1.3, .95, easeInOut(prog(lt, 0, 3))) + .06 * prog(lt, 3, 5.3), Math.sin(lt * 1.3) * 2);
   return o + narr('19 seasons.', lt, .5, 1300, 80, '#fff') + narr('One jersey. ❤️', lt, .9, 1410, 80, GD);
 }
+function sLoop(t) { return sHook(t - T.loop); }   // the reels start spinning again: loops into frame 1
 function renderThumb() { renderFrame(1.9); }
 
 /* ---------------- assembly ---------------- */
@@ -731,25 +845,99 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
   <linearGradient id="grassNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8c45"/><stop offset="1" stop-color="#0f4d22"/></linearGradient>
   <linearGradient id="reelShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
   <linearGradient id="quoteFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".65"/><stop offset=".4" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <linearGradient id="trFlipG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd21f" stop-opacity=".6"/><stop offset="1" stop-color="#c8102e" stop-opacity=".8"/></linearGradient>
   <filter id="whip" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation="46 0"/></filter>
 </defs>`;
-const PLAN = [[T.hook, sHook], [T.y08, sY08], [T.seas, sSeas], [T.y16, sY16], [T.y25, sY25], [T.quote, sQuote], [T.y26, sY26], [T.end, sEnd]];
-const WHIPS = [T.y08, T.seas, T.y16, T.y25, T.quote, T.y26, T.end];
-function overlay(t) {
-  let o = '';
-  [T.y08, T.y16, T.y25, T.quote, T.y26, T.end].forEach(c => o += flash(t, c, .08));
-  if (t > DURATION - .25) o += `<rect width="1080" height="1920" fill="#000" opacity="${f(prog(t, DURATION - .25, DURATION) * 60) / 100}"/>`;
-  o += `<text x="40" y="1470" font-family="Inter" font-weight="700" font-size="26" text-anchor="start" fill="#fff" opacity=".75" stroke="#000" stroke-width="4" paint-order="stroke">Fan Animation</text>`;
+const PLAN = [[T.hook, sHook], [T.y08, sY08], [T.seas, sSeas], [T.ab, sAB], [T.r973, s973], [T.rec, sRec], [T.y25, sY25], [T.fans, sFans], [T.quote, sQuote], [T.y26, sY26], [T.end, sEnd], [T.loop, sLoop]];
+function sceneAt(t) { let p = PLAN[0]; PLAN.forEach(q => { if (t >= q[0]) p = q; }); return p[1](t); }
+/* ---------------- transitions: every cut flies through something ---------------- */
+const full = '<rect width="1080" height="1920"';
+function trDive(a, b, u, cx, cy) {   // dive into the "8": zoom hard into a point, then the next scene irises open
+  if (u < .5) { const k = easeIn(u / .5), z = 1 + 30 * k;
+    return `<g transform="translate(${cx},${cy}) scale(${f(z * 100) / 100}) translate(${-cx},${-cy})">${a}</g>` + speedLines(u * 9, cx, cy, '#fff', 40, lerp(600, 120, k)) + `${full} fill="${GD}" opacity="${f(k * k * .9)}"/>`; }
+  const k = easeOut((u - .5) / .5), r = k * 1250;
+  return `${full} fill="${GD}"/><defs><clipPath id="trIris"><circle cx="540" cy="960" r="${f(r)}"/></clipPath></defs><g clip-path="url(#trIris)"><g transform="translate(540,960) scale(${f(lerp(1.5, 1, k) * 100) / 100}) translate(-540,-960)">${b}</g></g><circle cx="540" cy="960" r="${f(r)}" fill="none" stroke="#fff6c0" stroke-width="${f(30 * (1 - k) + 4)}"/>`;
+}
+function trBat(a, b, u) {   // a giant bat sweeps across; the next scene is behind its swing
+  const ang = lerp(-110, 15, easeInOut(u)), px = -260, py = 2150, R2 = 4200, rad = d => d * Math.PI / 180;
+  const pts = [[px, py]]; for (let d = -120; d <= ang; d += 5) pts.push([px + R2 * Math.cos(rad(d)), py + R2 * Math.sin(rad(d))]);
+  pts.push([px + R2 * Math.cos(rad(ang)), py + R2 * Math.sin(rad(ang))]);
+  let o = a + `<defs><clipPath id="trBat"><polygon points="${pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}"/></clipPath></defs><g clip-path="url(#trBat)">${b}</g>`;
+  for (let k = 1; k <= 3; k++) o += `<g transform="translate(${px},${py}) rotate(${f(ang + 90 - k * 5)})" opacity="${f(.25 / k)}"><rect x="-140" y="-2600" width="280" height="1900" rx="60" fill="#fff"/></g>`;
+  return o + `<g transform="translate(${px},${py}) rotate(${f(ang + 90)})"><rect x="-150" y="-2600" width="300" height="1900" rx="70" fill="#e9c98a" stroke="#000" stroke-width="12"/><rect x="-150" y="-1200" width="300" height="70" fill="${RD}"/><rect x="-55" y="-700" width="110" height="800" rx="30" fill="#1c1c1c" stroke="#000" stroke-width="10"/><path d="M-20,-2500 L-20,-800" stroke="#c9a76a" stroke-width="14"/></g>`;
+}
+const SHARDS = (() => { const r = rng(1818), P = []; for (let j = 0; j <= 5; j++) for (let i = 0; i <= 3; i++) P.push([i * 360 + (i % 3 ? (r() - .5) * 140 : 0), j * 384 + (j % 5 ? (r() - .5) * 140 : 0)]);
+  const S = []; for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) { const a = P[j * 4 + i], b = P[j * 4 + i + 1], c = P[j * 4 + i + 5], d = P[j * 4 + i + 4];
+    S.push([a, b, c]); S.push([a, c, d]); } return S; })();
+function trShatter(a, b, u) {   // the cracked heart: the whole frame shatters and flies at the camera
+  const pre = .25;
+  if (u < pre) return a + SHARDS.map(s => `<polygon points="${s.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}" fill="none" stroke="#fff" stroke-width="5" opacity="${f(u / pre)}"/>`).join('') + `${full} fill="#fff" opacity="${f(u / pre * .2)}"/>`;
+  const k = easeIn((u - pre) / (1 - pre));
+  let o = `<g transform="translate(540,960) scale(${f(lerp(1.25, 1, easeOut((u - pre) / (1 - pre))) * 100) / 100}) translate(-540,-960)">${b}</g><defs><g id="trOut">${a}</g>`;
+  SHARDS.forEach((s, i) => o += `<clipPath id="sh${i}"><polygon points="${s.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}"/></clipPath>`);
+  o += '</defs>';
+  SHARDS.forEach((s, i) => { const cx = (s[0][0] + s[1][0] + s[2][0]) / 3, cy = (s[0][1] + s[1][1] + s[2][1]) / 3, r = rng(i + 50);
+    const dx = (cx - 540) * k * (1.6 + r()), dy = (cy - 960) * k * (1.6 + r()) + k * 500 * r(), z = 1 + k * (1.5 + r() * 2), rot = (r() - .5) * 220 * k;
+    o += `<g transform="translate(${f(cx + dx)},${f(cy + dy)}) rotate(${f(rot)}) scale(${f(z * 100) / 100}) translate(${f(-cx)},${f(-cy)})" opacity="${f(1 - k * .6)}"><use href="#trOut" clip-path="url(#sh${i})"/><polygon points="${s.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}" fill="none" stroke="#ffd6d6" stroke-width="6"/></g>`; });
   return o;
+}
+function trBall(a, b, u) {   // a six flies straight into the lens, then out of the glare comes the next scene
+  if (u < .55) { const k = easeIn(u / .55), r = lerp(26, 1300, k), sp = u * 900;
+    return a + speedLines(u * 9, 540, 960, '#fff', 40, lerp(500, 1400, k)) + `<g transform="translate(540,960) rotate(${f(sp)})"><circle r="${f(r)}" fill="#c8102e" stroke="#000" stroke-width="${f(r * .05)}"/><path d="M${f(-r * .1)},${f(-r)} Q${f(r * .35)},0 ${f(-r * .1)},${f(r)} M${f(r * .1)},${f(-r)} Q${f(r * .55)},0 ${f(r * .1)},${f(r)}" stroke="#fff" stroke-width="${f(r * .035)}" fill="none" stroke-dasharray="${f(r * .05)} ${f(r * .04)}"/><circle cx="${f(-r * .35)}" cy="${f(-r * .4)}" r="${f(r * .18)}" fill="#fff" opacity=".35"/></g>`; }
+  const k = easeOut((u - .55) / .45);
+  return `<g transform="translate(540,960) scale(${f(lerp(1.4, 1, k) * 100) / 100}) translate(-540,-960)">${b}</g>${full} fill="#fff" opacity="${f(1 - k)}"/>`;
+}
+function trFlip(a, b, u) {   // the card flips over (orange flash on the back)
+  const k = easeInOut(u), sx = Math.abs(Math.cos(k * Math.PI)), first = k < .5;
+  return `${full} fill="#ff8c1a"/>${full} fill="url(#trFlipG)"/><g transform="translate(540,960) scale(${f(Math.max(.02, sx) * 100) / 100},${f((1 - .12 * Math.sin(k * Math.PI)) * 100) / 100}) skewY(${f((first ? 1 : -1) * 8 * Math.sin(k * Math.PI))}) translate(-540,-960)">${first ? a : b}${full} fill="#000" opacity="${f(.5 * Math.sin(k * Math.PI))}"/></g>`;
+}
+function trPhone(a, b, u) {   // the frame becomes one fan's phone screen
+  if (u >= .5) return b;
+  const k = easeIn(u / .5), bz = 70 * k;
+  return a + `<path d="M-10,-10 H1090 V1930 H-10 Z M${f(bz)},${f(bz)} H${f(1080 - bz)} V${f(1920 - bz)} H${f(bz)} Z" fill="#111" fill-rule="evenodd"/>`;
+}
+function trPolaroid(a, b, u) {   // the moment becomes a polaroid, which flips to the next one
+  const k = easeInOut(u), s1 = lerp(1, .74, easeOut(Math.min(1, u * 2.2))), sx = Math.abs(Math.cos(k * Math.PI)), first = k < .5;
+  const s2 = first ? s1 : lerp(.74, 1, easeIn(Math.max(0, (u - .55) / .45)));
+  const frame = s2 > .99 ? '' : `<rect x="-30" y="-30" width="1140" height="2140" fill="#fbf8f0"/>`;
+  return `${full} fill="#14060a"/><g transform="translate(540,960) rotate(${f(lerp(0, -6, Math.sin(k * Math.PI)))}) scale(${f(Math.max(.02, sx) * s2 * 100) / 100},${f(s2 * 100) / 100}) translate(-540,-960)">${frame}${first ? a : b}</g>`;
+}
+function trWarp(a, b, u) {   // light-speed: everything streaks into red light, out comes the next scene
+  let o = '';
+  if (u < .5) { const k = easeIn(u / .5); o = `<g transform="translate(540,960) scale(${f((1 + 2.5 * k) * 100) / 100}) translate(-540,-960)" opacity="${f(1 - k * .7)}">${a}</g>`; }
+  else { const k = easeOut((u - .5) / .5); o = `<g transform="translate(540,960) scale(${f(lerp(.35, 1, k) * 100) / 100}) translate(-540,-960)">${b}</g>`; }
+  const e = Math.sin(u * Math.PI), r = rng(7);
+  for (let i = 0; i < 70; i++) { const ang = r() * Math.PI * 2, d0 = 120 + r() * 600, len = e * (300 + r() * 900);
+    o += `<line x1="${f(540 + Math.cos(ang) * d0)}" y1="${f(960 + Math.sin(ang) * d0)}" x2="${f(540 + Math.cos(ang) * (d0 + len))}" y2="${f(960 + Math.sin(ang) * (d0 + len))}" stroke="${i % 3 ? '#ff4a4a' : '#fff6c0'}" stroke-width="${f(3 + r() * 6)}" opacity="${f(e * .8)}"/>`; }
+  return o + `${full} fill="${RD}" opacity="${f(e * .35)}"/>`;
+}
+function trJersey(a, b, u) {   // a giant red 18 sweeps across the screen
+  const jx = lerp(1900, -900, easeInOut(u));
+  return a + `<defs><clipPath id="trJ"><rect x="${f(jx)}" y="0" width="3000" height="1920"/></clipPath></defs><g clip-path="url(#trJ)">${b}</g>` + `<g transform="translate(${f(jx)},960)">${speedLines(u * 9, 0, 0, '#fff', 0, 0)}</g>` + jersey(jx, 960, 7.5, lerp(-12, 12, u), RD, GD, 'KOHLI', 18);
+}
+const TRANS = [   // [cut, before, after, fn]
+  [T.y08, .4, .35, (a, b, u) => trDive(a, b, u, 555, 795)],
+  [T.seas, .3, .3, trBat],
+  [T.ab, .14, .4, trShatter],
+  [T.r973, .2, .2, trFlip],
+  [T.rec, .3, .3, trBall],
+  [T.y25, .25, .25, trFlip],
+  [T.fans, .25, .25, trPhone],
+  [T.quote, .35, .35, trPolaroid],
+  [T.y26, .3, .35, trWarp],
+  [T.end, .25, .35, trJersey],
+  [T.loop, .45, .3, (a, b, u) => trDive(a, b, u, 585, 900)],
+];
+function overlay(t) {
+  return `<text x="40" y="1470" font-family="Inter" font-weight="700" font-size="26" text-anchor="start" fill="#fff" opacity=".75" stroke="#000" stroke-width="4" paint-order="stroke">Fan Animation</text>`;
 }
 function renderFrame(t) {
   INK_ID = 0;
-  let p = PLAN[0];
-  PLAN.forEach(q => { if (t >= q[0]) p = q; });
-  let body = p[1](t);
-  WHIPS.forEach(c => { const d = t - c; if (Math.abs(d) < .1) {
-    const dx = d < 0 ? -(1 - Math.abs(d) / .1) * 520 : (1 - d / .1) * 520;
-    body = `<g transform="translate(${f(dx)},0)" filter="url(#whip)">${body}</g>`; } });
+  let body = null;
+  for (const [c, b0, a0, fn] of TRANS) if (t >= c - b0 && t < c + a0) {
+    const out = sceneAt(Math.min(t, c - .001)), inn = sceneAt(Math.max(t, c));
+    body = fn(out, inn, (t - (c - b0)) / (b0 + a0)); break; }
+  if (body === null) body = sceneAt(t);
   document.getElementById('stage').innerHTML = DEFS() + body + vignette() + overlay(t);
 }
 window.renderThumb = renderThumb;

@@ -482,25 +482,24 @@ brain-cell control room that pushes the best fielders to the fence (then the two
 a high-angle last ball, and a slow-mo side replay of the runner diving inches short. No music: add a song in the
 Shorts editor. Bangladesh players are generic green-kit figures; real players never speak.
 
-## ONE JERSEY. 19 SEASONS. — Kohli × Bengaluru (30 s, SFX only)
+## ONE JERSEY. 19 SEASONS. — Kohli × Bengaluru (38 s v2, SFX only)
 
 Loyalty story told through a slot machine of team shirts: everyone's jersey spins through team colours, only his
-stays red. SFX only; an emotional song is added in the YouTube Shorts editor.
+stays red. SFX only; an emotional song is added in the YouTube Shorts editor. v2: every cut flies *through*
+something (`TRANS` in `kohli_loyal.html`), and the end dives back into the reels so it loops.
 
-| Time | Beat |
-|---|---|
-| 0–2.5 | **Hook:** reels and shirts spin on frame 1; his reel is padlocked on red #18 · "Everyone switched teams… 🔄 / He never did. ❤️" |
-| 2.5–6 | 2008: a 19-year-old (clean-shaven `young` look) gets the red #18 shirt |
-| 6–10 | 2009→2016: the shirts around him change every year; a heart cracks at the lost finals (2009, 2011, 2016) |
-| 10–14 | 2016: cover drive (`KF.kohliDrive`); a counter spins and locks on **973** (still the single-season record) |
-| 14–19 | 3 June 2025: on his knees in tears, trophy, fireworks · "18 years later… finally. 🏆" |
-| 19–23 | His real quote, attributed: "I've given this team my youth, my prime, my experience." (ESPNcricinfo) |
-| 23–27 | 2026 final: the winning six, 75* (42), back-to-back |
-| 27–30 | The KOHLI 18 shirt · "19 seasons. One jersey. ❤️" |
+| Time | Beat | Transition out |
+|---|---|---|
+| 0–2.5 | **Hook:** reels stop one by one; his is padlocked on red #18 · "Everyone switched teams… / He never did." | dive into the "8", iris open |
+| 2.5–5 | 2008: the red #18 shirt lands on the 19-year-old | giant bat sweep |
+| 5–8.5 | 2009→2016: shirts flip each year, the heart cracks at the 3 lost finals · "He stayed." | the frame shatters |
+| 8.5–10.5 | 2016 with AB: fist bump, 109 + 129*, the partnership locks on **229** | card flip |
+| 10.5–12.5 | 2016: cover drive, four 💯, **973** (still the record) | a six into the lens |
+| 12.5–15 | **8,000 IPL runs, first ever, all for RCB** · Orange Cap 2024 (741) | card flip |
+| 15–20 | 3 June 2025: knees and tears → runs to hug AB → Kohli, AB & Gayle chant "Ee Sala Cup Namdu" | into a fan's phone |
+| 20–24 | The fans: out of the phone into a sea of red · "I've never seen loyalty like that." (Kohli, 2025) | polaroid flip |
+| 24–28 | "I've given this team my youth, my prime, my experience." (ESPNcricinfo) over era cards | light-speed |
+| 28–32 | 2026: back-to-back, 75* (42), the winning six | giant jersey wipe |
+| 32–37.3 | One jersey rises into phone lights · "19 seasons. One jersey." | dive into the "8" → reels (loop) |
 
-Facts: Guinness (19th season with RCB in 2026; 973 in 2016), ESPNcricinfo (quote), cricket.com.au / IPLT20 (2026 final).
-Counters never show invented in-between figures (slot spin, then the real number).
-
-```bash
-./build_kohli_loyal.sh   # -> out/kohli_loyal_short.mp4
-```
+Build: `./build_kohli_loyal.sh` → `out/kohli_loyal_short.mp4`.

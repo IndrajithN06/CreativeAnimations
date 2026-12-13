@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# "ONE JERSEY. 19 SEASONS." (30 s). One file, no music: SFX only, so a song added in the YouTube Shorts editor carries it.
+# "ONE JERSEY. 19 SEASONS." (38 s). One file, no music: SFX only, so a song added in the YouTube Shorts editor carries it.
 set -e
 cd "$(dirname "$0")"
 [ "$SKIP_RENDER" = 1 ] || SCENE=kohli_loyal.html node render.js out/kohli_loyal_silent.mp4 30
