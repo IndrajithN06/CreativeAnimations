@@ -647,7 +647,8 @@ function sHook(t) {
   // the ball: already flying at frame 1, smashes Kohli's card
   if (!broke) { const k = easeIn(lt / hit), bx = lerp(-80, 790, k), by = lerp(1500, 760, k); o += comet(bx, by, -870 * .3, 740 * .3, 28) + ball(bx, by, lerp(24, 40, k), lt * 1600); }
   else if (lt < hit + .35) o += burst(790, 760, 360, 18, '#fff6c0') + shockwave(790, 760, prog(lt, hit, hit + .35), '#fff6c0') + crack(790, 760, 1 - (lt - hit) / .35);
-  o = cam2(o, 540, 1150, lerp(1.12, 1.0, easeOut(prog(lt, 0, 1))) + (broke ? .08 * Math.exp(-(lt - hit) * 6) : 0), lerp(-3, 1, prog(lt, 0, 2.5)));
+  const e0 = easeOut(prog(lt, 0, .5)), pk = broke ? Math.exp(-(lt - hit) * 5) : 0;
+  o = cam2(o, lerp(790, 540, e0) + 170 * pk, lerp(900, 1150, e0) - 120 * pk, lerp(1.6, 1.0, e0) + .3 * pk + .04 * prog(lt, 1.2, 2.5), lerp(-10, 0, e0) + 7 * pk + lerp(0, 2, prog(lt, 1.2, 2.5)));
   o = `<g transform="${shake(t, broke && lt < hit + .3 ? 16 : 3)}">${o}</g>` + (lt >= hit && lt < hit + .08 ? `<rect width="1080" height="1920" fill="#fff" opacity=".8"/>` : '');
   return o + `<g transform="translate(540,330) scale(${f((1 + .12 * Math.exp(-lt * 9)) * 100) / 100})">${cap(0, 0, 'LIST A HUNDREDS 💯', 60, '#fff')}</g>` + goldCap(540, 1410, 'RECORD BROKEN. 👑', 84, lt, 1.05);
 }
@@ -661,13 +662,13 @@ function sNets(t) {
     o += batRig(VKI, { view: 'point', x: ox, y: oy, scale: 1.0, keys, u, expr: 'focus', mouth: 'tight', t });
     if (l < .5) o += ball(lerp(900, cx, l / .5), lerp(1100, cy, l / .5), 22, l * 900);
     else { const k = easeOut(prog(l, .5, 1)); o += comet(lerp(cx, 1100, k), lerp(cy, 300, k), cx - 1100, cy - 300, 22) + ball(lerp(cx, 1100, k), lerp(cy, 300, k), 24, l * 2000); if (l < .62) o += burst(cx, cy, 200, 14, '#fff6c0'); }
-    o = cam2(o, 540, 1350, 1.05);
+    o = cam2(o, lerp(420, 620, l), lerp(1500, 1350, l), lerp(1.35, 1.1, l), lerp(-9, 5, l));
   } else {   // bhangra: arms up, shoulders bouncing on the beat
     const l = lt - .9, bt = Math.sin(l * 14), side = Math.sin(l * 7);
     o += `<g opacity=".7">${kingAura(540, 1760, .9, t, .6, '#ff8c1a', '#ffe9a8', '#ff4a8a')}</g>` + `<g transform="rotate(${f(side * 8)} 540 1760)">` + player(VK, { x: 540 + side * 40, y: 1760 - Math.abs(bt) * 50, scale: 1.0, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'grin', t }) + `</g>`;
     o += embers(t, 540, 1760, 800, 1200, 30, '#ffb35a');
     for (let k = 0; k < 4; k++) { const a = (l * 2 + k * .25) % 1; o += `<g transform="translate(${f(260 + k * 190)},${f(1200 - a * 500)})" opacity="${f(1 - a)}">${cap(0, 0, ['🎶', '🥁', '😂', '🎶'][k], 70)}</g>`; }
-    o = cam2(o, 540, 1300, lerp(1.25, 1.05, easeOut(prog(l, 0, .5))), side * 2);
+    o = cam2(o, 540 + side * 60, lerp(1450, 1250, easeOut(prog(l, 0, .5))), lerp(1.4, 1.1, easeOut(prog(l, 0, .5))) + .06 * Math.abs(bt), side * 7);
   }
   return o + `<g transform="translate(540,330)">${cap(0, 0, '2 days earlier, in the nets…', 54, '#fff')}</g>` + (lt > .9 ? narr('Even his bhangra has aura. 😂', lt, .95, 1400, 58, GD) : '');
 }
@@ -683,7 +684,7 @@ function sField(t) {
   const bl = lt < 1.1 ? lt : lt - 1.1, dir = lt < 1.1 ? 1 : -1;
   if (bl < .45) o += ball(540 + dir * lerp(700, 560, bl / .45), lerp(800, 1250, bl / .45), 22, bl * 900);
   o += sweat(540, 1020, 1, t) + embers(t, 540, 1800, 900, 900, 24, GD) + speedLines(t, 540, 1200, '#fff', 30, 520);
-  o = cam2(o, 540, 1350, 1.08, (lt < 1.1 ? 1 : -1) * 3);
+  { const d0 = lt < 1.1 ? 1 : -1, ll = lt < 1.1 ? lt : lt - 1.1, kk = easeOut(clamp(ll / .45)); o = cam2(o, 540 + d0 * lerp(-300, 20, kk), lerp(1250, 1400, kk), lerp(1.35, 1.15, kk) + .12 * Math.exp(-Math.max(0, ll - .4) * 8) * (ll > .4 ? 1 : 0), d0 * lerp(-4, 10, kk)); }
   const bl2 = lt < 1.1 ? lt : lt - 1.1;
   if (bl2 > .38 && bl2 < .75) o += `<g transform="translate(540,${f(1180 - (bl2 - .38) * 120)}) scale(${f(backOut(prog(bl2, .38, .55)))}) rotate(${lt < 1.1 ? -6 : 6})">${cap(0, 0, lt < 1.1 ? 'DIVE! 💥' : 'AGAIN! 💥', 84, GD)}</g>`;
   return `<g transform="${shake(t, 3)}">${o}</g>` + narr('38 years old. Still diving. 😤', lt, .15, 1400, 58, '#fff');
@@ -701,7 +702,10 @@ function sDrive(t) {
   if (l < .45) o += ball(lerp(1000, cx, prog(l, .1, .45)), lerp(oy - 380, cy, prog(l, .1, .45)), 22, l * 800);
   else { const k = easeOut(prog(l, .5, 1.0)), bx = lerp(cx, 1250, k), by = lerp(cy, 1900, k); o += comet(bx, by, cx - bx, cy - by, 22) + ball(bx, by, 24, l * 2000); if (l < .62) o += burst(cx, cy, 200, 14, '#fff6c0'); }
   if (lt > 1.3) o += `<g transform="translate(700,1100) scale(${f(backOut(prog(lt, 1.3, 1.5)))}) rotate(-6)">${cap(0, 0, 'FOUR!', 110, GD)}</g>`;
-  o = cam2(o, 560, 1300, lerp(1.15, 1.0, easeOut(l)) + .06 * prog(lt, 1.3, 2.4), lerp(4, 0, l) + Math.sin(lt * 1.5) * 1.5 * prog(lt, 1.3, 1.8));
+  { const crane = easeOut(prog(lr, 0, .45)), orb = easeInOut(prog(lr, .45, 1.15)), out = easeOut(prog(lr, 1.15, 1.5));
+    const zx = sm ? lerp(1.0, 1.75, orb) : lerp(1.75, 1.0, out), rr = lr < .45 ? lerp(8, -4, crane) : sm ? lerp(-10, 7, orb) : lerp(7, -2, out);
+    const fx = lr < .45 ? 560 : sm ? lerp(560, cx, orb) : lerp(cx, 560, out), fy = lr < .45 ? lerp(800, 1300, crane) : sm ? lerp(1300, cy, orb) : lerp(cy, 1300, out);
+    o = cam2(o, fx, fy, lr < .45 ? lerp(1.3, 1.0, crane) : zx, rr); }
   o = `<g transform="${shake(t, l > .45 && l < .6 ? 14 : 2)}">${o}</g>`;
   o = impactFrame(o, lt, .45 * 1.3, .07);
   const ks = backOut(prog(lt, 0, .25));
@@ -717,7 +721,13 @@ function sBump(t) {
   o += player(RSI, { x: lerp(920, 700, k), y: 1800, scale: .95, pose: 'reach', dir: -1, ext: touch ? .55 : .3, hand: 'fist', expr: 'happy', mouth: 'grin', t });
   if (!touch) o += speedLines(t, 540, 1340, '#fff', 20, 300);
   if (touch && lt < .9) o += burst(540, 1340, 300, 16, GD) + shockwave(540, 1340, prog(lt, .55, .95), '#fff6c0');
-  o = cam2(o, 540, 1300, lerp(1.3, 1.0, k) + .05 * prog(lt, .55, 2), lerp(-5, 0, k));
+  if (!touch) {   // two diagonal manga panels: Kohli's face | Rohit's face, sliding in
+    const kx = lerp(160, 380, k), rx = lerp(920, 700, k), hy = 1800 - .95 * 760, sl = (1 - easeOut(prog(lt, 0, .25))) * 600;
+    const L = cam2(o, kx, hy, 2.3, -7), Rr = cam2(o, rx, hy, 2.3, 7);
+    o = `<rect width="1080" height="1920" fill="#000"/><defs><clipPath id="pnL"><polygon points="0,0 640,0 440,1920 0,1920"/></clipPath><clipPath id="pnR"><polygon points="660,0 1080,0 1080,1920 460,1920"/></clipPath></defs>`
+      + `<g transform="translate(${f(-sl)},0)"><g clip-path="url(#pnL)"><g transform="translate(-180,0)">${L}</g></g></g><g transform="translate(${f(sl)},0)"><g clip-path="url(#pnR)"><g transform="translate(180,0)">${Rr}</g></g></g>`
+      + `<path d="M640,0 L440,1920 M660,0 L460,1920" stroke="#fff" stroke-width="10"/>` + speedLines(t, 540, 960, '#fff', 24, 700);
+  } else o = cam2(o, 540, lerp(1340, 1300, prog(lt, .55, 1.2)), 1.0 + .45 * Math.exp(-(lt - .55) * 6) + .05 * prog(lt, .55, 2), 8 * Math.exp(-(lt - .55) * 5));
   o = `<g transform="${shake(t, touch && lt < .75 ? 14 : 0)}">${o}</g>`;
   o += lock3(540, 600, 520, 'PARTNERSHIP', 230, lt, 1.0);
   [[190, 830, 'KOHLI 136', -8, .7], [890, 830, 'ROHIT 116', 8, .85]].forEach(([x, y, s2, r, a]) => { if (lt > a) o += `<g transform="translate(${x},${y}) rotate(${r}) scale(${f(backOut(prog(lt, a, a + .2)) * 100) / 100})">${burst(0, -10, 150, 12, '#fff6c0')}${cap(0, -10, '💯', 92)}${cap(0, 70, s2, 40, '#fff')}</g>`; });
@@ -735,7 +745,8 @@ function sTon(t) {
   o += player(VKI, { x: tx, y: 1800, scale: 1.0, pose: 'celebrate', expr: 'angry', mouth: 'roar', t }) + glowEyes(VKI, tx, 1800, 1.0, prog(lt, .9, 1.1), t, '#ffe27a') + kingFront(tx, 1800, 1.0, t, kt);
   if (lt > 1.2) o += crown(tx, headTop(1800, 1.0) - 30, .75 * backOut(prog(lt, 1.2, 1.5)), t);
   o += confetti(t, 60, [BL, OR, '#fff'], 7);
-  o = cam2(o, 540, 1250, lerp(1.4, 1.02, easeOut(prog(lt, 0, 1.0))) + .05 * prog(lt, 1, 3.6), Math.sin(lt * 1.3) * 3);
+  { const cr = easeInOut(prog(lt, 0, .9)), pz = (lt > .9 ? .2 * Math.exp(-(lt - .9) * 7) : 0) + (lt > 1.95 ? .15 * Math.exp(-(lt - 1.95) * 7) : 0);
+    o = cam2(o, 540, lerp(1700, 1220, cr), lerp(1.7, 1.02, cr) + pz + .05 * prog(lt, 1, 3.6), lerp(-6, 0, cr) + Math.sin(lt * 1.3) * 3); }
   o += lock3(540, 600, 520, 'KOHLI · 96 BALLS', 136, lt, .9, GD, 130, 11);
   const ks = prog(lt, 1.7, 1.95);
   if (ks > 0) o += `<g transform="translate(540,1170) rotate(-8) scale(${f(lerp(2.6, 1, easeIn(ks)) * 100) / 100})" opacity="${f(Math.min(1, ks * 3))}"><rect x="-230" y="-70" width="460" height="130" rx="18" fill="none" stroke="#ff4a4a" stroke-width="10"/><text y="25" font-family="${F}" font-weight="900" font-size="64" text-anchor="middle" fill="#ff4a4a">ODI 💯 No. 56</text></g>`;
@@ -753,7 +764,7 @@ function sRec(t) {
   o += kingAura(540, 1840, .95, t, 1, GD, '#fff6c0', '#ff8c1a') + player(VKI, { x: 540, y: ry, scale: .95, pose: 'celebrate', expr: 'angry', mouth: 'roar', t });
   o += glowEyes(VKI, 540, ry, .95, 1, t, '#ffe27a') + kingFront(540, 1840, .95, t, 1) + crown(540, headTop(ry, .95) - 30, .75, t);
   o += confetti(t * 1.2, 120, [GD, '#fff', OR], 17);
-  o = cam2(o, 540, 1150, lerp(1.15, 1.0, easeOut(prog(lt, 0, 1))) + .04 * prog(lt, 1, 4.6), lerp(3, -2, prog(lt, 0, 4.6)));
+  { const sw = easeInOut(prog(lt, 0, 1.0)); o = cam2(o, lerp(620, 540, sw), lerp(1760, 1150, sw), lerp(2.0, 1.0, sw) + .04 * prog(lt, 1, 4.6), lerp(14, 0, sw) + lerp(0, -2, prog(lt, 1, 4.6))); }
   o += bar(500, 'Sachin Tendulkar', 60, '#c8cbd6', prog(lt, .1, .7)) + bar(640, 'Virat Kohli', 61, GD, prog(lt, .3, 1.0));
   if (lt > 1.0 && lt < 1.3) o += burst(770, 675, 200, 14, '#fff6c0');
   return o + goldCap(540, 340, 'MOST EVER. 🐐', 100, lt, 1.05) + narr('61 List A hundreds.', lt, 1.4, 1330, 60, '#fff') + narr('One more than Sachin. 🙏', lt, 1.9, 1420, 58, GD);
@@ -770,7 +781,7 @@ function sLoss(t) {
     if (lt > .5) o += crack(540, 840, clamp((lt - .5) / .4)) + crack(470, 820, clamp((lt - .6) / .4));
     const kb = backOut(prog(lt, .9, 1.15));
     if (lt > .9) o += `<g transform="translate(540,1300) scale(${f(kb)}) rotate(-3)"><rect x="-400" y="-60" width="800" height="110" rx="16" fill="#b3122a" stroke="#000" stroke-width="6"/><text y="20" font-family="${F}" font-weight="900" font-size="56" text-anchor="middle" fill="#fff">SL WON BY 6 WICKETS</text></g>`;
-    o = cam2(o, 540, 960, lerp(1.0, 1.08, lt / 2.2));
+    o = cam2(o, 540, 960, lerp(1.0, 1.12, lt / 2.2) + (lt > .5 ? .12 * Math.exp(-(lt - .5) * 6) : 0), lerp(-4, -8, lt / 2.2));
     o = `<g transform="${shake(t, lt > .5 && lt < .75 ? 14 : 0)}">${bw(o, lt > .5 ? .35 : 0)}</g>`;
     return o + narr('But… 💔', lt, .1, 330, 72, '#fff');
   }
@@ -783,7 +794,7 @@ function sLoss(t) {
   o += player(VKI, { x: 540, y: 1740, scale: 1.0, pose: 'sit', expr: 'sleepy', mouth: 'frown', look: 0, t }) + embers(t, 540, 1740, 500, 500, Math.round(14 * fade + 4), '#8a8a96', 9, .5);
   o += `<g transform="translate(330,1730)"><ellipse rx="60" ry="46" fill="${BL}" stroke="#000" stroke-width="6"/><rect x="-60" y="-6" width="120" height="16" fill="#163f8f"/></g>`;
   o += `<ellipse cx="540" cy="1100" rx="420" ry="900" fill="#cfe0ff" opacity=".06"/>`;
-  o = cam2(o, 540, 1350, lerp(1.0, 1.3, easeInOut(prog(l, 0, 2.8))));
+  o = cam2(o, 540, lerp(1150, 1350, easeInOut(prog(l, 0, 2.8))), lerp(.8, 1.3, easeInOut(prog(l, 0, 2.8))), lerp(5, 0, prog(l, 0, 2.8)));
   o = bw(o, .55);
   return o + narr('His 136…', l, .1, 1330, 66, '#fff') + narr('wasn’t enough. 💔', l, .6, 1420, 66, '#ff9a9a');
 }
@@ -799,7 +810,8 @@ function sRise(t) {
   o += glowEyes(p, 540, 1820, 1.0, Math.max(prog(lt, .2, .5), lit), t, '#ffe27a') + kingFront(540, 1820, 1.0, t, lit);
   if (lt > 1.6) o += crown(540, headTop(1820, 1.0) - 30, .8 * backOut(prog(lt, 1.6, 1.9)), t) + (lt < 1.75 ? burst(540, headTop(1820, 1.0) - 30, 260, 16, '#fff6c0') : '');
   if (lt > .6 && lt < .85) o += shockwave(540, 1500, prog(lt, .6, .85), '#7fe0ff');
-  o = cam2(o, 540, lerp(1300, 1200, up), lerp(1.35, 1.05, easeOut(prog(lt, 0, 1.2))) + .05 * prog(lt, 1.2, 4.8), Math.sin(lt * 1.3) * 2);
+  { const ex = easeIn(prog(lt, .45, .75)), eyeY = 1820 - 738 * 1.0 + (up < 1 ? 160 : 0);
+    o = cam2(o, 540, lerp(eyeY, 1220, ex), lerp(3.4, 1.05, ex) + (lt > .75 ? .15 * Math.exp(-(lt - .75) * 6) : 0) + .05 * prog(lt, 1.2, 4.8), lerp(-6, 0, ex) + Math.sin(lt * 1.3) * 2); }
   o = `<g transform="${shake(t, lt > .6 && lt < .9 ? 14 : 0)}">${o}</g>`;
   return o + slam(540, 330, 'NEXT: BENGALURU 🔥', 84, '#fff', lt, .9, -3) + narr('His home. 16 Dec.', lt, 1.4, 440, 58, GD) + goldCap(540, 1410, 'THE KING REPLIES. 👑', 70, lt, 2.0, -2);
 }
@@ -887,16 +899,52 @@ function trJersey(a, b, u) {   // a giant red 18 sweeps across the screen
   const jx = lerp(1900, -900, easeInOut(u));
   return a + `<defs><clipPath id="trJ"><rect x="${f(jx)}" y="0" width="3000" height="1920"/></clipPath></defs><g clip-path="url(#trJ)">${b}</g>` + `<g transform="translate(${f(jx)},960)">${speedLines(u * 9, 0, 0, '#fff', 0, 0)}</g>` + jersey(jx, 960, 7.5, lerp(-12, 12, u), BL, OR, 'KOHLI', 18);
 }
+function trSlice(a, b, u) {   // manga slice: the frame is cut into diagonal strips that fly apart
+  const k = easeIn(u), bands = 4, h = 1920 / bands;
+  let o = `<g transform="translate(540,960) scale(${f(lerp(1.3, 1, easeOut(u)) * 100) / 100}) translate(-540,-960)">${b}</g><defs><g id="trSl">${a}</g>`;
+  for (let i = 0; i < bands; i++) o += `<clipPath id="sl${i}"><polygon points="-300,${f(i * h - 260)} 1380,${f(i * h + 260)} 1380,${f((i + 1) * h + 260)} -300,${f((i + 1) * h - 260)}"/></clipPath>`;
+  o += '</defs>';
+  for (let i = 0; i < bands; i++) { const d = (i % 2 ? 1 : -1) * k * 1500; o += `<g transform="translate(${f(d)},${f(d * .3)})"><use href="#trSl" clip-path="url(#sl${i})"/></g>`; }
+  for (let i = 1; i < bands; i++) o += `<line x1="-300" y1="${f(i * h - 260)}" x2="1380" y2="${f(i * h + 260)}" stroke="#fff" stroke-width="${f(14 * (1 - k) + 2)}" opacity="${f(1 - k * .5)}"/>`;
+  return o;
+}
+function trSpin(a, b, u) {   // spin zoom: the world twists away and the next scene twists in
+  const first = u < .5, k = first ? easeIn(u / .5) : easeOut((u - .5) / .5);
+  const g = first ? `<g transform="translate(540,960) rotate(${f(k * 200)}) scale(${f((1 + k * 2.5) * 100) / 100}) translate(-540,-960)" opacity="${f(1 - k * .6)}">${a}</g>`
+                  : `<g transform="translate(540,960) rotate(${f(-200 * (1 - k))}) scale(${f(lerp(.3, 1, k) * 100) / 100}) translate(-540,-960)">${b}</g>`;
+  const e = Math.sin(u * Math.PI);
+  return `${full} fill="#0a0d1c"/>` + g + speedLines(u * 9, 540, 960, '#fff6c0', 50, lerp(900, 200, e)) + `${full} fill="#fff" opacity="${f(Math.max(0, 1 - Math.abs(u - .5) / .08) * .9)}"/>`;
+}
+function trGlitch(a, b, u) {   // digital glitch: bands tear sideways, colours split, then the new scene snaps in
+  const cur = u < .5 ? a : b, fr = Math.floor(u * 40), r = rng(fr * 13 + 7), e = Math.sin(u * Math.PI);
+  let o = `<defs><g id="trG">${cur}</g>`;
+  const B = []; for (let i = 0; i < 9; i++) { const y = r() * 1920, hh = 40 + r() * 220, dx = (r() - .5) * 500 * e; B.push([y, hh, dx]); o += `<clipPath id="gl${i}"><rect x="-600" y="${f(y)}" width="2400" height="${f(hh)}"/></clipPath>`; }
+  o += `</defs><use href="#trG"/>`;
+  B.forEach(([y, hh, dx], i) => o += `<g transform="translate(${f(dx)},0)"><use href="#trG" clip-path="url(#gl${i})"/></g><rect x="0" y="${f(y)}" width="1080" height="${f(hh)}" fill="${i % 2 ? '#00e5ff' : '#ff2a6a'}" opacity="${f(.25 * e)}" style="mix-blend-mode:screen"/>`);
+  for (let i = 0; i < 40; i++) o += `<rect x="0" y="${f(r() * 1920)}" width="1080" height="2" fill="#fff" opacity="${f(.4 * e)}"/>`;
+  return `<g filter="url(#chroma)">${o}</g>`;
+}
+function trSplit(a, b, u) {   // lightning splits the frame: the two halves fly apart onto the next scene
+  const r = rng(77), P = [[560, -40]]; for (let i = 1; i <= 10; i++) P.push([540 + (r() - .5) * 220, i * 196]);
+  const zz = P.map(p => f(p[0]) + ',' + f(p[1])).join(' ');
+  const pre = .3;
+  if (u < pre) { const k = u / pre; return a + `<polyline points="${zz}" fill="none" stroke="${GD}" stroke-width="${f(30 * k)}" opacity=".6" filter="url(#glowFx)"/><polyline points="${zz}" fill="none" stroke="#fff" stroke-width="${f(8 * k)}"/>` + `${full} fill="#fff" opacity="${f(k * .3)}"/>`; }
+  const k = easeIn((u - pre) / (1 - pre));
+  const left = `-200,-40 ${zz} -200,1960`, right = `1280,-40 ${zz} 1280,1960`;
+  return `<g transform="translate(540,960) scale(${f(lerp(1.3, 1, easeOut((u - pre) / (1 - pre))) * 100) / 100}) translate(-540,-960)">${b}</g><defs><g id="trSp">${a}</g><clipPath id="spL"><polygon points="${left}"/></clipPath><clipPath id="spR"><polygon points="${right}"/></clipPath></defs>`
+    + `<g transform="translate(${f(-k * 900)},0) rotate(${f(-k * 12)} 0 960)"><use href="#trSp" clip-path="url(#spL)"/></g><g transform="translate(${f(k * 900)},0) rotate(${f(k * 12)} 1080 960)"><use href="#trSp" clip-path="url(#spR)"/></g>`
+    + `<polyline points="${zz}" fill="none" stroke="#fff" stroke-width="${f(10 * (1 - k))}" filter="url(#glowFx)"/>`;
+}
 const TRANS = [   // [cut, before, after, fn]
   [T.nets, .35, .3, trBall],
-  [T.field, .3, .3, trBat],
-  [T.drive, .3, .35, trWarp],
-  [T.bump, .25, .25, trFlip],
+  [T.field, .3, .35, trSlice],
+  [T.drive, .3, .3, trSpin],
+  [T.bump, .2, .25, trGlitch],
   [T.ton, .3, .3, trJersey],
   [T.rec, .4, .35, (a, b, u) => trDive(a, b, u, 540, 600)],
   [T.loss, .14, .4, trShatter],
-  [T.rise, .3, .3, trPolaroid],
-  [T.loop, .4, .3, trWarp],
+  [T.rise, .2, .4, trSplit],
+  [T.loop, .4, .3, trSpin],
 ]
 function overlay(t) {
   return `<text x="40" y="1470" font-family="Inter" font-weight="700" font-size="26" text-anchor="start" fill="#fff" opacity=".75" stroke="#000" stroke-width="4" paint-order="stroke">Fan Animation</text>`;
