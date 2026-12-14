@@ -568,6 +568,59 @@ function nets(t) {   // practice nets at dusk
   o += `<path d="M300,1920 L470,980 L610,980 L780,1920 Z" fill="#c9b27a"/>` + stumpSet(540, 1000, 120);
   return o;
 }
+
+/* ===== KING AURA kit: god-rays, layered flame aura, arcs, embers, debris, crown, gold titles ===== */
+let AID = 0;
+function embers(t, x, y, w, h, n = 40, col = GD, seed = 31, sp = 1) {   // sparks rising
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) { const ph = r(), u = (t * (.35 + r() * .5) * sp + ph) % 1, ex = x + (r() - .5) * w + Math.sin(t * 3 + i) * 30, ey = y - u * h, s2 = 3 + r() * 7;
+    o += `<circle cx="${f(ex)}" cy="${f(ey)}" r="${f(s2 * (1 - u * .6))}" fill="${i % 4 ? col : '#fff'}" opacity="${f((1 - u) * .95)}"/>`; }
+  return `<g filter="url(#glowFx)">${o}</g>`;
+}
+function arcs(t, x, y, rad, n = 5, col = '#cfeaff', seed = 1) {   // electric arcs crackling round the body (12 fps flicker)
+  const fr = Math.floor(t * 12); let o = '';
+  for (let k = 0; k < n; k++) { const r = rng(seed * 97 + k * 13 + fr * 7); if (r() < .35) continue;
+    const a0 = r() * Math.PI * 2, rr = rad * (.6 + r() * .5); let cx = x + Math.cos(a0) * rr, cy = y + Math.sin(a0) * rr * 1.4, d = `M${f(cx)},${f(cy)}`;
+    for (let i = 0; i < 6; i++) { cx += (r() - .5) * 110; cy += (r() - .5) * 110; d += ` L${f(cx)},${f(cy)}`; }
+    o += `<path d="${d}" fill="none" stroke="${col}" stroke-width="12" opacity=".45"/><path d="${d}" fill="none" stroke="#fff" stroke-width="4"/>`; }
+  return `<g filter="url(#glowFx)">${o}</g>`;
+}
+function debris(t, x, y, n = 10, lift = 1, seed = 5) {   // rocks floating up off the ground
+  const r = rng(seed); let o = '';
+  for (let i = 0; i < n; i++) { const dx = (r() - .5) * 760, up = lift * (120 + r() * 420) + Math.sin(t * 2 + i) * 18, s2 = 14 + r() * 26, rot = t * (40 + r() * 80) * (i % 2 ? 1 : -1);
+    o += `<g transform="translate(${f(x + dx)},${f(y - up)}) rotate(${f(rot)})"><path d="M${-s2},0 L${-s2 * .3},${-s2} L${s2},${-s2 * .4} L${s2 * .7},${s2 * .8} L${-s2 * .5},${s2 * .7} Z" fill="#2a2430" stroke="${GD}" stroke-width="3"/></g>`; }
+  return o;
+}
+function crown(x, y, s, t, op = 1) {
+  const bob = Math.sin(t * 3) * 10;
+  return `<g transform="translate(${f(x)},${f(y + bob)}) scale(${f(s)})" opacity="${f(op)}" filter="url(#glowFx)"><path d="M-110,40 L-120,-60 L-60,-10 L0,-90 L60,-10 L120,-60 L110,40 Z" fill="url(#kGold)" stroke="#5a3a00" stroke-width="8" stroke-linejoin="round"/><rect x="-112" y="30" width="224" height="34" rx="8" fill="url(#kGold)" stroke="#5a3a00" stroke-width="8"/>${[-120, 0, 120].map((cx, i) => `<circle cx="${cx}" cy="${i === 1 ? -92 : -62}" r="14" fill="#fff6c0" stroke="#5a3a00" stroke-width="5"/>`).join('')}<circle cx="0" cy="47" r="12" fill="#e0202a"/><circle cx="-62" cy="47" r="9" fill="#2a6fd1"/><circle cx="62" cy="47" r="9" fill="#2a6fd1"/></g>` + sparkle(x + 90 * s, y - 60 * s + bob, .6 * s, t) ;
+}
+function kingAura(x, y, sc, t, k = 1, c1 = GD, c2 = '#fff6c0', c3 = BL) {   // the full power-up behind a character with feet at (x,y)
+  if (k <= 0) return '';
+  const id = 'kr' + (AID++), cy = y - 520 * sc, L = 1500;
+  let o = `<rect width="1080" height="1920" fill="#000" opacity="${f(.38 * k)}"/>`;
+  o += `<defs><radialGradient id="${id}" cx="${f(x)}" cy="${f(cy)}" r="${L}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c2}" stop-opacity="${f(.75 * k)}"/><stop offset=".45" stop-color="${c1}" stop-opacity="${f(.28 * k)}"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient></defs>`;
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2 + t * .35, w = .07 + .03 * Math.sin(t * 2 + i);
+    o += `<path d="M${f(x)},${f(cy)} L${f(x + Math.cos(a - w) * L)},${f(cy + Math.sin(a - w) * L)} L${f(x + Math.cos(a + w) * L)},${f(cy + Math.sin(a + w) * L)} Z" fill="url(#${id})"/>`; }
+  o += `<ellipse cx="${f(x)}" cy="${f(cy)}" rx="${f(560 * sc)}" ry="${f(760 * sc)}" fill="${c1}" opacity="${f(.22 * k)}" filter="url(#dof)"/>`;
+  // ground: a pulsing shockwave ring and a crater glow
+  const pu = (t * 1.1) % 1;
+  o += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(380 * sc * (.4 + pu))}" ry="${f(70 * sc * (.4 + pu))}" fill="none" stroke="${c2}" stroke-width="${f(14 * (1 - pu))}" opacity="${f((1 - pu) * k)}" filter="url(#glowFx)"/>`;
+  o += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(300 * sc)}" ry="${f(46 * sc)}" fill="${c2}" opacity="${f(.35 * k)}" filter="url(#glowFx)"/>`;
+  o += `<g opacity="${f(.55 * k)}">${aura(x, y, sc * 1.45, t * 1.2, c3, c1)}</g>` + `<g opacity="${f(k)}">${aura(x, y, sc * 1.12, t, c1, c2)}</g>` + `<g opacity="${f(.8 * k)}">${aura(x, y, sc * .78, t * 1.4, c2, '#ffffff')}</g>`;
+  if (k > .5) o += debris(t, x, y, 10, k, 5 + Math.floor(x));
+  return o;
+}
+function kingFront(x, y, sc, t, k = 1, c1 = GD) {   // in front of the character: embers + arcs
+  if (k <= 0) return '';
+  return embers(t, x, y, 760 * sc, 1400 * sc, Math.round(46 * k), c1, 31) + (k > .6 ? arcs(t, x, y - 520 * sc, 330 * sc, 6, '#cfeaff', Math.floor(x)) : '');
+}
+function goldCap(x, y, s2, size, lt, at, rot = -3) {   // metallic gold title that slams in
+  const k = prog(lt, at, at + .22); if (k <= 0) return '';
+  const sc = lerp(2.2, 1, easeIn(k));
+  return `<g transform="translate(${x},${y}) scale(${f(sc * 100) / 100}) rotate(${rot})" opacity="${f(Math.min(1, k * 3))}"><text font-family="${F}" font-weight="900" font-size="${size}" text-anchor="middle" fill="none" stroke="#000" stroke-width="${size * .26}" stroke-linejoin="round">${s2}</text><text font-family="${F}" font-weight="900" font-size="${size}" text-anchor="middle" fill="url(#kGold)" stroke="#fff6c0" stroke-width="3" filter="url(#glowFx)">${s2}</text></g>`;
+}
+function headTop(y, sc) { return y - 900 * sc; }
 /* ---------------- 1: HOOK — 60 = 60, then a six smashes it to 61 ---------------- */
 function sHook(t) {
   const lt = t - T.hook, hit = .85, broke = lt >= hit;
@@ -575,7 +628,9 @@ function sHook(t) {
   o += `<circle cx="540" cy="1000" r="${f(480 + 30 * Math.sin(t * 5))}" fill="${GD}" opacity="${broke ? .25 : .1}" filter="url(#dof)"/>`;
   // Sachin (left) as a respectful silhouette, Kohli (right)
   o += `<g opacity="${f(broke ? lerp(1, .55, prog(lt, hit, hit + .6)) : 1)}">${silhouette(player(SACHIN, { x: 290, y: 1800, scale: .82, pose: 'rest', t }), '#ffd88a')}</g>`;
-  o += (broke ? aura(790, 1800, .95, t, BL, GD) : '') + player(VKI, { x: 790, y: 1800 - (broke ? Math.abs(Math.sin((lt - hit) * 8)) * 30 * clamp(1.6 - lt) : 0), scale: .85, pose: broke ? 'celebrate' : 'rest', expr: broke ? 'happy' : 'focus', mouth: broke ? 'roar' : 'tight', t });
+  const ka = broke ? easeOut(prog(lt, hit, hit + .4)) : .25, ky = 1800 - (broke ? Math.abs(Math.sin((lt - hit) * 8)) * 30 * clamp(1.6 - lt) : 0);
+  o += kingAura(790, 1800, .85, t, ka) + player(VKI, { x: 790, y: ky, scale: .85, pose: broke ? 'celebrate' : 'rest', expr: broke ? 'angry' : 'focus', mouth: broke ? 'roar' : 'tight', t });
+  o += glowEyes(VKI, 790, ky, .85, broke ? ka : 0, t, '#ffe27a') + kingFront(790, 1800, .85, t, ka) + (lt > 1.3 ? crown(790, headTop(ky, .85) - 40, .7 * backOut(prog(lt, 1.3, 1.6)), t) : '');
   // counters
   const card = (x, name, n, glow) => `<g transform="translate(${x},760)"><rect x="-180" y="-120" width="360" height="230" rx="26" fill="#0a0a12" stroke="${glow ? GD : '#9aa0b8'}" stroke-width="7" opacity=".94"/><text y="-66" font-family="${F}" font-weight="800" font-size="34" text-anchor="middle" fill="#cfd6e0" letter-spacing="5">${name}</text><text y="72" font-family="${F}" font-weight="900" font-size="150" text-anchor="middle" fill="${glow ? GD : '#fff'}" ${glow ? 'filter="url(#glowFx)"' : ''}>${n}</text></g>`;
   o += card(290, 'SACHIN', 60, false);
@@ -588,7 +643,7 @@ function sHook(t) {
   else if (lt < hit + .35) o += burst(790, 760, 360, 18, '#fff6c0') + shockwave(790, 760, prog(lt, hit, hit + .35), '#fff6c0') + crack(790, 760, 1 - (lt - hit) / .35);
   o = cam2(o, 540, 1150, lerp(1.12, 1.0, easeOut(prog(lt, 0, 1))) + (broke ? .08 * Math.exp(-(lt - hit) * 6) : 0), lerp(-3, 1, prog(lt, 0, 2.5)));
   o = `<g transform="${shake(t, broke && lt < hit + .3 ? 16 : 3)}">${o}</g>` + (lt >= hit && lt < hit + .08 ? `<rect width="1080" height="1920" fill="#fff" opacity=".8"/>` : '');
-  return o + `<g transform="translate(540,330) scale(${f((1 + .12 * Math.exp(-lt * 9)) * 100) / 100})">${cap(0, 0, 'LIST A HUNDREDS 💯', 60, '#fff')}</g>` + narr('Sachin’s record… BROKEN. 👑', lt, 1.1, 1400, 64, GD);
+  return o + `<g transform="translate(540,330) scale(${f((1 + .12 * Math.exp(-lt * 9)) * 100) / 100})">${cap(0, 0, 'LIST A HUNDREDS 💯', 60, '#fff')}</g>` + goldCap(540, 1410, 'RECORD BROKEN. 👑', 84, lt, 1.05);
 }
 /* ---------------- 2: the nets — a six, then bhangra ---------------- */
 function sNets(t) {
@@ -603,11 +658,12 @@ function sNets(t) {
     o = cam2(o, 540, 1350, 1.05);
   } else {   // bhangra: arms up, shoulders bouncing on the beat
     const l = lt - .9, bt = Math.sin(l * 14), side = Math.sin(l * 7);
-    o += `<g transform="rotate(${f(side * 8)} 540 1760)">` + player(VK, { x: 540 + side * 40, y: 1760 - Math.abs(bt) * 50, scale: 1.0, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'grin', t }) + `</g>`;
+    o += `<g opacity=".7">${kingAura(540, 1760, .9, t, .6, '#ff8c1a', '#ffe9a8', '#ff4a8a')}</g>` + `<g transform="rotate(${f(side * 8)} 540 1760)">` + player(VK, { x: 540 + side * 40, y: 1760 - Math.abs(bt) * 50, scale: 1.0, pose: 'celebrate', noBat: true, expr: 'happy', mouth: 'grin', t }) + `</g>`;
+    o += embers(t, 540, 1760, 800, 1200, 30, '#ffb35a');
     for (let k = 0; k < 4; k++) { const a = (l * 2 + k * .25) % 1; o += `<g transform="translate(${f(260 + k * 190)},${f(1200 - a * 500)})" opacity="${f(1 - a)}">${cap(0, 0, ['🎶', '🥁', '😂', '🎶'][k], 70)}</g>`; }
     o = cam2(o, 540, 1300, lerp(1.25, 1.05, easeOut(prog(l, 0, .5))), side * 2);
   }
-  return o + `<g transform="translate(540,330)">${cap(0, 0, '2 days earlier, in the nets…', 54, '#fff')}</g>` + (lt > .9 ? narr('A six… then BHANGRA. 😂', lt, .95, 1400, 60, GD) : '');
+  return o + `<g transform="translate(540,330)">${cap(0, 0, '2 days earlier, in the nets…', 54, '#fff')}</g>` + (lt > .9 ? narr('Even his bhangra has aura. 😂', lt, .95, 1400, 58, GD) : '');
 }
 /* ---------------- 3: fielding drills — 38 and diving ---------------- */
 function sField(t) {
@@ -615,12 +671,12 @@ function sField(t) {
   let o = `<rect width="1080" height="1920" fill="#2b2a55"/><rect y="760" width="1080" height="1160" fill="url(#grass)"/>` + blueCrowd(t, 560, 220, .3);
   for (let k = 0; k < 9; k++) o += `<rect x="${k * 120 + ((lt * 300) % 120) - 60}" y="760" width="60" height="1160" fill="#fff" opacity=".04"/>`;
   const dive = (a, dir) => { const l = lt - a, k = easeOut(clamp(l / .45)), x = 540 + dir * lerp(-300, 20, k), y = 1700 - Math.sin(k * Math.PI) * 220, rot = dir * lerp(0, 50, k);
-    let g = `<g transform="rotate(${f(rot)} ${f(x)} ${f(y - 400)})">` + player(VK, { x, y, scale: .95, pose: 'reach', dir, ext: .95, hand: 'open', expr: 'angry', mouth: 'roar', t }) + `</g>`;
+    let g = `<g transform="rotate(${f(rot)} ${f(x)} ${f(y - 400)})">` + `<g opacity="${f(.85 * Math.sin(k * Math.PI))}">${aura(x, y, 1.1, t, BL, GD)}</g>` + player(VK, { x, y, scale: .95, pose: 'reach', dir, ext: .95, hand: 'open', expr: 'angry', mouth: 'roar', t }) + `</g>`;
     return g; };
   o += lt < 1.1 ? dive(0, 1) : dive(1.1, -1);
   const bl = lt < 1.1 ? lt : lt - 1.1, dir = lt < 1.1 ? 1 : -1;
   if (bl < .45) o += ball(540 + dir * lerp(700, 560, bl / .45), lerp(800, 1250, bl / .45), 22, bl * 900);
-  o += sweat(540, 1020, 1, t);
+  o += sweat(540, 1020, 1, t) + embers(t, 540, 1800, 900, 900, 24, GD) + speedLines(t, 540, 1200, '#fff', 30, 520);
   o = cam2(o, 540, 1350, 1.08, (lt < 1.1 ? 1 : -1) * 3);
   const bl2 = lt < 1.1 ? lt : lt - 1.1;
   if (bl2 > .38 && bl2 < .75) o += `<g transform="translate(540,${f(1180 - (bl2 - .38) * 120)}) scale(${f(backOut(prog(bl2, .38, .55)))}) rotate(${lt < 1.1 ? -6 : 6})">${cap(0, 0, lt < 1.1 ? 'DIVE! 💥' : 'AGAIN! 💥', 84, GD)}</g>`;
@@ -628,11 +684,14 @@ function sField(t) {
 }
 /* ---------------- 4: 13 Dec, Vizag — the cover drive ---------------- */
 function sDrive(t) {
-  const lt = t - T.drive, keys = KF.kohliDrive, C = KF.kohliDriveContact, ox = 430, oy = 1560, l = clamp(lt / 1.3);
+  const lr = t - T.drive, lt = lr < .5 ? lr : lr < 1.15 ? .5 + (lr - .5) * .25 : .6625 + (lr - 1.15) * 1.0;;   // slow-mo through the contact
+  const keys = KF.kohliDrive, C = KF.kohliDriveContact, ox = 430, oy = 1560, l = clamp(lt / 1.3);
   const [cx, cy] = rigContact(VKI, keys, C, 'point', ox, oy, 1.0);
   const u = l < .45 ? lerp(.15, C, easeIn(prog(l, .05, .45))) : lerp(C, 1, easeOut(prog(l, .5, 1.0)));
   let o = nightBg(t, l > .45 ? 1 : 0) + blueCrowd(t, 840, 320, l > .45 ? 1.4 : .4) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/><path d="M-200,${oy - 40} L1300,${oy - 40} L1300,${oy + 60} L-200,${oy + 60} Z" fill="#d8c48a"/>`;
-  o += aura(ox + 30, oy, .9, t, BL, GD) + batRig(VKI, { view: 'point', x: ox, y: oy, scale: 1.0, keys, u, expr: 'angry', mouth: 'tight', t });
+  const sm = lr > .45 && lr < 1.2;
+  o += kingAura(ox + 30, oy, .95, t, sm ? 1 : .7) + batRig(VKI, { view: 'point', x: ox, y: oy, scale: 1.0, keys, u, expr: 'angry', mouth: 'tight', t }) + kingFront(ox + 30, oy, .95, t, sm ? 1 : .6);
+  if (sm) o += speedLines(t, cx, cy, '#fff6c0', 40, 260);
   if (l < .45) o += ball(lerp(1000, cx, prog(l, .1, .45)), lerp(oy - 380, cy, prog(l, .1, .45)), 22, l * 800);
   else { const k = easeOut(prog(l, .5, 1.0)), bx = lerp(cx, 1250, k), by = lerp(cy, 1900, k); o += comet(bx, by, cx - bx, cy - by, 22) + ball(bx, by, 24, l * 2000); if (l < .62) o += burst(cx, cy, 200, 14, '#fff6c0'); }
   if (lt > 1.3) o += `<g transform="translate(700,1100) scale(${f(backOut(prog(lt, 1.3, 1.5)))}) rotate(-6)">${cap(0, 0, 'FOUR!', 110, GD)}</g>`;
@@ -640,13 +699,14 @@ function sDrive(t) {
   o = `<g transform="${shake(t, l > .45 && l < .6 ? 14 : 2)}">${o}</g>`;
   o = impactFrame(o, lt, .45 * 1.3, .07);
   const ks = backOut(prog(lt, 0, .25));
-  return o + `<g transform="translate(540,330) scale(${f(ks * 100) / 100}) rotate(-3)">${cap(0, 0, '13 DEC · VIZAG', 104, GD)}</g>` + narr('1st ODI v Sri Lanka 🏏', lt, .3, 1400, 58, '#fff');
+  return o + `<g transform="translate(540,330) scale(${f(ks * 100) / 100}) rotate(-3)">${cap(0, 0, '13 DEC · VIZAG', 104, GD)}</g>` + narr('1st ODI v Sri Lanka 🏏', lr, .3, 1400, 58, '#fff');
 }
 /* ---------------- 5: with Rohit — 230 together ---------------- */
 function sBump(t) {
   const lt = t - T.bump, k = easeOut(prog(lt, 0, .55)), touch = lt > .55;
   let o = nightBg(t, 1) + blueCrowd(t, 840, 320, 1.3) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/>`;
-  o += aura(540, 1800, .8, t, BL, GD);
+  o += kingAura(lerp(160, 380, k), 1800, .8, t, .8) + `<g opacity=".85">${aura(lerp(920, 700, k), 1800, 1.0, t * 1.1, '#2a6fd1', '#9fd0ff')}</g>`;
+  if (touch) o += arcs(t, 540, 1340, 160, 7, '#fff6c0', 3);
   o += player(VKI, { x: lerp(160, 380, k), y: 1800, scale: .95, pose: 'reach', dir: 1, ext: touch ? .55 : .3, hand: 'fist', expr: 'happy', mouth: 'grin', t });
   o += player(RSI, { x: lerp(920, 700, k), y: 1800, scale: .95, pose: 'reach', dir: -1, ext: touch ? .55 : .3, hand: 'fist', expr: 'happy', mouth: 'grin', t });
   if (!touch) o += speedLines(t, 540, 1340, '#fff', 20, 300);
@@ -664,14 +724,17 @@ function sTon(t) {
   o += fireworks(lt, [[200, 420, .9, GD], [880, 380, 1.1, '#fff'], [540, 260, 1.4, OR], [300, 600, 2.0, GD], [780, 560, 2.6, '#fff']]);
   // helmet off, bat raised, kisses the badge... no: bat up to all four sides
   const turn = Math.sin(lt * 2.2) * 30;
-  o += aura(540 + turn * .3, 1800, 1.05, t, BL, GD) + player(VKI, { x: 540 + turn * .3, y: 1800, scale: 1.0, pose: 'celebrate', expr: 'happy', mouth: 'roar', t });
+  const tx = 540 + turn * .3, kt = lerp(.5, 1, prog(lt, .7, 1.0));
+  o += kingAura(tx, 1800, 1.0, t, kt) + lightning(t, 120, 200, 800, 4, GD) + lightning(t, 960, 220, 800, 11, '#cfeaff');
+  o += player(VKI, { x: tx, y: 1800, scale: 1.0, pose: 'celebrate', expr: 'angry', mouth: 'roar', t }) + glowEyes(VKI, tx, 1800, 1.0, prog(lt, .9, 1.1), t, '#ffe27a') + kingFront(tx, 1800, 1.0, t, kt);
+  if (lt > 1.2) o += crown(tx, headTop(1800, 1.0) - 30, .75 * backOut(prog(lt, 1.2, 1.5)), t);
   o += confetti(t, 60, [BL, OR, '#fff'], 7);
   o = cam2(o, 540, 1250, lerp(1.4, 1.02, easeOut(prog(lt, 0, 1.0))) + .05 * prog(lt, 1, 3.6), Math.sin(lt * 1.3) * 3);
   o += lock3(540, 600, 520, 'KOHLI · 96 BALLS', 136, lt, .9, GD, 130, 11);
   const ks = prog(lt, 1.7, 1.95);
   if (ks > 0) o += `<g transform="translate(540,1170) rotate(-8) scale(${f(lerp(2.6, 1, easeIn(ks)) * 100) / 100})" opacity="${f(Math.min(1, ks * 3))}"><rect x="-230" y="-70" width="460" height="130" rx="18" fill="none" stroke="#ff4a4a" stroke-width="10"/><text y="25" font-family="${F}" font-weight="900" font-size="64" text-anchor="middle" fill="#ff4a4a">ODI 💯 No. 56</text></g>`;
   if (lt > 1.95 && lt < 2.15) o += `<rect width="1080" height="1920" fill="#fff" opacity=".25"/>`;
-  return `<g transform="${shake(t, lt > 1.95 && lt < 2.15 ? 12 : 0)}">${o}</g>` + narr('14 fours. 6 sixes. 🔥', lt, 1.0, 1330, 58, '#fff') + narr('Pure class. 👑', lt, 2.3, 1420, 58, GD);
+  return `<g transform="${shake(t, lt > 1.95 && lt < 2.15 ? 12 : 0)}">${o}</g>` + narr('14 fours. 6 sixes. 🔥', lt, 1.0, 1330, 58, '#fff') + goldCap(540, 1430, 'KING. 👑', 76, lt, 2.3, -2);
 }
 /* ---------------- 7: the record — 61, most ever ---------------- */
 function sRec(t) {
@@ -680,12 +743,14 @@ function sRec(t) {
   o += `<text x="540" y="1180" font-family="${F}" font-weight="900" font-size="${f(lerp(300, 700, easeOut(prog(lt, 0, .8))))}" text-anchor="middle" fill="${GD}" opacity="${f(.22 + .1 * Math.sin(t * 4))}" filter="url(#glowFx)">61</text>`;
   // the race: two bars, his passes Sachin's
   const bar = (y, name, n, col, k) => `<g transform="translate(150,${y})"><text x="0" y="-18" font-family="${F}" font-weight="800" font-size="36" fill="#fff" stroke="#000" stroke-width="5" paint-order="stroke">${name}</text><rect x="0" y="0" width="${f(lerp(0, 600 * n / 61, easeOut(k)))}" height="70" rx="14" fill="${col}" stroke="#000" stroke-width="5"/><text x="${f(lerp(0, 600 * n / 61, easeOut(k)) + 20)}" y="54" font-family="${F}" font-weight="900" font-size="58" fill="${col}" stroke="#000" stroke-width="6" paint-order="stroke">${k >= 1 ? n : ''}</text></g>`;
-  o += aura(540, 1840, 1.1, t, GD, '#fff6c0') + player(VKI, { x: 540, y: 1840 - Math.abs(Math.sin(lt * 4)) * 20, scale: .95, pose: 'celebrate', expr: 'happy', mouth: 'grin', t });
+  const ry = 1840 - Math.abs(Math.sin(lt * 4)) * 20;
+  o += kingAura(540, 1840, .95, t, 1, GD, '#fff6c0', '#ff8c1a') + player(VKI, { x: 540, y: ry, scale: .95, pose: 'celebrate', expr: 'angry', mouth: 'roar', t });
+  o += glowEyes(VKI, 540, ry, .95, 1, t, '#ffe27a') + kingFront(540, 1840, .95, t, 1) + crown(540, headTop(ry, .95) - 30, .75, t);
   o += confetti(t * 1.2, 120, [GD, '#fff', OR], 17);
   o = cam2(o, 540, 1150, lerp(1.15, 1.0, easeOut(prog(lt, 0, 1))) + .04 * prog(lt, 1, 4.6), lerp(3, -2, prog(lt, 0, 4.6)));
   o += bar(500, 'Sachin Tendulkar', 60, '#c8cbd6', prog(lt, .1, .7)) + bar(640, 'Virat Kohli', 61, GD, prog(lt, .3, 1.0));
   if (lt > 1.0 && lt < 1.3) o += burst(770, 675, 200, 14, '#fff6c0');
-  return o + slam(540, 330, 'MOST EVER. 🐐', 100, GD, lt, 1.05, -3) + narr('61 List A hundreds.', lt, 1.4, 1330, 60, '#fff') + narr('One more than Sachin. 🙏', lt, 1.9, 1420, 58, GD);
+  return o + goldCap(540, 340, 'MOST EVER. 🐐', 100, lt, 1.05) + narr('61 List A hundreds.', lt, 1.4, 1330, 60, '#fff') + narr('One more than Sachin. 🙏', lt, 1.9, 1420, 58, GD);
 }
 /* ---------------- 8: the twist — Sri Lanka chased it ---------------- */
 function sLoss(t) {
@@ -707,7 +772,9 @@ function sLoss(t) {
   const l = lt - 2.2;
   let o = nightBg(t, 0) + blueCrowd(t, 840, 320, 0) + `<rect width="1080" height="1920" fill="#050818" opacity=".55"/><rect y="1160" width="1080" height="760" fill="url(#grassNight)"/><rect y="1160" width="1080" height="760" fill="#000" opacity=".45"/>`;
   o += `<path d="M-100,1330 Q540,1270 1180,1330" stroke="#fff" stroke-width="10" fill="none" opacity=".6"/>`;
-  o += player(VKI, { x: 540, y: 1740, scale: 1.0, pose: 'sit', expr: 'sleepy', mouth: 'frown', look: 0, t });
+  const fade = clamp(1 - l / 1.6);
+  if (fade > 0) o += `<g opacity="${f(fade * (.5 + .5 * Math.abs(Math.sin(t * 17))))}">${aura(540, 1740, .9, t, BL, GD)}</g>`;
+  o += player(VKI, { x: 540, y: 1740, scale: 1.0, pose: 'sit', expr: 'sleepy', mouth: 'frown', look: 0, t }) + embers(t, 540, 1740, 500, 500, Math.round(14 * fade + 4), '#8a8a96', 9, .5);
   o += `<g transform="translate(330,1730)"><ellipse rx="60" ry="46" fill="${BL}" stroke="#000" stroke-width="6"/><rect x="-60" y="-6" width="120" height="16" fill="#163f8f"/></g>`;
   o += `<ellipse cx="540" cy="1100" rx="420" ry="900" fill="#cfe0ff" opacity=".06"/>`;
   o = cam2(o, 540, 1350, lerp(1.0, 1.3, easeInOut(prog(l, 0, 2.8))));
@@ -720,14 +787,15 @@ function sRise(t) {
   let o = nightBg(t, lit > 0 ? 1 : 0) + redCrowd(t, 840, 320, lit) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/>`;
   o += `<rect width="1080" height="1920" fill="#000" opacity="${f(.5 * (1 - lit))}"/>`;
   o += lightning(t, 200, 300, 700, 3, BL) + lightning(t, 880, 280, 700, 9, GD);
-  o += aura(540, 1820, lerp(.4, 1.2, lit), t, BL, GD);
   const p = { ...VKI };
-  o += player(p, { x: 540, y: 1820, scale: 1.0, pose: up < 1 ? 'sit' : 'celebrate', expr: 'angry', mouth: 'tight', t });
-  o += glowEyes(p, 540, 1820, 1.0, lit, t, '#7fe0ff');
+  o += kingAura(540, 1820, 1.0, t, Math.max(.15, lit)) + (lit > 0 ? lightning(t, 150, 0, 1100, 2, GD) + lightning(t, 930, 0, 1100, 7, '#cfeaff') + lightning(t, 540, 0, 500, 13, GD) : '');
+  o += player(p, { x: 540, y: 1820, scale: 1.0, pose: up < 1 ? 'sit' : 'celebrate', expr: 'angry', mouth: 'roar', t });
+  o += glowEyes(p, 540, 1820, 1.0, Math.max(prog(lt, .2, .5), lit), t, '#ffe27a') + kingFront(540, 1820, 1.0, t, lit);
+  if (lt > 1.6) o += crown(540, headTop(1820, 1.0) - 30, .8 * backOut(prog(lt, 1.6, 1.9)), t) + (lt < 1.75 ? burst(540, headTop(1820, 1.0) - 30, 260, 16, '#fff6c0') : '');
   if (lt > .6 && lt < .85) o += shockwave(540, 1500, prog(lt, .6, .85), '#7fe0ff');
   o = cam2(o, 540, lerp(1300, 1200, up), lerp(1.35, 1.05, easeOut(prog(lt, 0, 1.2))) + .05 * prog(lt, 1.2, 4.8), Math.sin(lt * 1.3) * 2);
   o = `<g transform="${shake(t, lt > .6 && lt < .9 ? 14 : 0)}">${o}</g>`;
-  return o + slam(540, 330, 'NEXT: BENGALURU 🔥', 84, '#fff', lt, .9, -3) + narr('His home. 16 Dec.', lt, 1.4, 440, 58, GD) + narr('The King replies. 👑', lt, 2.0, 1400, 74, GD);
+  return o + slam(540, 330, 'NEXT: BENGALURU 🔥', 84, '#fff', lt, .9, -3) + narr('His home. 16 Dec.', lt, 1.4, 440, 58, GD) + goldCap(540, 1410, 'THE KING REPLIES. 👑', 70, lt, 2.0, -2);
 }
 function sLoop(t) { return sHook(t - T.loop); }   // back to 60 = 60: loops into frame 1
 function renderThumb() { renderFrame(1.2); }
@@ -741,6 +809,9 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
   <linearGradient id="reelShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
   <linearGradient id="quoteFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".65"/><stop offset=".4" stop-color="#000" stop-opacity="0"/></linearGradient>
   <linearGradient id="trFlipG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd21f" stop-opacity=".6"/><stop offset="1" stop-color="#c8102e" stop-opacity=".8"/></linearGradient>
+  <linearGradient id="kGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".35" stop-color="#ffd24a"/><stop offset=".55" stop-color="#c98a00"/><stop offset=".75" stop-color="#ffe27a"/><stop offset="1" stop-color="#a86a00"/></linearGradient>
+  <linearGradient id="kGrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf5a" stop-opacity=".22"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0a1a4a" stop-opacity=".35"/></linearGradient>
+  <filter id="chroma" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="14" result="r2"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/><feOffset in="b" dx="-14" result="b2"/><feBlend in="r2" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b2" mode="screen"/></filter>
   <filter id="whip" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation="46 0"/></filter>
 </defs>`;
 const PLAN = [[T.hook, sHook], [T.nets, sNets], [T.field, sField], [T.drive, sDrive], [T.bump, sBump], [T.ton, sTon], [T.rec, sRec], [T.loss, sLoss], [T.rise, sRise], [T.loop, sLoop]];
@@ -824,14 +895,18 @@ const TRANS = [   // [cut, before, after, fn]
 function overlay(t) {
   return `<text x="40" y="1470" font-family="Inter" font-weight="700" font-size="26" text-anchor="start" fill="#fff" opacity=".75" stroke="#000" stroke-width="4" paint-order="stroke">Fan Animation</text>`;
 }
+const IMPACTS = [.85, T.nets, T.drive + .6, T.bump + .55, T.ton + .9, T.ton + 1.95, T.rec, T.rec + 1.05, T.loss, T.rise + .6, T.rise + 1.6];
 function renderFrame(t) {
-  INK_ID = 0;
+  INK_ID = 0; AID = 0;
   let body = null;
   for (const [c, b0, a0, fn] of TRANS) if (t >= c - b0 && t < c + a0) {
     const out = sceneAt(Math.min(t, c - .001)), inn = sceneAt(Math.max(t, c));
     body = fn(out, inn, (t - (c - b0)) / (b0 + a0)); break; }
   if (body === null) body = sceneAt(t);
-  document.getElementById('stage').innerHTML = DEFS() + body + vignette() + overlay(t);
+  // RGB-split hit on every big impact
+  if (IMPACTS.some(c => t >= c && t < c + .13)) body = `<g filter="url(#chroma)">${body}</g>`;
+  const grade = `<rect width="1080" height="1920" fill="url(#kGrade)" style="mix-blend-mode:overlay"/>` + grain(t, 90);
+  document.getElementById('stage').innerHTML = DEFS() + body + grade + vignette() + vignette() + overlay(t);
 }
 window.renderThumb = renderThumb;
 window.renderFrame = renderFrame;
