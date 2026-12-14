@@ -503,3 +503,21 @@ something (`TRANS` in `kohli_loyal.html`), and the end dives back into the reels
 | 32–37.3 | One jersey rises into phone lights · "19 seasons. One jersey." | dive into the "8" → reels (loop) |
 
 Build: `./build_kohli_loyal.sh` → `out/kohli_loyal_short.mp4`.
+
+## 61. ONE MORE THAN SACHIN. — Kohli, 1st ODI v Sri Lanka, 13 Dec 2026 (30 s, SFX only)
+
+| Time | Beat |
+|---|---|
+| 0–2.5 | **Hook:** "SACHIN 60 = KOHLI 60"; a ball already flying on frame 1 smashes Kohli's card to **61** · "Sachin's record… BROKEN. 👑" |
+| 2.5–4.7 | 2 days earlier in the nets: a six, then bhangra 😂 |
+| 4.7–7 | Fielding drills: two dives · "38 years old. Still diving. 😤" |
+| 7–9.4 | 13 Dec · Vizag: the cover drive for four |
+| 9.4–11.4 | Fist bump with Rohit (116), partnership locks on **230** |
+| 11.4–15 | Counter locks on **136** (96 balls), "ODI 💯 No. 56" stamp · 14 fours, 6 sixes |
+| 15–19.6 | Bars: Sachin 60, Kohli 61 · "MOST EVER. 🐐" |
+| 19.6–24.6 | Twist: SL 345/4, won by 6 wickets; alone on the boundary · "His 136… wasn't enough. 💔" |
+| 24.6–29.4 | He rises, eyes glow · "NEXT: BENGALURU 🔥 His home. 16 Dec. The King replies. 👑" → loops |
+
+Transitions (shared with `kohli_loyal.html`): ball into lens, bat sweep, warp, flip, jersey wipe, dive into the
+counter, shatter, polaroid, warp back to the hook. Build: `./build_kohli61.sh` → `out/kohli61_short.mp4`.
+
