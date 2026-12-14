@@ -552,7 +552,13 @@ function blueCrowd(t, y0 = 760, h = 460, cheer = 1) {
   const r = rng(14); let o = `<rect y="${y0}" width="1080" height="${h}" fill="#0c1430"/>`;
   for (let i = 0; i < 260; i++) { const x = r() * 1080, y = y0 + 20 + r() * (h - 30), up = cheer * Math.abs(Math.sin(t * 7 + i)) * 10;
     o += `<circle cx="${f(x)}" cy="${f(y - up)}" r="9" fill="${['#3d7bff', '#1a56c4', '#ff8c1a', '#fff', '#7fb0ff'][i % 5]}" opacity=".8"/>`; }
+  for (let i = 0; i < 7; i++) o += triFlag(70 + i * 150, y0 + 60 + (i % 2) * 120, t, i);   // fans waving the tricolour
   return o;
+}
+function triFlag(x, y, t, i = 0) {   // India's tricolour on a pole, waving (saffron, white with a navy chakra, green)
+  const w = Math.sin(t * 5 + i) * 16, band = (k, col) => `<path d="M${x},${y - 40 + k * 14} Q${x + 45},${y - 40 + k * 14 + w} ${x + 90},${y - 32 + k * 14} L${x + 90},${y - 32 + (k + 1) * 14} Q${x + 45},${y - 40 + (k + 1) * 14 + w} ${x},${y - 40 + (k + 1) * 14} Z" fill="${col}"/>`;
+  return `<path d="M${x},${y + 90} L${x},${y - 40}" stroke="#ddd" stroke-width="5"/>` + band(0, '#ff9933') + band(1, '#ffffff') + band(2, '#138808') +
+    `<circle cx="${x + 45}" cy="${f(y - 40 + 21 + w * .9)}" r="5" fill="none" stroke="#0a2f8a" stroke-width="2"/><path d="M${x},${y - 40} Q${x + 45},${y - 40 + w} ${x + 90},${y - 32} L${x + 90},${y + 10} Q${x + 45},${y + 2 + w} ${x},${y + 2} Z" fill="none" stroke="#000" stroke-width="3"/>`;
 }
 function lock3(x, y, w, label, val, lt, lock, col = GD, size = 120, seed = 5) {   // slot counter that locks on the real figure
   const done = lt >= lock, rs = rng(Math.floor(lt * 20) + seed), dg = () => Math.floor(rs() * 10), kk = backOut(prog(lt, lock, lock + .3));
@@ -784,7 +790,7 @@ function sLoss(t) {
 /* ---------------- 9: he gets up — next stop: Bengaluru ---------------- */
 function sRise(t) {
   const lt = t - T.rise, up = easeOut(prog(lt, 0, .6)), lit = prog(lt, .6, 1.0);
-  let o = nightBg(t, lit > 0 ? 1 : 0) + redCrowd(t, 840, 320, lit) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/>`;
+  let o = nightBg(t, lit > 0 ? 1 : 0) + blueCrowd(t, 840, 320, lit) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/>`;
   o += `<rect width="1080" height="1920" fill="#000" opacity="${f(.5 * (1 - lit))}"/>`;
   o += lightning(t, 200, 300, 700, 3, BL) + lightning(t, 880, 280, 700, 9, GD);
   const p = { ...VKI };
@@ -808,7 +814,7 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
   <linearGradient id="grassNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8c45"/><stop offset="1" stop-color="#0f4d22"/></linearGradient>
   <linearGradient id="reelShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
   <linearGradient id="quoteFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".65"/><stop offset=".4" stop-color="#000" stop-opacity="0"/></linearGradient>
-  <linearGradient id="trFlipG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd21f" stop-opacity=".6"/><stop offset="1" stop-color="#c8102e" stop-opacity=".8"/></linearGradient>
+  <linearGradient id="trFlipG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd21f" stop-opacity=".6"/><stop offset="1" stop-color="#1a56c4" stop-opacity=".8"/></linearGradient>
   <linearGradient id="kGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".35" stop-color="#ffd24a"/><stop offset=".55" stop-color="#c98a00"/><stop offset=".75" stop-color="#ffe27a"/><stop offset="1" stop-color="#a86a00"/></linearGradient>
   <linearGradient id="kGrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf5a" stop-opacity=".22"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0a1a4a" stop-opacity=".35"/></linearGradient>
   <filter id="chroma" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="14" result="r2"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/><feOffset in="b" dx="-14" result="b2"/><feBlend in="r2" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b2" mode="screen"/></filter>
