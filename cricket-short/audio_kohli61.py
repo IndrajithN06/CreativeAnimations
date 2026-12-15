@@ -421,7 +421,7 @@ def zap(d):   # electric crackle: buzzy bursts at random
     return (hp(noise(d), 2500) * .6 + buzz) * smooth(gate, 80)[:len(t)] * env(d, .02, .1) * .5
 
 # ============================ cues ============================
-HK, NETS, FLD, DRV, BMP, TON, REC, LOSS, RISE, LOOP = 0, 2.5, 4.7, 7, 9.4, 11.4, 15, 19.6, 24.6, 29.4
+HK, NETS, FLD, DRV, BMP, TON, GG, REC, LOSS, RISE, LOOP = 0, 2.5, 4.7, 7, 9.4, 11.4, 14.7, 17.5, 21.1, 25.5, 29.4
 def reel_rattle(d):   # slot-machine reels: fast clicks that slow down
     out = np.zeros(int(d * SR)); t = 0.0; step = .035
     while t < d - .05:
@@ -451,7 +451,7 @@ add(footsteps(.8), FLD, .3, 0, 'fx')
 # T: warp
 add(riser(.6), DRV - .35, .6, 0, 'fx'); add(zap(.5), DRV - .3, .25, 0, 'fx'); add(boom(1.4), DRV, .6, 0, 'fx')
 # 4 Vizag: the cover drive for four
-crowd_live(DRV, REC, .9, .75)
+crowd_live(DRV, GG, .9, .75)
 add(bat_crack(), DRV + .59, 1.2, 0, 'fx'); add(roar_swell(1.8), DRV + .62, 1.0, 0, 'fx', .9); add(pop(), DRV + 1.3, .45, 0, 'fx')
 # T: flip
 add(whoosh(.4), BMP - .2, .5, .3, 'fx'); add(flick(), BMP, .5, 0, 'fx')
@@ -465,6 +465,16 @@ add(flap(3), TON - .3, .7, .5, 'fx'); add(whoosh(.6), TON - .25, .7, -.4, 'fx')
 add(reel_rattle(.8), TON + .1, .45, 0, 'fx'); add(lock_clunk(), TON + .9, 1.0, 0, 'fx'); add(roar_swell(2.5), TON + .9, 1.2, 0, 'fx', .9)
 for k, at in enumerate((.9, 1.1, 1.4, 2.0, 2.6)): add(firework(1.0), TON + at, .45, (-1) ** k * .5, 'fx')
 add(stump_hit(), TON + 1.95, .9, 0, 'fx'); add(impact(1.2), TON + 1.95, .5, 0, 'fx')
+# T: glitch into the remark
+add(zap(.4), GG - .2, .4, 0, 'fx'); add(rec_scratch(.35), GG - .15, .5, 0, 'fx')
+# 6b the remark: press camera flashes, the card slams; then the reply and the cartoon double-take
+add(thud(), GG + .08, .8, 0, 'fx'); add(impact(1.0), GG + .08, .4, 0, 'fx')
+for k, at in enumerate((.1, .35, .5, .8, 1.05)): add(shutter(), GG + at, .55, (-1) ** k * .4, 'fx')
+for k in range(3): add(tick(), GG + .25 + k * .2, .7, 0, 'fx')
+add(rec_scratch(.45), GG + 1.25, .9, 0, 'fx'); add(whoosh(.4), GG + 1.33, .6, 0, 'fx')
+add(bat_crack(), GG + 1.4, .9, 0, 'fx'); add(pop(), GG + 1.52, .5, .3, 'fx'); add(roar_swell(1.4), GG + 1.45, .7, 0, 'fx', .9)
+add(sting([50, 53, 57, 62], 1.0), GG + 1.57, .9, 0, 'fx'); add(impact(1.4), GG + 1.57, .8, 0, 'fx'); add(boing(.4), GG + 1.62, .4, 0, 'fx')
+add(whistle_down(.9), GG + 1.8, .35, 0, 'fx')
 # T: dive into the counter
 add(riser(.5), REC - .4, .5, 0, 'fx'); add(whoosh(.5), REC - .3, .6, 0, 'fx'); add(boom(1.4), REC, .6, 0, 'fx')
 # 7 the record: bars race, 61, MOST EVER
@@ -474,8 +484,8 @@ add(chime3(), REC + 1.1, .45, 0, 'fx'); add(roar_swell(2.5), REC + 1.1, 1.1, 0, 
 add(glass_crack(), LOSS - .14, 1.1, 0, 'fx'); add(crash(1.0), LOSS, .5, 0, 'fx'); add(boom(1.6), LOSS, .6, 0, 'fx')
 # 8 the loss: the score flips, cracks; then quiet on the boundary
 add(tick(), LOSS + .5, .6, 0, 'fx'); add(glass_crack(), LOSS + .52, 1.0, 0, 'fx'); add(thud(), LOSS + .9, .7, 0, 'fx'); add(boo_crowd(1.0), LOSS + .6, .15, 0, 'fx')
-x = stadium_bed(3.0, .2); add(lp(x, 500) * .5, LOSS + 2.2, .45, 0, 'fx', .9)
-add(heartbeat(.7), LOSS + 2.6, .5, 0, 'fx'); add(heartbeat(.6), LOSS + 3.5, .45, 0, 'fx')
+x = stadium_bed(2.2, .2); add(lp(x, 500) * .5, LOSS + 2.2, .45, 0, 'fx', .9)
+add(heartbeat(.7), LOSS + 2.6, .5, 0, 'fx'); add(heartbeat(.6), LOSS + 3.3, .45, 0, 'fx')
 # T: polaroid
 add(shutter(), RISE - .3, .7, 0, 'fx'); add(flick(), RISE, .5, 0, 'fx')
 # 9 he rises: thunder, the eyes light, the crowd comes back

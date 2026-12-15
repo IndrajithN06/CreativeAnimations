@@ -513,10 +513,11 @@ Build: `./build_kohli_loyal.sh` → `out/kohli_loyal_short.mp4`.
 | 4.7–7 | Fielding drills: two dives · "38 years old. Still diving. 😤" |
 | 7–9.4 | 13 Dec · Vizag: the cover drive for four |
 | 9.4–11.4 | Fist bump with Rohit (116), partnership locks on **230** |
-| 11.4–15 | Counter locks on **136** (96 balls), "ODI 💯 No. 56" stamp · 14 fours, 6 sixes |
-| 15–19.6 | Bars: Sachin 60, Kohli 61 · "MOST EVER. 🐐" |
-| 19.6–24.6 | Twist: SL 345/4, won by 6 wickets; alone on the boundary · "His 136… wasn't enough. 💔" |
-| 24.6–29.4 | He rises, eyes glow · "NEXT: BENGALURU 🔥 His home. 16 Dec. The King replies. 👑" → loops |
+| 11.4–14.7 | Counter locks on **136** (96 balls), "ODI 💯 No. 56" stamp · 14 fours, 6 sixes |
+| 14.7–17.5 | **The remark:** quote card, attributed: "So-called great captains have come here and lost series." — Gautam Gambhir, press conference (after the 2nd Test v NZ, Christchurch; no name given) · "Fans heard: Kohli. 👀" → split panel: Kohli's bat up, "KOHLI'S REPLY: 136 🏏" / cartoon Gambhir double-take (wide eyes, gasp, sweat drops). Parody reaction; he never speaks. |
+| 17.5–21.1 | Bars: Sachin 60, Kohli 61 · "MOST EVER. 🐐" |
+| 21.1–25.5 | Twist: SL 345/4, won by 6 wickets; alone on the boundary · "His 136… wasn't enough. 💔" |
+| 25.5–29.4 | He rises, eyes glow · "NEXT: BENGALURU 🔥 His home. 16 Dec. The King replies. 👑" → loops |
 
 Transitions (shared with `kohli_loyal.html`): ball into lens, bat sweep, warp, flip, jersey wipe, dive into the
 counter, shatter, polaroid, warp back to the hook. Build: `./build_kohli61.sh` → `out/kohli61_short.mp4`.

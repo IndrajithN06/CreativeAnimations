@@ -26,10 +26,10 @@
    Real players never speak; Sachin appears only as a respectful silhouette; no logos; India in plain kit.
    ===================================================================== */
 FX.shade = FX.rim = FX.blink = true;
-const DURATION = 38.0;
+const DURATION = 30.0;
 const F = 'Inter', HAND = 'Caveat';
 const SAFE_TOP = 200;
-const T = { hook: 0, nets: 2.5, field: 4.7, drive: 7, bump: 9.4, ton: 11.4, rec: 15, loss: 19.6, rise: 24.6, loop: 29.4 };
+const T = { hook: 0, nets: 2.5, field: 4.7, drive: 7, bump: 9.4, ton: 11.4, gg: 14.7, rec: 17.5, loss: 21.1, rise: 25.5, loop: 29.4 };
 const VK = { ...KOHLI }, VK_BAT = { ...VK, pads: true };
 const KIDF = { skin: '#c68642', hairStyle: 'shaggy', hairColor: '#1b1b1b', jersey: '#ffd21f', jersey2: '#ff5a3a', trousers: '#3a6ad0', num: '', noStripes: true, headW: 1.05, chin: 0 };   // a kid in a plain kids' tee
 const easeIn = u => u * u * u;
@@ -753,6 +753,52 @@ function sTon(t) {
   if (lt > 1.95 && lt < 2.15) o += `<rect width="1080" height="1920" fill="#fff" opacity=".25"/>`;
   return `<g transform="${shake(t, lt > 1.95 && lt < 2.15 ? 12 : 0)}">${o}</g>` + narr('14 fours. 6 sixes. 🔥', lt, 1.0, 1330, 58, '#fff') + goldCap(540, 1430, 'KING. 👑', 76, lt, 2.3, -2);
 }
+/* ---------------- 6b: the remark — and the reply (parody reaction; Gambhir never speaks) ----------------
+   Verified: Gambhir, press conference after the 2nd Test v NZ, Christchurch: "so-called great captains have come
+   here and lost series" (no name given; widely read as a dig at Kohli). The shocked face is a cartoon gag. */
+const GGK = { ...GAMBHIR, jersey: '#1b2a55', jersey2: '#ff8c1a', trousers: '#1b2a55' };
+function sGG(t) {
+  const lt = t - T.gg;
+  if (lt < 1.35) {   // the remark: press flashes, a quote card slams in
+    let o = `<rect width="1080" height="1920" fill="#0b1026"/>` + rays(540, 900, t * .3, '#0b1026', '#1a2450', 18);
+    const r = rng(404);
+    for (let i = 0; i < 9; i++) { const at = r() * 1.3, x = 80 + r() * 920, y = 250 + r() * 1300, k = lt - at;
+      if (k > 0 && k < .25) o += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(60 + 220 * k)}" fill="#fff" opacity="${f(.85 * (1 - k / .25))}" filter="url(#dof)"/>`; }
+    const kc = backOut(prog(lt, .05, .3));
+    o += `<g transform="translate(540,800) rotate(${f(-3 + Math.sin(lt * 2) * 1)}) scale(${f(lerp(1.8, 1, kc) * 100) / 100})" opacity="${f(Math.min(1, prog(lt, .05, .15)))}">`
+      + `<rect x="-440" y="-290" width="880" height="560" rx="26" fill="#fbf8f0" stroke="#000" stroke-width="10"/><rect x="-440" y="-290" width="880" height="96" rx="26" fill="#c8102e"/><rect x="-440" y="-220" width="880" height="26" fill="#c8102e"/>`
+      + `<text y="-226" font-family="${F}" font-weight="900" font-size="52" text-anchor="middle" fill="#fff" letter-spacing="4">THE REMARK 🎙️</text>`;
+    ['“So-called great captains', 'have come here', 'and lost series.”'].forEach((ln, i) => { if (lt > .25 + i * .2) o += `<text y="${-80 + i * 92}" font-family="${F}" font-weight="900" font-size="66" text-anchor="middle" fill="#111">${ln}</text>`; });
+    o += `<text y="200" font-family="${F}" font-weight="700" font-size="34" text-anchor="middle" fill="#555">— Gautam Gambhir, press conference</text></g>`;
+    o = cam2(o, 540, 860, 1.0 + .08 * lt, lerp(2, -2, lt / 1.35));
+    return `<g transform="${shake(t, lt > .05 && lt < .2 ? 10 : 0)}">${o}</g>` + narr('Fans heard: Kohli. 👀', lt, .85, 1330, 62, GD);
+  }
+  // the reply: Kohli's bat up (top) | cartoon Gambhir double-take (bottom)
+  const l = lt - 1.35, shock = l > .22, pk = shock ? Math.exp(-(l - .22) * 7) : 0;
+  let K = nightBg(t, 1) + blueCrowd(t, 840, 320, 1.4) + `<rect y="1160" width="1080" height="760" fill="url(#grassNight)"/>`;
+  K += kingAura(540, 1800, 1.0, t, 1) + player(VKI, { x: 540, y: 1800, scale: 1.0, pose: 'celebrate', expr: 'angry', mouth: 'roar', t }) + glowEyes(VKI, 540, 1800, 1.0, 1, t, '#ffe27a') + kingFront(540, 1800, 1.0, t, 1);
+  K = `<g transform="translate(-230,-400)">${cam2(K, 540, 1300, .62)}</g>`;
+  const hy = 1800 - 742;
+  let G = `<rect width="1080" height="1920" fill="${shock ? '#1a56c4' : '#2a3350'}"/>` + (shock ? rays(540, hy, t * 1.5, '#1a56c4', '#5a9bff', 22) : '');
+  G += player(GGK, { x: 540, y: 1800, scale: 1.0, pose: 'rest', expr: shock ? 'shock' : 'normal', mouth: shock ? 'o' : 'tight', look: shock ? 0 : -1, t, noBlink: true });
+  if (shock) {
+    const dy = ((l - .22) * 90) % 60;
+    [[650, 930 + dy, 1], [672, 1010 + dy * .7, .7]].forEach(([x, y, s2]) => G += `<path transform="translate(${x},${f(y)}) scale(${s2})" d="M0,-34 Q22,-4 16,12 Q8,26 0,26 Q-8,26 -16,12 Q-22,-4 0,-34 Z" fill="#9fd8ff" stroke="#000" stroke-width="5"/><ellipse cx="${x - 4}" cy="${f(y + 4)}" rx="4" ry="7" fill="#fff"/>`);
+    [-1, 1].forEach(sd => [0, 1, 2].forEach(i => { const a = (-60 - i * 30) * Math.PI / 180 * (sd > 0 ? 1 : -1) + (sd > 0 ? 0 : Math.PI);
+      const cx = 540 + Math.cos(a) * 170, cy = 860 + Math.sin(a) * 120; G += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(cx + Math.cos(a) * 60)}" y2="${f(cy + Math.sin(a) * 60)}" stroke="#fff" stroke-width="12" stroke-linecap="round"/>`; }));
+  }
+  G = cam2(G, 540, hy - 40, (shock ? 2.1 : 1.7) + .5 * pk, shock ? 4 * Math.sin(l * 30) * pk : -3);
+  G = `<g transform="translate(0,400)">${G}</g>`;
+  let o = `<rect width="1080" height="1920" fill="#000"/><defs><clipPath id="ggT"><polygon points="0,0 1080,0 1080,760 0,940"/></clipPath><clipPath id="ggB"><polygon points="0,960 1080,780 1080,1920 0,1920"/></clipPath></defs>`;
+  const sl = (1 - easeOut(prog(l, 0, .2))) * 1100;
+  o += `<g transform="translate(${f(-sl)},0)" clip-path="url(#ggT)">${K}</g><g transform="translate(${f(sl)},0)"><g clip-path="url(#ggB)">${G}</g></g>`;
+  o += `<path d="M0,950 L1080,770" stroke="#fff" stroke-width="14"/>` + (shock && l < .5 ? speedLines(t, 540, 1350, '#fff', 30, 500) : '');
+  o = `<g transform="${shake(t, shock && l < .4 ? 14 : 0)}">${o}</g>`;
+  if (shock && l < .3) o += `<rect width="1080" height="1920" fill="#fff" opacity="${f(.5 * (1 - l / .3))}"/>`;
+  o += slam(720, 270, 'KOHLI’S REPLY:', 54, '#fff', l, .05, -4) + slam(735, 440, '136 🏏', 150, GD, l, .15, -4);
+  if (shock) o += `<g transform="translate(210,1110) rotate(-12) scale(${f(backOut(prog(l, .25, .45)) * 100) / 100})">${cap(0, 0, '😳', 120)}</g>`;
+  return o;
+}
 /* ---------------- 7: the record — 61, most ever ---------------- */
 function sRec(t) {
   const lt = t - T.rec;
@@ -794,7 +840,7 @@ function sLoss(t) {
   o += player(VKI, { x: 540, y: 1740, scale: 1.0, pose: 'sit', expr: 'sleepy', mouth: 'frown', look: 0, t }) + embers(t, 540, 1740, 500, 500, Math.round(14 * fade + 4), '#8a8a96', 9, .5);
   o += `<g transform="translate(330,1730)"><ellipse rx="60" ry="46" fill="${BL}" stroke="#000" stroke-width="6"/><rect x="-60" y="-6" width="120" height="16" fill="#163f8f"/></g>`;
   o += `<ellipse cx="540" cy="1100" rx="420" ry="900" fill="#cfe0ff" opacity=".06"/>`;
-  o = cam2(o, 540, lerp(1150, 1350, easeInOut(prog(l, 0, 2.8))), lerp(.8, 1.3, easeInOut(prog(l, 0, 2.8))), lerp(5, 0, prog(l, 0, 2.8)));
+  o = cam2(o, 540, lerp(1150, 1350, easeInOut(prog(l, 0, 2.2))), lerp(.8, 1.3, easeInOut(prog(l, 0, 2.2))), lerp(5, 0, prog(l, 0, 2.2)));
   o = bw(o, .55);
   return o + narr('His 136…', l, .1, 1330, 66, '#fff') + narr('wasn’t enough. 💔', l, .6, 1420, 66, '#ff9a9a');
 }
@@ -832,7 +878,7 @@ const DEFS = () => `<defs>${fxDefs()}${GOLD_DEFS}
   <filter id="chroma" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="14" result="r2"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/><feOffset in="b" dx="-14" result="b2"/><feBlend in="r2" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b2" mode="screen"/></filter>
   <filter id="whip" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation="46 0"/></filter>
 </defs>`;
-const PLAN = [[T.hook, sHook], [T.nets, sNets], [T.field, sField], [T.drive, sDrive], [T.bump, sBump], [T.ton, sTon], [T.rec, sRec], [T.loss, sLoss], [T.rise, sRise], [T.loop, sLoop]];
+const PLAN = [[T.hook, sHook], [T.nets, sNets], [T.field, sField], [T.drive, sDrive], [T.bump, sBump], [T.ton, sTon], [T.gg, sGG], [T.rec, sRec], [T.loss, sLoss], [T.rise, sRise], [T.loop, sLoop]];
 function sceneAt(t) { let p = PLAN[0]; PLAN.forEach(q => { if (t >= q[0]) p = q; }); return p[1](t); }
 /* ---------------- transitions: every cut flies through something ---------------- */
 const full = '<rect width="1080" height="1920"';
@@ -941,6 +987,7 @@ const TRANS = [   // [cut, before, after, fn]
   [T.drive, .3, .3, trSpin],
   [T.bump, .2, .25, trGlitch],
   [T.ton, .3, .3, trJersey],
+  [T.gg, .2, .2, trGlitch],
   [T.rec, .4, .35, (a, b, u) => trDive(a, b, u, 540, 600)],
   [T.loss, .14, .4, trShatter],
   [T.rise, .2, .4, trSplit],
@@ -949,7 +996,7 @@ const TRANS = [   // [cut, before, after, fn]
 function overlay(t) {
   return `<text x="40" y="1470" font-family="Inter" font-weight="700" font-size="26" text-anchor="start" fill="#fff" opacity=".75" stroke="#000" stroke-width="4" paint-order="stroke">Fan Animation</text>`;
 }
-const IMPACTS = [.85, T.nets, T.drive + .6, T.bump + .55, T.ton + .9, T.ton + 1.95, T.rec, T.rec + 1.05, T.loss, T.rise + .6, T.rise + 1.6];
+const IMPACTS = [.85, T.nets, T.drive + .6, T.bump + .55, T.ton + .9, T.ton + 1.95, T.gg + .1, T.gg + 1.57, T.rec, T.rec + 1.05, T.loss, T.rise + .6, T.rise + 1.6];
 function renderFrame(t) {
   INK_ID = 0; AID = 0;
   let body = null;

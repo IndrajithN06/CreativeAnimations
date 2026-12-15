@@ -432,6 +432,8 @@ function gambhirHead(p, s, skin) {
   if (open > 0) {          // a narrower shout: his mouth is small, thin-lipped
     const bot = -650 + 70 * open;
     o += `<path d="M-32,-654 Q0,-662 32,-654 Q38,${f(bot - 18)} 0,${f(bot)} Q-38,${f(bot - 18)} -32,-654 Z" fill="#5a0f12" ${OL}/><path d="M-27,-654 Q0,-661 27,-654 L25,-644 Q0,-650 -25,-644 Z" fill="#fff"/>`;
+  } else if (s.mouth === 'o') {   // a gasp: small round open mouth
+    o += `<ellipse cx="0" cy="-632" rx="20" ry="27" fill="#5a0f12" ${OL}/><ellipse cx="0" cy="-616" rx="11" ry="7" fill="#c0505a"/>`;
   } else if (s.mouth === 'smile' || s.mouth === 'grin') {   // a modest smile, only a little teeth
     const d = s.mouth === 'grin' ? -620 : -630;
     o += `<path d="M-34,-654 Q0,-646 34,-654 Q26,${d} 0,${d - 2} Q-26,${d} -34,-654 Z" fill="#5a0f12" ${OL}/><path d="M-29,-652 Q0,-645 29,-652 L26,-642 Q0,-637 -26,-642 Z" fill="#fff"/><path d="M-12,-640 L-12,-650 M0,-638 L0,-648 M12,-640 L12,-650" stroke="#ddd6cc" stroke-width="1.4"/>`;
@@ -445,6 +447,7 @@ function gambhirHead(p, s, skin) {
     const ex = side * 37;
     if (e === 'angry') o += shreyasEye(ex, side, lk, .4, -742) + `<path d="M${ex - side * 32},-762 L${ex + side * 30},-786" stroke="#0c0806" stroke-width="15" stroke-linecap="round"/>`;
     else if (e === 'sad') o += shreyasEye(ex, side, 0, .35, -740) + `<path d="M${ex - side * 32},-772 L${ex + side * 28},-786" stroke="#0c0806" stroke-width="13" stroke-linecap="round"/>`;
+    else if (e === 'shock') o += `<ellipse cx="${ex}" cy="-742" rx="25" ry="29" fill="#fff" ${OL}/><circle cx="${ex + lk * .4}" cy="-740" r="7" fill="#0c0806"/><circle cx="${ex + lk * .4 + 3}" cy="-744" r="2.4" fill="#fff"/><path d="M${ex - side * 30},-792 Q${ex},-812 ${ex + side * 30},-796" fill="none" stroke="#0c0806" stroke-width="12" stroke-linecap="round"/>`;
     else o += shreyasEye(ex, side, lk, e === 'happy' ? .4 : .32, -742) + shreyasBrow(ex, side, -768, -780);
   });
   // hair: jet black, short tidy sides with sideburns, a tall swept-up quiff with a side part (his trademark)
