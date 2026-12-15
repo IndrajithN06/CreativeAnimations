@@ -555,10 +555,15 @@ function blueCrowd(t, y0 = 760, h = 460, cheer = 1) {
   for (let i = 0; i < 7; i++) o += triFlag(70 + i * 150, y0 + 60 + (i % 2) * 120, t, i);   // fans waving the tricolour
   return o;
 }
+function chakra(cx, cy, r) {   // Ashoka Chakra: navy rim, 24 spokes, hub
+  let o = `<circle cx="${f(cx)}" cy="${f(cy)}" r="${r}" fill="none" stroke="#0a2f8a" stroke-width="${f(r * .22)}"/>`;
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; o += `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(cx + Math.cos(a) * r)}" y2="${f(cy + Math.sin(a) * r)}" stroke="#0a2f8a" stroke-width="${f(r * .07)}"/>`; }
+  return o + `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r * .2)}" fill="#0a2f8a"/>`;
+}
 function triFlag(x, y, t, i = 0) {   // India's tricolour on a pole, waving (saffron, white with a navy chakra, green)
   const w = Math.sin(t * 5 + i) * 16, band = (k, col) => `<path d="M${x},${y - 40 + k * 14} Q${x + 45},${y - 40 + k * 14 + w} ${x + 90},${y - 32 + k * 14} L${x + 90},${y - 32 + (k + 1) * 14} Q${x + 45},${y - 40 + (k + 1) * 14 + w} ${x},${y - 40 + (k + 1) * 14} Z" fill="${col}"/>`;
   return `<path d="M${x},${y + 90} L${x},${y - 40}" stroke="#ddd" stroke-width="5"/>` + band(0, '#ff9933') + band(1, '#ffffff') + band(2, '#138808') +
-    `<circle cx="${x + 45}" cy="${f(y - 40 + 21 + w * .9)}" r="5" fill="none" stroke="#0a2f8a" stroke-width="2"/><path d="M${x},${y - 40} Q${x + 45},${y - 40 + w} ${x + 90},${y - 32} L${x + 90},${y + 10} Q${x + 45},${y + 2 + w} ${x},${y + 2} Z" fill="none" stroke="#000" stroke-width="3"/>`;
+    chakra(x + 45, y - 19 + w * .5, 6.4) + `<path d="M${x},${y - 40} Q${x + 45},${y - 40 + w} ${x + 90},${y - 32} L${x + 90},${y + 10} Q${x + 45},${y + 2 + w} ${x},${y + 2} Z" fill="none" stroke="#000" stroke-width="3"/>`;
 }
 function lock3(x, y, w, label, val, lt, lock, col = GD, size = 120, seed = 5) {   // slot counter that locks on the real figure
   const done = lt >= lock, rs = rng(Math.floor(lt * 20) + seed), dg = () => Math.floor(rs() * 10), kk = backOut(prog(lt, lock, lock + .3));
